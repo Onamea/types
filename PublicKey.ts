@@ -6,10 +6,9 @@ import { hashToFingerprint, primaryCharsToUint8Array, publicKeyToPrimaryChars } 
 import { digest } from "./lib/digest.ts"
 import { type HexString, displayHex } from "./lib/utils/displayHex.ts"
 
-export { type Signature, isSignature, sign, verify, generateKeyPair } from "./lib/authentication.ts"
-
 export type PrivateKey = Uint8Array
 export type PublicKey = Uint8Array
+export type KeyPair = [PublicKey, PrivateKey]
 export type Flag = 2 | 3
 
 export const isFlag = (value: unknown): value is Flag => {

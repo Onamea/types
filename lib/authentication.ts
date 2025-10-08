@@ -3,12 +3,10 @@ import { sha256 } from "@noble/hashes/sha2"
 import { utf8ToBytes, hexToBytes } from "@noble/hashes/utils"
 import type { PrimaryKey } from "../PrimaryKey.ts"
 import type { Name } from "../Name.ts"
-import type { PublicKey } from "../PublicKey.ts"
 import { primaryKeyToPublicKey } from "../PublicKey.ts"
 import isString from "./utils/isString.ts"
+import type { PrivateKey, KeyPair } from "../PublicKey.ts"
 
-export type PrivateKey = Uint8Array
-export type KeyPair = [PublicKey, PrivateKey]
 export type Signature = string
 
 export const isSignature = (value: unknown): value is Signature => {

@@ -8,6 +8,7 @@ import { primaryKeyToPublicKey } from "../PublicKey.ts"
 import isString from "./utils/isString.ts"
 
 export type PrivateKey = Uint8Array
+export type KeyPair = [PublicKey, PrivateKey]
 export type Signature = string
 
 export const isSignature = (value: unknown): value is Signature => {
@@ -26,7 +27,7 @@ const digest = (primaryKey: PrimaryKey, name: Name) => {
   return sha256(utf8ToBytes(serialize(primaryKey, name)))
 }
 
-export const sign = async (primaryKey: PrimaryKey, name: Name, privateKey: Uint8Array) : Promise<Signature> => {
+export const sign = async (primaryKey: PrimaryKey, name: Name, privateKey: Uint8Array): Promise<Signature> => {
   const messageHash = digest(primaryKey, name)
   const signature = await signAsync(messageHash, privateKey)
   return signature.toCompactHex()
@@ -41,8 +42,12 @@ export const verify = (primaryKey: PrimaryKey, name: Name, signature: Signature)
   )
 }
 
-export const generateKeyPair = () : [PublicKey, PrivateKey] => {
-  const privKey = utils.randomPrivateKey()
-  const pubKey = getPublicKey(privKey)
-  return [pubKey, privKey]
+export const generateKeyPair = (): KeyPair => {
+  const privateKey = utils.randomPrivateKey()
+  return keyPairFromPrivateKey(privateKey)
+}
+
+export const keyPairFromPrivateKey = (privateKey: PrivateKey): KeyPair => {
+  const publicKey = getPublicKey(privateKey)
+  return [publicKey, privateKey]
 }

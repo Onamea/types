@@ -1,6 +1,6 @@
-import { assertEquals } from "@std/assert"
+import { assert, assertFalse, assertEquals } from "@std/assert"
 import { getPublicKey } from "@noble/secp256k1"
-import { generateKeyPair, sign, verify } from "../../lib/authentication.ts"
+import { generateKeyPair, keyPairFromPrivateKey, sign, verify } from "../../lib/authentication.ts"
 import { publicKeyToPrimaryKey } from "../../PublicKey.ts"
 
 Deno.test("sign and verify roundtrip", async () => {
@@ -21,15 +21,20 @@ Deno.test("sign and verify roundtrip", async () => {
   
   // Verify the signature
   const isValid = verify(primaryKey, name, signature)
-  assertEquals(isValid, true)
+  assert(isValid)
 
   // Verify fails with wrong name
   const isInvalid = verify(primaryKey, "john", signature)
-  assertEquals(isInvalid, false)
+  assertFalse(isInvalid)
 })
 
   Deno.test("generateKeyPair", () => {
     const [privateKey, publicKey] = generateKeyPair()
-    assertEquals(privateKey instanceof Uint8Array, true)
-    assertEquals(publicKey instanceof Uint8Array, true)
+    assert(privateKey instanceof Uint8Array)
+    assert(publicKey instanceof Uint8Array)
+  })
+
+  Deno.test("keyPairFromPrivateKey", () => {
+    const [publicKey, privateKey] = generateKeyPair()
+    assertEquals(keyPairFromPrivateKey(privateKey)[0], publicKey)
   })

@@ -1,6 +1,17 @@
 export type HexString = string
+
 export const displayHex = (arr: Uint8Array) : HexString => {
   return Array.from(arr)
     .map(byte => byte.toString(16).padStart(2, "0"))
     .join("")
+}
+
+export const fromHex = (hex: HexString) : Uint8Array => {
+  // padStart ensures even length
+  const s = hex.length % 2 === 0 ? hex : "0" + hex
+  const bytes = []
+  for (let i = 0; i < s.length; i += 2) {
+    bytes.push(parseInt(s.slice(i, i + 2), 16))
+  }
+  return new Uint8Array(bytes)
 }

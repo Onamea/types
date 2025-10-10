@@ -3,8 +3,8 @@ import type { Fingerprint } from "./Fingerprint.ts"
 import isUint8Array from "./lib/utils/isUint8Array.ts"
 import isNumber from "./lib/utils/isNumber.ts"
 import { hashToFingerprint, primaryCharsToUint8Array, publicKeyToPrimaryChars } from "./lib/codec.ts"
-import { digest } from "./lib/digest.ts"
 import { type HexString, toHex } from "./lib/utils/hex.ts"
+import digest from "./lib/utils/digest.ts"
 
 export type PrivateKey = Uint8Array
 export type PublicKey = Uint8Array

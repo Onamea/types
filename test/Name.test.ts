@@ -8,7 +8,8 @@ import {
   nameBelongsToPrimaryKey, 
   toPrimaryName,
   splitFingerprintedName,
-  primaryKeyToFingerprintedName
+  primaryKeyToFingerprintedName,
+  fingerprintedNameBelongsToPrimaryKey
 } from "../Name.ts"
 import mockData from "./data.mock.ts"
 
@@ -83,14 +84,16 @@ Deno.test("analyzeFingerprintedName", () => {
   assertEquals(analyzeFingerprintedName("Mike❤✒☀☕⚡🔥").fingerprintLength, 6)
 })
 
-Deno.test("nameBelongsToPrimaryKey", async () => {
-  // The name "Mike" should match the start of its primary chars
-  assert(await nameBelongsToPrimaryKey("Mike", "M1KEXYZABCDEFGHIJKLMNOPQRSTUVWX1234567890ABCDEFGH3"))
-  // The name "Anna" should not match a primary key starting with "M1KE"
-  assertFalse(await nameBelongsToPrimaryKey("Anna", "M1KEXYZABCDEFGHIJKLMNOPQRSTUVWX1234567890ABCDEFGH3"))
-  // Fingerprinted name
-  assert(await nameBelongsToPrimaryKey(mockData[0].name, mockData[0].primaryKey))
-  assert(await nameBelongsToPrimaryKey(mockData[1].name, mockData[1].primaryKey))
+Deno.test("nameBelongsToPrimaryKey", () => {
+  assert(nameBelongsToPrimaryKey("Mike", "M1KEXYZABCDEFGHIJKLMNOPQRSTUVWX1234567890ABCDEFGH3"))
+  assertFalse(nameBelongsToPrimaryKey("Anna", "M1KEXYZABCDEFGHIJKLMNOPQRSTUVWX1234567890ABCDEFGH3"))
+  assert(nameBelongsToPrimaryKey(mockData[0].name, mockData[0].primaryKey))
+  assert(nameBelongsToPrimaryKey(mockData[1].name, mockData[1].primaryKey))
+})
+
+Deno.test("fingerprintedNameBelongsToPrimaryKey", async () => {
+  assert(await fingerprintedNameBelongsToPrimaryKey(mockData[0].fingerprintedName, mockData[0].primaryKey))
+  assert(await fingerprintedNameBelongsToPrimaryKey(mockData[1].fingerprintedName, mockData[1].primaryKey))
 })
 
 Deno.test("primaryKeyToFingerprintedName", async () => {

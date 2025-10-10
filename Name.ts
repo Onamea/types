@@ -78,7 +78,11 @@ export const analyzeFingerprintedName = (fingerprintedName: FingerprintedName): 
   return { fingerprintedName, name, nameLength, fingerprintDisplay, fingerprintDisplayNormalized, fingerprint, fingerprintLength, totalLength }
 } 
 
-export const nameBelongsToPrimaryKey = async (name: Name | FingerprintedName, primaryKey: PrimaryKey): Promise<boolean> => {
+export const nameBelongsToPrimaryKey = (name: Name, primaryKey: PrimaryKey): boolean => {
+  return primaryKey.startsWith(nameToPrimaryChars(name))
+}
+
+export const fingerprintedNameBelongsToPrimaryKey = async (name: Name | FingerprintedName, primaryKey: PrimaryKey): Promise<boolean> => {
   if (isFingerprintedName(name)) {
     const [n,, f] = splitFingerprintedName(name)
     const fingerprint = await primaryKeyToFingerprint(primaryKey)

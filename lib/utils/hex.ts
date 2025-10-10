@@ -1,4 +1,10 @@
+import isString from "./isString.ts";
+
 export type HexString = string
+
+export const isHexString = (value: unknown): value is HexString => {
+  return isString(value) && value.length % 2 === 0 && /^[0-9a-f]*$/.test(value)
+}
 
 export const toHex = (arr: Uint8Array) : HexString => {
   return Array.from(arr)

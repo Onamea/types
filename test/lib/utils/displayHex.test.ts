@@ -1,9 +1,9 @@
 import { assertEquals } from "@std/assert"
-import { displayHex, fromHex } from "../../../lib/utils/displayHex.ts"
+import { toHex, fromHex } from "../../../lib/utils/hex.ts"
 
-Deno.test("displayHex", () => {
+Deno.test("toHex", () => {
   const arr = new Uint8Array([0, 1, 2, 3, 4, 5, 10, 15, 16, 255])
-  const hex = displayHex(arr)
+  const hex = toHex(arr)
   assertEquals(hex, "0001020304050a0f10ff")
 })
   
@@ -15,6 +15,6 @@ Deno.test("round trip", () => {
   176, 245, 217,  61, 113,   6, 168, 135,
    86
   ])
-  const hex = displayHex(arr)
+  const hex = toHex(arr)
   assertEquals(fromHex(hex), arr)
 })

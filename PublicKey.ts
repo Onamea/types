@@ -4,7 +4,7 @@ import isUint8Array from "./lib/utils/isUint8Array.ts"
 import isNumber from "./lib/utils/isNumber.ts"
 import { hashToFingerprint, primaryCharsToUint8Array, publicKeyToPrimaryChars } from "./lib/codec.ts"
 import { digest } from "./lib/digest.ts"
-import { type HexString, displayHex } from "./lib/utils/displayHex.ts"
+import { type HexString, toHex } from "./lib/utils/hex.ts"
 
 export type PrivateKey = Uint8Array
 export type PublicKey = Uint8Array
@@ -80,7 +80,7 @@ export const publicKeyToFingerprint = async (publicKey: PublicKey): Promise<Fing
 }
 
 const displayKey = (key: Uint8Array): HexString => {
-  return displayHex(key)
+  return toHex(key)
 }
 
 export const displayPublicKey = (publicKey: PublicKey): HexString => {

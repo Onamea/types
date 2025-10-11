@@ -2,11 +2,12 @@ import { assert, assertFalse, assertEquals } from "@std/assert"
 import { getPublicKey } from "@noble/secp256k1"
 import { generateKeyPair, keyPairFromPrivateKey, sign, verify } from "../../lib/authentication.ts"
 import { publicKeyToPrimaryKey } from "../../PublicKey.ts"
+import { createHash } from "../../lib/Hash.ts"
 
 Deno.test("sign and verify roundtrip", async () => {
 
   // Test data
-  const name = "XY0"
+  const name = "Alice"
   const privateKey = new Uint8Array([
     228, 204, 24,   2, 214,   9, 156, 252,
     180,  69,  7, 125,  40,   6, 208, 146,
@@ -16,25 +17,29 @@ Deno.test("sign and verify roundtrip", async () => {
   const publicKey = getPublicKey(privateKey)
   const primaryKey = publicKeyToPrimaryKey(publicKey)
 
+  // Hash the data
+  const message = `${ primaryKey }\n${ name }`
+  const hash = await createHash(message)
+
   // Sign the data
-  const signature = await sign(primaryKey, name, privateKey)
+  const signature = await sign(hash, privateKey)
   
   // Verify the signature
-  const isValid = verify(primaryKey, name, signature)
-  assert(isValid)
+  assert(verify(hash, signature, publicKey))
 
-  // Verify fails with wrong name
-  const isInvalid = verify(primaryKey, "john", signature)
-  assertFalse(isInvalid)
+  // Verify fails with wrong message
+  const alteredMessage = `${ primaryKey }\nJohn`
+  const alteredHash = await createHash(alteredMessage)
+  assertFalse(verify(alteredHash, signature, publicKey))
 })
 
-  Deno.test("generateKeyPair", () => {
-    const [privateKey, publicKey] = generateKeyPair()
-    assert(privateKey instanceof Uint8Array)
-    assert(publicKey instanceof Uint8Array)
-  })
+Deno.test("generateKeyPair", () => {
+  const [privateKey, publicKey] = generateKeyPair()
+  assert(privateKey instanceof Uint8Array)
+  assert(publicKey instanceof Uint8Array)
+})
 
-  Deno.test("keyPairFromPrivateKey", () => {
-    const [publicKey, privateKey] = generateKeyPair()
-    assertEquals(keyPairFromPrivateKey(privateKey)[0], publicKey)
-  })
+Deno.test("keyPairFromPrivateKey", () => {
+  const [publicKey, privateKey] = generateKeyPair()
+  assertEquals(keyPairFromPrivateKey(privateKey)[0], publicKey)
+})

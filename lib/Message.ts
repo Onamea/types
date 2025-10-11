@@ -1,7 +1,8 @@
 import { type PrimaryKey, isPrimaryKey } from "../PrimaryKey.ts"
 import { type Name, isName, nameBelongsToPrimaryKey } from "../Name.ts"
 import { type Hash, isHash, createHash } from "./Hash.ts"
-import type { Signature } from "./authentication.ts"
+import { verify, type Signature } from "./authentication.ts"
+import { primaryKeyToPublicKey } from "../PublicKey.ts";
 
 type RawMessage = string
 type MessageType = "CREATE" | "SET" | "TOMBSTONE"
@@ -101,4 +102,12 @@ export const parseMessage = (message: RawMessage): Message => {
 
 export const hashMessage = async (message: RawMessage): Promise<Hash> => {
   return await createHash(message)
+}
+
+export const verifyMessage = async (message: SignedMessage): Promise<boolean> => {
+  const { hash, signature, primaryKey } = message
+  const publicKey = primaryKeyToPublicKey(primaryKey)
+  const messageHash = await hashMessage(toRawMessage(message))
+  if (messageHash !== hash) return false
+  return verify(hash, signature, publicKey)
 }

@@ -4,7 +4,7 @@ import type { PrimaryKey } from "../PrimaryKey.ts"
 import { type PublicKey, primaryKeyToPublicKey, publicKeyToFingerprint } from "../PublicKey.ts"
 import type { SignedMessage, SetMessage } from "./Message.ts"
 
-type Entry = {
+export type Identity = {
   publicKey: PublicKey
   primaryKey: PrimaryKey
   name: Name
@@ -15,7 +15,7 @@ type Entry = {
   messages: SignedMessage[]
 }
 
-export const buildFromMessages = async (messages: SignedMessage[]): Promise<Entry> => {
+export const buildFromMessages = async (messages: SignedMessage[]): Promise<Identity> => {
   const createMessage = messages.find(({ type }) => type === "CREATE")
   if (createMessage === undefined) {
     throw new Error("No CREATE message found")

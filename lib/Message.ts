@@ -1,24 +1,40 @@
 import { type PrimaryKey, isPrimaryKey } from "../PrimaryKey.ts"
 import { type Name, isName, nameBelongsToPrimaryKey } from "../Name.ts"
 import { type Hash, isHash, createHash } from "./Hash.ts"
+import type { Signature } from "./authentication.ts"
 
 type RawMessage = string
-type CreateMessage = {
+type MessageType = "CREATE" | "SET" | "TOMBSTONE"
+type Body = string
+
+type AbstractMessage = {
   primaryKey: PrimaryKey
   name: Name
+  type: MessageType
 }
-type SetMessage = {
-  hash: Hash
+export type CreateMessage = AbstractMessage & {
+  primaryKey: PrimaryKey
+  name: Name
+  type: "CREATE"
+}
+export type SetMessage = AbstractMessage & {
+  primaryKey: PrimaryKey
+  name: Name
+  previousHash: Hash
   type: "SET"
-  content: Content
+  body: Body
 }
-type TombstoneMessage = {
-  hash: Hash
+export type TombstoneMessage = AbstractMessage & {
+  primaryKey: PrimaryKey
+  name: Name
+  previousHash: Hash
   type: "TOMBSTONE"
 }
 export type Message = CreateMessage | SetMessage | TombstoneMessage
-
-type Content = string
+export type SignedMessage = Message & {
+  hash: Hash
+  signature: Signature
+}
 
 const delimiter = "\n"
 
@@ -26,66 +42,59 @@ const joinWithDelimiter = (parts: string[]): string => {
   return parts.join(delimiter)
 }
 
-export const createCreateMessage = (primaryKey: string, name: string): RawMessage => {
-  return joinWithDelimiter([primaryKey, name])
+export const toRawMessage = (message: Message): RawMessage => {
+  const { primaryKey, name, type } = message
+  if (type === "CREATE") {
+    return joinWithDelimiter([primaryKey, name])
+  }
+  const { previousHash } = message as SetMessage | TombstoneMessage
+  if (type === "SET") {
+    const { body } = message as SetMessage
+    return joinWithDelimiter([primaryKey, name, previousHash, type, body])
+  }
+  if (type === "TOMBSTONE") {
+    return joinWithDelimiter([primaryKey, name, previousHash, type])
+  }
+  throw new Error("Invalid Message type")
 }
 
-const parseCreateMessage = (message: RawMessage): CreateMessage => {
-  const [primaryKey, name] = message.split(delimiter)
+export const createCreateMessage = (primaryKey: string, name: string): CreateMessage => {
+  return { primaryKey, name, type: "CREATE" }
+}
+
+export const createSetMessage = (primaryKey: string, name: string, previousHash: Hash, body: Body): SetMessage => {
+  return { primaryKey, name, previousHash, type: "SET", body }
+}
+
+export const createTombstoneMessage = (primaryKey: string, name: string, previousHash: Hash): TombstoneMessage => {
+  return { primaryKey, name, previousHash, type: "TOMBSTONE" }
+}
+
+export const parseMessage = (message: RawMessage): Message => {
+  const [primaryKey, name, previousHash, messageType, ...rest] = message.split(delimiter)
   if (!isPrimaryKey(primaryKey)) {
-    throw new Error("Invalid create message: invalid primary key")
-  } 
+    throw new Error("Invalid Message: Invalid primary key")
+  }
   if (!isName(name)) {
-    throw new Error("Invalid create message: invalid name")
-  } 
+    throw new Error("Invalid Message: Invalid name")
+  }
   if (!nameBelongsToPrimaryKey(name, primaryKey)) {
-    throw new Error("Invalid create message: name does not belong to primary key")
+    throw new Error("Invalid Message: Name does not belong to primary key")
   }
-  return { primaryKey, name }
-}
-
-export const createSetMessage = (hash: Hash, content: Content): RawMessage => {
-  return joinWithDelimiter([hash, "SET", content])
-}
-
-const parseSetMessage = (message: RawMessage): SetMessage => {
-  const [hash, type, ...rest] = message.split(delimiter)
-  if (!isHash(hash)) {
-    throw new Error("Invalid set message: invalid hash")
+  if (previousHash === undefined) {
+    return createCreateMessage(primaryKey, name)
   }
-  if (type !== "SET") {
-    throw new Error("Invalid set message: invalid type")
+  if (!isHash(previousHash)) {
+    throw new Error("Invalid Message: Invalid hash")
   }
-  const content = rest.join(delimiter)
-  return { hash, type, content }
-}
-
-export const createTombstoneMessage = (hash: Hash): RawMessage => {
-  return joinWithDelimiter([hash, "TOMBSTONE"])
-}
-
-const parseTombstoneMessage = (message: RawMessage): TombstoneMessage => {
-  const [hash, type] = message.split(delimiter)
-  if (!isHash(hash)) {
-    throw new Error("Invalid tombstone message: invalid hash")
+  if (messageType === "SET") {
+    return createSetMessage(primaryKey, name, previousHash, rest.join(delimiter))
   }
-  if (type !== "TOMBSTONE") {
-    throw new Error("Invalid tombstone message: invalid type")
-  }
-  return { hash, type }
-}
-
-export const parseMessage = (message: RawMessage) : Message => {
-  const [first, second] = message.split(delimiter)
-  if (isHash(first)) {
-    if (second === "SET") {
-      return parseSetMessage(message)
+  if (messageType === "TOMBSTONE") {
+    if (rest.length > 0) {
+      throw new Error("Invalid tombstone message: unexpected body")
     }
-    if (second === "TOMBSTONE") {
-      return parseTombstoneMessage(message)
-    }
-  } else {
-    return parseCreateMessage(message)
+    return createTombstoneMessage(primaryKey, name, previousHash)
   }
   throw new Error("Invalid message")
 }

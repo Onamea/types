@@ -6,7 +6,7 @@ import splitEmojiString from "./lib/utils/splitEmojiString.ts"
 export type Fingerprint = Base32Array
 export type FingerprintDisplay = string
 
-export const parseFingerprint = (str: string): Fingerprint => {
+export const parseFingerprint = (str: FingerprintDisplay): Fingerprint => {
   const characters = splitEmojiString(str)
   return characters.map(char => {
     return getFingerprintIndex(char)

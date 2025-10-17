@@ -3,9 +3,10 @@ import { type PrimaryKey, isPrimaryKey, } from "../PrimaryKey.ts"
 import { type Name, isName, nameBelongsToPrimaryKey } from "../Name.ts" 
 import { type Hash, isHash, messageToHash } from "./Hash.ts"
 import { type Signature, verify } from "./authentication.ts"
-import isObject from "./utils/isObject.ts";
-import isString from "./utils/isString.ts";
-import { decodeNewLines, encodeNewLines } from "./utils/newLineCodec.ts";
+import isObject from "./utils/isObject.ts"
+import isString from "./utils/isString.ts"
+import { decodeNewLines } from "./utils/newLineCodec.ts"
+import { parseNameKey, toNameKey } from "../NameKey.ts"
 
 type RawOperation = string
 type Id = string
@@ -104,7 +105,7 @@ export const createDeleteOperation = async (primaryKey: PrimaryKey, name: Name, 
 
 const parseId = (s: string) : [Id, PrimaryKey, Name] => {
   const id = decodeNewLines(s)
-  const [primaryKey, name] = id.split("\n")
+  const [primaryKey, name] = parseNameKey(id)
   if (!isPrimaryKey(primaryKey)) {
     throw new Error("Invalid Id: Invalid PrimaryKey")
   }
@@ -115,7 +116,7 @@ const parseId = (s: string) : [Id, PrimaryKey, Name] => {
 }
 
 const createId = (primaryKey: PrimaryKey, name: Name): Id => {
-  return encodeNewLines(joinWithDelimiter([primaryKey, name]))
+  return toNameKey(name, primaryKey)
 }
 
 export const parseOperation = async (operation: RawOperation): Promise<Operation> => {

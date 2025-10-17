@@ -13,8 +13,8 @@ Deno.test("isNameKey", () => {
 })
 
 Deno.test("parseNameKey", () => {
-  const [nameKey, name, primaryKey] = parseNameKey("Vanic|2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N503")
-  assertEquals(nameKey, "Vanic|2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N503")
-  assertEquals(name, "Vanic")
+  const [primaryKey, name, nameKey] = parseNameKey("Vanic|2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N503")
   assertEquals(primaryKey, mockData[0].primaryKey)
+  assertEquals(name, "Vanic")
+  assertEquals(nameKey, "Vanic|2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N503")
 })

@@ -6,7 +6,7 @@ const delimiter = "|"
 type Delimiter = typeof delimiter
 export type NameKey = `${ Name }${ Delimiter }${ string }`
 
-export const parseNameKey = (nameKey: string): [NameKey, Name, PrimaryKey] => {
+export const parseNameKey = (nameKey: string): [PrimaryKey, Name, NameKey] => {
   const [name, rest] = nameKey.split(delimiter)
   if (name === undefined || rest === undefined) {
     throw new Error(`Invalid NameKey: ${ nameKey }`)
@@ -19,7 +19,7 @@ export const parseNameKey = (nameKey: string): [NameKey, Name, PrimaryKey] => {
   if (isPrimaryKey(primaryKey) === false) {
     throw new Error(`Invalid PrimaryKey in NameKey: ${ nameKey }`)
   }
-  return [nameKey as NameKey, name, primaryKey]
+  return [primaryKey, name, nameKey as NameKey]
 }
 
 export const toNameKey = (name: Name, primaryKey: PrimaryKey): NameKey => {

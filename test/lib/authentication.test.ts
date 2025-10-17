@@ -2,7 +2,7 @@ import { assert, assertFalse, assertEquals } from "@std/assert"
 import { getPublicKey } from "@noble/secp256k1"
 import { generateKeyPair, keyPairFromPrivateKey, sign, verify } from "../../lib/authentication.ts"
 import { publicKeyToPrimaryKey } from "../../PublicKey.ts"
-import { createHash } from "../../lib/Hash.ts"
+import { messageToHash } from "../../lib/Hash.ts"
 
 Deno.test("sign and verify roundtrip", async () => {
 
@@ -19,7 +19,7 @@ Deno.test("sign and verify roundtrip", async () => {
 
   // Hash the data
   const message = `${ primaryKey }\n${ name }`
-  const hash = await createHash(message)
+  const hash = await messageToHash(message)
 
   // Sign the data
   const signature = await sign(hash, privateKey)
@@ -29,7 +29,7 @@ Deno.test("sign and verify roundtrip", async () => {
 
   // Verify fails with wrong message
   const alteredMessage = `${ primaryKey }\nJohn`
-  const alteredHash = await createHash(alteredMessage)
+  const alteredHash = await messageToHash(alteredMessage)
   assertFalse(verify(alteredHash, signature, publicKey))
 })
 

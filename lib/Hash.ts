@@ -8,7 +8,7 @@ export const isHash = (value: unknown): value is Hash => {
   return isHexString(value) && value.length === 64
 }
 
-export const createHash = async (message: string): Promise<Hash> => {
+export const messageToHash = async (message: string): Promise<Hash> => {
   return toHex(await digest(stringToUint8Array(message)))
 }
 

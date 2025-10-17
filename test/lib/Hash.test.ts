@@ -1,5 +1,5 @@
 import { assert, assertFalse } from "@std/assert"
-import { createHash, isHash } from "../../lib/Hash.ts"
+import { messageToHash, isHash } from "../../lib/Hash.ts"
 
 Deno.test("isHash", () => {
   assertFalse(isHash(undefined))
@@ -10,6 +10,6 @@ Deno.test("isHash", () => {
   assert(isHash("af120123ff669987bc54320000117890af120123ff669987bc54320000117890"))
 })
 
-Deno.test("createHash", async () => {
-  assert(isHash(await createHash("message")))
+Deno.test("messageToHash", async () => {
+  assert(isHash(await messageToHash("message")))
 })

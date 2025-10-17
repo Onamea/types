@@ -1,6 +1,7 @@
 export * from "./PrimaryKey.ts"
 export * from "./PublicKey.ts"
 export * from "./Name.ts"
+export * from "./NameKey.ts"
 export * from "./Fingerprint.ts"
 export * from "./lib/authentication.ts"
 export * from "./lib/utils/hex.ts"

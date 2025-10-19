@@ -1,4 +1,4 @@
-import { type HexString, isHexString, toHex } from "./utils/hex.ts"
+import { type HexString, isHexString, toHex } from "./Hex.ts"
 import digest from "./utils/digest.ts"
 import stringToUint8Array from "./utils/stringToUint8Array.ts"
 

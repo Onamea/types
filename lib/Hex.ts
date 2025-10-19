@@ -1,4 +1,4 @@
-import isString from "./isString.ts";
+import isString from "./utils/isString.ts"
 
 export type HexString = string
 

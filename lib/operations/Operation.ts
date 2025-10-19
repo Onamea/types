@@ -1,12 +1,11 @@
-import { primaryKeyToPublicKey } from "../PublicKey.ts"
-import { type PrimaryKey, isPrimaryKey, } from "../PrimaryKey.ts"
-import { type Name, isName, nameBelongsToPrimaryKey } from "../Name.ts" 
-import { type Hash, isHash, messageToHash } from "./Hash.ts"
-import { type Signature, verify } from "./authentication.ts"
-import isObject from "./utils/isObject.ts"
-import isString from "./utils/isString.ts"
-import { decodeNewLines } from "./utils/newLineCodec.ts"
-import { parseNameKey, toNameKey } from "../NameKey.ts"
+import { type PrimaryKey, isPrimaryKey, primaryKeyToPublicKey } from "../../PrimaryKey.ts"
+import { type Name, isName, nameBelongsToPrimaryKey } from "../../Name.ts" 
+import { parseNameKey, toNameKey } from "../../NameKey.ts"
+import { type Hash, isHash, messageToHash } from "../Hash.ts"
+import { type Signature, verify } from "../crypto/Signature_ECDSA.ts"
+import isObject from "../utils/isObject.ts"
+import isString from "../utils/isString.ts"
+import { decodeNewLines } from "../utils/newLineCodec.ts"
 
 type RawOperation = string
 type Id = string

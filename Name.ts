@@ -1,5 +1,18 @@
-import { type PrimaryKey, type PrimaryChars, primaryKeyToFingerprint } from "./PrimaryKey.ts"
-import { displayFingerprint, type Fingerprint, type FingerprintDisplay, fingerprintStartsWithFingerprint, getFingerprintLength, normalizeFingerprintDisplay, parseFingerprint, sliceFingerprint } from "./Fingerprint.ts"
+import { 
+  type PrimaryKey, 
+  type PrimaryChars, 
+  primaryKeyToFingerprint } 
+from "./PrimaryKey.ts"
+import { 
+  type Fingerprint, 
+  type FingerprintDisplay, 
+  displayFingerprint, 
+  fingerprintStartsWithFingerprint, 
+  getFingerprintLength, 
+  normalizeFingerprintDisplay, 
+  parseFingerprint, 
+  sliceFingerprint 
+} from "./Fingerprint.ts"
 import { nameRegex, nameStartRegex } from "./lib/characters.ts"
 import { nameToPrimaryChars } from "./lib/codec.ts"
 import isString from "./lib/utils/isString.ts"
@@ -93,7 +106,7 @@ export const fingerprintedNameBelongsToPrimaryKey = async (name: Name | Fingerpr
 }
 
 export const primaryKeyToFingerprintedName = async (primaryKey: PrimaryKey, name: Name, fingerprintLength?: number): Promise<FingerprintedName> => {
-  if (await nameBelongsToPrimaryKey(name, primaryKey) === false) {
+  if (nameBelongsToPrimaryKey(name, primaryKey) === false) {
     throw new Error("Name does not belong to PrimaryKey")
   }
   const l = MIN_FINGERPRINTED_NAME_LENGTH - name.length

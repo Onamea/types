@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert"
-import { toHex, fromHex } from "../../../lib/utils/hex.ts"
+import { toHex, fromHex } from "../../../lib/Hex.ts"
 
 Deno.test("toHex", () => {
   const arr = new Uint8Array([0, 1, 2, 3, 4, 5, 10, 15, 16, 255])

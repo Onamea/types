@@ -1,5 +1,8 @@
 import { type Base32, type Base32Array, isBase32Array } from "./lib/Base32.ts"
+import type { PublicKey } from "./lib/crypto/Cryptos.ts"
 import { getFingerprintChar, getFingerprintIndex } from "./lib/characters.ts"
+import { hashToFingerprint } from "./lib/codec.ts"
+import digest from "./lib/utils/digest.ts"
 import getUTF8StringLength from "./lib/utils/getUTF8StringLength.ts"
 import splitEmojiString from "./lib/utils/splitEmojiString.ts"
 
@@ -15,6 +18,10 @@ export const parseFingerprint = (str: FingerprintDisplay): Fingerprint => {
 
 export const isFingerprint = (value: unknown): value is Fingerprint => {
   return isBase32Array(value) && value.length > 0
+}
+
+export const publicKeyToFingerprint = async (publicKey: PublicKey): Promise<Fingerprint> => {
+  return hashToFingerprint(await digest(publicKey))
 }
 
 export const getFingerprintLength = (fingerprint: Fingerprint): number => {
@@ -81,3 +88,4 @@ export const normalizeFingerprintDisplay = (fingerprintDisplay: FingerprintDispl
 export const isNormalizedFingerprintDisplay = (fingerprintDisplay: FingerprintDisplay): boolean => {
   return fingerprintDisplay === normalizeFingerprintDisplay(fingerprintDisplay)
 }
+

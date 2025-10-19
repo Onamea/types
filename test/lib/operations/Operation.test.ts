@@ -1,7 +1,7 @@
 import { assertEquals } from "@std/assert"
-import { createCreateOperation, createSetOperation, createDeleteOperation, hashOperation, parseOperation, toRawOperation } from "../../lib/Operation.ts"
-import mockData from "../data.mock.ts"
-import { toNameKey } from "../../NameKey.ts"
+import { createCreateOperation, createSetOperation, createDeleteOperation, hashOperation, parseOperation, toRawOperation } from "../../../lib/operations/Operation.ts"
+import mockData from "../../data.mock.ts"
+import { toNameKey } from "../../../NameKey.ts"
 
 Deno.test("parseOperation", async () => {
 

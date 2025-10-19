@@ -1,7 +1,7 @@
 import { assertEquals, assertThrows } from "@std/assert"
-import mockData from "../data.mock.ts"
-import { createCreateOperation, createDeleteOperation, createSetOperation } from "../../lib/Operation.ts"
-import { buildFromOperations, buildOperationTree, flattenOperationTree } from "../../lib/Operations.ts"
+import mockData from "../../data.mock.ts"
+import { createCreateOperation, createDeleteOperation, createSetOperation } from "../../../lib/operations/Operation.ts"
+import { buildFromOperations, buildOperationTree, flattenOperationTree } from "../../../lib/operations/Operations.ts"
 
 const primaryKey = mockData[0].primaryKey
 const name = mockData[0].name

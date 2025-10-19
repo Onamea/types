@@ -1,10 +1,11 @@
+export * from "./KeyPair.ts"
 export * from "./PrimaryKey.ts"
-export * from "./PublicKey.ts"
 export * from "./Name.ts"
-export * from "./NameKey.ts"
 export * from "./Fingerprint.ts"
-export * from "./lib/authentication.ts"
-export * from "./lib/utils/hex.ts"
+export * from "./NameKey.ts"
+
 export * from "./lib/Hash.ts"
-export * from "./lib/Operation.ts"
-export * from "./lib/Operations.ts"
+export * from "./lib/operations/Operation.ts"
+export * from "./lib/operations/Operations.ts"
+
+export * from "./lib/Hex.ts"

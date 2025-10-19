@@ -17,7 +17,7 @@ export const parseNameKey = (nameKey: string): [PrimaryKey, Name, NameKey] => {
   const primaryName = toPrimaryName(name)
   const primaryKey = `${ primaryName }${ rest }`
   if (isPrimaryKey(primaryKey) === false) {
-    throw new Error(`Invalid PrimaryKey in NameKey: ${ nameKey }`)
+    throw new Error(`${ primaryKey }: Invalid PrimaryKey in NameKey: ${ nameKey }`)
   }
   return [primaryKey, name, nameKey as NameKey]
 }

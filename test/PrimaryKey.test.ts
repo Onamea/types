@@ -4,7 +4,9 @@ import mockData from "./data.mock.ts"
 
 Deno.test("isPrimaryKey", () => {
   // Valid primary key (53 characters)
-  assert(isPrimaryKey("M1KABKCN21R65CU8HB736HNYJG0G1UQC4XX2VCAJNPBKVRG3PF4G3"))
+  assert(isPrimaryKey("VAN1C2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031"))
+  assert(isPrimaryKey(mockData[0].primaryKey))
+  assert(isPrimaryKey(mockData[1].primaryKey))
   
   // Invalid cases
   assertFalse(isPrimaryKey(null))
@@ -20,4 +22,3 @@ Deno.test("primaryKeyToFingerprint", async () => {
   const fingerprint = await primaryKeyToFingerprint(primaryKey)
   assertEquals(fingerprint, mockData[0].fingerprint)
 })
-

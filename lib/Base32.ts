@@ -18,6 +18,10 @@ export const isBase32Alphabet = (value: unknown): value is Base32Alphabet => {
   return isString(value) && getUTF8StringLength(value) === 32
 }
 
+export const toBase32Length = (byteLength: number): number => {
+  return Math.ceil((byteLength * 8) / 5)
+}
+
 /**
  * Converts a Uint8Array to an array of 5-bit values (0-31)
  * Each byte (8 bits) is split into base32 values (5 bits each)

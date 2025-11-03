@@ -1,4 +1,8 @@
 export { 
+  type PublicKey,
+  type PrivateKey,
+  type KeyPair,
+  type Signature,
   isPublicKey, 
   isPrivateKey, 
   displayPublicKey, 

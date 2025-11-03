@@ -1,3 +1,4 @@
+export * from "./lib/crypto/CryptoNames.ts"
 export * from "./KeyPair.ts"
 export * from "./PrimaryKey.ts"
 export * from "./Name.ts"

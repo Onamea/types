@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertFalse } from "@std/assert"
-import { isPublicKey, isPrivateKey, primaryKeyToPublicKey, publicKeyToPrimaryKey, isPrimaryKey, sign, verify, generateKeyPair, keyPairFromPrivateKey } from "../../../lib/crypto/Cryptos.ts"
+import { isPublicKey, isPrivateKey, primaryKeyToPublicKey, publicKeyToPrimaryKey, isPrimaryKey, sign, verify, generateKeyPair, keyPairFromPrivateKey, isSignature } from "../../../lib/crypto/Cryptos.ts"
 import mockData from "../../data.mock.ts"
 import { messageToHash } from "../../../lib/Hash.ts"
 
@@ -45,6 +45,17 @@ Deno.test("primaryKeyToPublicKey, publicKeyToPrimaryKey", () => {
     mockData[3].primaryKey,
     publicKeyToPrimaryKey(mockData[3].cryptoName, primaryKeyToPublicKey(mockData[3].cryptoName, mockData[3].primaryKey))
   )
+})
+
+Deno.test("isSignature", async () => {
+  const hash = await messageToHash("Hello World")
+  const signatureECDSA = await sign(mockData[0].cryptoName, hash, mockData[0].privateKey)
+  const signatureEd25519 = await sign(mockData[2].cryptoName, hash, mockData[2].privateKey)
+  const signatureSchnorr = await sign(mockData[3].cryptoName, hash, mockData[3].privateKey)
+
+  assert(isSignature(mockData[0].cryptoName, signatureECDSA))
+  assert(isSignature(mockData[2].cryptoName, signatureEd25519))
+  assert(isSignature(mockData[3].cryptoName, signatureSchnorr))
 })
 
 Deno.test("sign, verify", async () => {

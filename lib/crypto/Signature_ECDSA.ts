@@ -21,6 +21,7 @@ if (hashes.sha256 === undefined) {
   hashes.sha256 = sha256
 }
 
+// TODO: Extract signature length per crypto
 export const isSignature = (value: unknown): value is Signature => {
   return isHexString(value) && value.length === 128
 }

@@ -73,7 +73,7 @@ export default [
   name: "Bddy",
   primaryName: "BDDY",
   primaryKey: "BDDYF3MN8UUQAH688FTD6D1BAQ6YW0FKC0DVUSWQ4V41UKKXDX100",
-  Fingerprint: [
+  fingerprint: [
     10, 21,  1, 11, 18, 10, 11, 23, 18, 18, 23,
     13, 29,  6,  9,  8,  1, 24, 23,  6, 24, 16,
      9,  4,  2, 13, 11,  3, 17, 17, 26,  5, 25,

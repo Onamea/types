@@ -1,9 +1,8 @@
 export { publicKeyToPrimaryKey } from "./lib/crypto/Cryptos.ts"
 
 import { type PublicKey, isPrimaryKey as isPrimaryKeyByCryptoName, primaryKeyToPublicKey as primaryKeyToPublicKeyByCryptoName } from "./lib/crypto/Cryptos.ts"
-import { publicKeyToFingerprint } from "./Fingerprint.ts"
 import { type CryptoIndex, type CryptoName, cryptoNames, parseCryptoIndex } from "./lib/crypto/CryptoNames.ts"
-import { fingerprintStartsWithFingerprint, isFingerprint, type Fingerprint } from "./Fingerprint.ts"
+import { type Fingerprint, fingerprintStartsWithFingerprint, isFingerprint, publicKeyToFingerprint } from "./Fingerprint.ts"
 import { primaryCharsRegex } from "./lib/characters.ts"
 import isString from "./lib/utils/isString.ts"
 import last from "./lib/utils/last.ts"
@@ -25,7 +24,6 @@ export const isPrimaryKey = (value: unknown): value is PrimaryKey => {
   }
 }
 
-// TODO: Implement validation of PrimaryKey based on CryptoName
 export const primaryKeyToPublicKey = (primaryKey: PrimaryKey): PublicKey => {
   const name = readCryptoNameFromPrimaryKey(primaryKey)
   return primaryKeyToPublicKeyByCryptoName(name, primaryKey)

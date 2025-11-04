@@ -1,5 +1,17 @@
 import { assert, assertEquals, assertFalse } from "@std/assert"
-import { compareFingerprints, displayFingerprint, fingerprintStartsWithFingerprint, getFingerprintDisplayLength, getFingerprintLength, isFingerprint, isFingerprintDisplay, isNormalizedFingerprintDisplay, normalizeFingerprintDisplay, parseFingerprint, sliceFingerprint } from "../Fingerprint.ts"
+import { 
+  compareFingerprints, 
+  displayFingerprint, 
+  fingerprintStartsWithFingerprint, 
+  getFingerprintDisplayLength, 
+  getFingerprintLength, 
+  isFingerprint, 
+  isFingerprintDisplay, 
+  isNormalizedFingerprintDisplay, 
+  normalizeFingerprintDisplay, 
+  parseFingerprint, 
+  sliceFingerprint 
+} from "../Fingerprint.ts"
 
 Deno.test("parseFingerprint", () => {
   assertEquals(parseFingerprint("😀"), [0])

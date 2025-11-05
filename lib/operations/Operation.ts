@@ -1,6 +1,6 @@
 import { type PrimaryKey, isPrimaryKey, primaryKeyToPublicKey } from "../../PrimaryKey.ts"
 import { type Name, isName, nameBelongsToPrimaryKey } from "../../Name.ts" 
-import { parseNameKey, toNameKey } from "../../NameKey.ts"
+import { type NameKey, parseNameKey, toNameKey } from "../../NameKey.ts"
 import { type Hash, isHash, messageToHash } from "../Hash.ts"
 import { type Signature, verify } from "../crypto/Signature_ECDSA.ts"
 import isObject from "../utils/isObject.ts"
@@ -8,7 +8,7 @@ import isString from "../utils/isString.ts"
 import { decodeNewLines } from "../utils/newLineCodec.ts"
 
 type RawOperation = string
-type Id = string
+type Id = NameKey
 type Body = string
 
 const operations = ["CREATE", "SET", "DELETE"] as const 
@@ -104,14 +104,14 @@ export const createDeleteOperation = async (primaryKey: PrimaryKey, name: Name, 
 
 const parseId = (s: string) : [Id, PrimaryKey, Name] => {
   const id = decodeNewLines(s)
-  const [primaryKey, name] = parseNameKey(id)
+  const [primaryKey, name, nameKey] = parseNameKey(id)
   if (!isPrimaryKey(primaryKey)) {
     throw new Error("Invalid Id: Invalid PrimaryKey")
   }
   if (!isName(name)) {
     throw new Error("Invalid Id: Invalid Name")
   }
-  return [primaryKey, name, id]
+  return [nameKey, primaryKey, name]
 }
 
 const createId = (primaryKey: PrimaryKey, name: Name): Id => {
@@ -120,7 +120,7 @@ const createId = (primaryKey: PrimaryKey, name: Name): Id => {
 
 export const parseOperation = async (operation: RawOperation): Promise<Operation> => {
   const [idString, previousHash, operationTypeString, ...rest] = operation.split(delimiter)
-  const [primaryKey, name] = parseId(idString)
+  const [, primaryKey, name] = parseId(idString)
   const operationType: OperationType | undefined = operationTypeString !== undefined ? parseInt(operationTypeString, 10) : undefined
   const body = rest.length > 0 ? rest.join(delimiter) : undefined
   if (!isPrimaryKey(primaryKey)) {

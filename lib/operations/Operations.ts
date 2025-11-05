@@ -1,6 +1,6 @@
-import { type Fingerprint, type FingerprintDisplay, displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts"
 import type { Name } from "../../Name.ts"
 import { type PrimaryKey, primaryKeyToPublicKey } from "../../PrimaryKey.ts"
+import { type Fingerprint, type FingerprintDisplay, displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts"
 import type { Hash } from "../Hash.ts"
 import type { PublicKey } from "../crypto/Crypto.ts"
 import { type Operation, isOperation, isCreateOperation, isSetOperation } from "./Operation.ts"

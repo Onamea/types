@@ -23,6 +23,9 @@ export const parseNameKey = (nameKey: string): [PrimaryKey, Name, NameKey] => {
 }
 
 export const toNameKey = (name: Name, primaryKey: PrimaryKey): NameKey => {
+  if (toPrimaryName(name) !== primaryKey.slice(0, name.length)) {
+    throw new Error(`Name: ${ name } does not belong to PrimaryKey: ${ primaryKey }`)
+  }
   return `${ name }${ delimiter }${ primaryKey.slice(name.length) }`
 }
 

@@ -1,10 +1,12 @@
-import { assert, assertEquals, assertFalse } from "@std/assert"
+import { assert, assertThrows, assertEquals, assertFalse } from "@std/assert"
 import mockData from "./data.mock.ts"
 import { toNameKey, isNameKey } from "../NameKey.ts"
 import { parseNameKey } from "@vanice/types";
 
 Deno.test("toNameKey", () => {
   assertEquals(toNameKey(mockData[0].name, mockData[0].primaryKey), "Vanic|2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031")
+  assertThrows(() => toNameKey(mockData[0].primaryKey, mockData[0].name))
+  assertThrows(() => toNameKey(mockData[0].primaryKey, "Bob"))
 })
 
 Deno.test("isNameKey", () => {

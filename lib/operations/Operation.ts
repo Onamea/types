@@ -1,8 +1,8 @@
-import { type PrimaryKey, isPrimaryKey, primaryKeyToPublicKey } from "../../PrimaryKey.ts"
+import { type PrimaryKey, isPrimaryKey, primaryKeyToPublicKey, readCryptoNameFromPrimaryKey } from "../../PrimaryKey.ts"
 import { type Name, isName, nameBelongsToPrimaryKey } from "../../Name.ts" 
 import { type NameKey, parseNameKey, toNameKey } from "../../NameKey.ts"
 import { type Hash, isHash, messageToHash } from "../Hash.ts"
-import { type Signature, verify } from "../crypto/Signature_ECDSA.ts"
+import { type Signature, sign, verify } from "../crypto/Cryptos.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import { decodeNewLines } from "../utils/newLineCodec.ts"
@@ -154,10 +154,18 @@ export const hashOperation = async (rawOperation: RawOperation): Promise<Hash> =
   return await messageToHash(rawOperation)
 }
 
+export const signOperation = async (operation: Operation, privateKey: Uint8Array): Promise<SignedOperation> => {
+  const { hash, primaryKey } = operation
+  const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
+  const signature = await sign(cryptoName, hash, privateKey)
+  return { ...operation, signature }
+}
+
 export const verifyOperation = async (signedOperation: SignedOperation): Promise<boolean> => {
   const { hash, signature, primaryKey } = signedOperation
+  const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   const publicKey = primaryKeyToPublicKey(primaryKey)
   const messageHash = await hashOperation(toRawOperation(signedOperation))
   if (messageHash !== hash) return false
-  return verify(hash, signature, publicKey)
+  return verify(cryptoName, hash, signature, publicKey)
 }

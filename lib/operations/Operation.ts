@@ -64,6 +64,10 @@ export const isSetOperation = (operation: Operation): operation is SetOperation 
   return operation.type === "SET"
 }
 
+export const isDeleteOperation = (operation: Operation): operation is DeleteOperation => {
+  return operation.type === "DELETE"
+}
+
 export const toRawOperation = (operation: OperationWithoutHash): RawOperation => {
   const { primaryKey, name, type } = operation
   const id = createId(primaryKey, name)

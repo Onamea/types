@@ -8,22 +8,32 @@ const name = mockData[0].name
 const createOperation = await createCreateOperation(primaryKey, name)
 const setOperation = await createSetOperation(primaryKey, name, createOperation.hash, "body")
 const deleteOperation = await createDeleteOperation(primaryKey, name, setOperation.hash)
-const operations = [createOperation, setOperation, deleteOperation]
-const tree = buildOperationTree(operations)
 
 Deno.test("buildOperationTree", async () => {
+
   assertThrows(() => { buildOperationTree([]) })
   assertThrows(() => { buildOperationTree([setOperation]) })
-  assertEquals(tree, [[createOperation, [setOperation, [deleteOperation, []]]], []])
+  const { tree } = buildOperationTree([createOperation, setOperation, deleteOperation])
+  assertEquals(tree, [createOperation, [[setOperation, [[deleteOperation, []]]]]])
+
   const leftOverOperation = await createSetOperation(primaryKey, name, "f".repeat(64), "leftover")
-  assertEquals(buildOperationTree([createOperation, setOperation, deleteOperation, leftOverOperation])[1], [leftOverOperation])
+  const { leftOver } = buildOperationTree([createOperation, setOperation, deleteOperation, leftOverOperation])
+  assertEquals(leftOver, [leftOverOperation])
+})
+
+Deno.test("buildOperationTree with conflicting operation", async () => {
+  const conflictingSetOperation = await createSetOperation(primaryKey, name, createOperation.hash, "conflict")
+  const { tree } = buildOperationTree([createOperation, setOperation, deleteOperation, conflictingSetOperation])
+  assertEquals(tree, [createOperation, [[conflictingSetOperation, []], [setOperation, [[deleteOperation, []]]]]])
 })
 
 Deno.test("flattenTree", () => {
-  assertEquals(flattenOperationTree(tree[0]), [createOperation, setOperation, deleteOperation])
+  const { tree } = buildOperationTree([createOperation, setOperation, deleteOperation])
+  assertEquals(flattenOperationTree(tree), [createOperation, setOperation, deleteOperation])
 })
 
 Deno.test("buildFromOperations", async () => {
+  const operations = [createOperation, setOperation, deleteOperation]
   const identity = await buildFromOperations(operations, primaryKey, name)
   assertEquals(identity.primaryKey, primaryKey)
   assertEquals(identity.name, name)

@@ -1,30 +1,47 @@
-import { createCrypto } from "./createCrypto.ts"
-import type { CryptoIndex } from "./CryptoNames.ts"
-import type { PrimaryChars, PrimaryKey } from "../../PrimaryKey.ts"
-import type { PublicKey, PublicKeyX } from "./Signature_ECDSA.ts"
-export type { PublicKey, PrivateKey, KeyPair, Signature } from "./Signature_ECDSA.ts"
-import { NAME, PRIVATE_KEY_LENGTH, PUBLIC_KEY_LENGTH, PUBLIC_KEY_X_LENGTH, isSignature, sign, verify, generateKeyPair, keyPairFromPrivateKey } from "./Signature_ECDSA.ts"
+import { getPublicKey, signAsync, verify as secpVerify, keygen, hashes, Point } from "@noble/secp256k1"
+import { sha256 } from "@noble/hashes/sha2"
+import type { PublicKey, PrivateKey, KeyPair, Signature } from "./Crypto.ts"
+import * as Crypto from "./Crypto.ts"
+import { type CryptoIndex, cryptoNames } from "./CryptoNames.ts"
+import type { PrimaryKey } from "../../PrimaryKey.ts"
+import type { PrimaryChars } from "../characters.ts"
 import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
+import { type Hash, isHash } from "../Hash.ts"
+import { toPrimaryKeyLength } from "./toPrimaryKeyLength.ts"
+import { fromHex } from "../Hex.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
 import isNumber from "../utils/isNumber.ts"
 import last from "../utils/last.ts"
 
+export const NAME = "ECDSA" as const
+export const INDEX = cryptoNames.indexOf(NAME)
+export const PRIVATE_KEY_LENGTH = 32
+export const PUBLIC_KEY_X_LENGTH = 32
+export const PUBLIC_KEY_LENGTH = 1 + PUBLIC_KEY_X_LENGTH // 1 byte flag + X coordinate
+export const PRIMARY_KEY_LENGTH = toPrimaryKeyLength(PUBLIC_KEY_LENGTH)
+export const SIGNATURE_LENGTH = 64
+export type PublicKeyX = Uint8Array
+export type PublicKeyUncompressed = Uint8Array
+
+if (hashes.sha256 === undefined) {
+  hashes.sha256 = sha256
+}
+
 const flags = [2, 3] as const
 export type Flag = typeof flags[number]
-// TODO
-//export type PublicKeyUncompressed = Uint8Array
 
-const crypto = createCrypto({ 
-  name: NAME,
-  publicKeyLength: PUBLIC_KEY_LENGTH,
-  privateKeyLength: PRIVATE_KEY_LENGTH
-})
+export const isPrivateKey = Crypto.isPrivateKey(PRIVATE_KEY_LENGTH)
+export const displayPublicKey = Crypto.displayPublicKey
+export const displayPrivateKey = Crypto.displayPrivateKey
+export const isSignature = Crypto.isSignature(SIGNATURE_LENGTH)
+export const appendCryptoIndexToPrimaryChars = Crypto.appendCryptoIndexToPrimaryChars(INDEX)
+export const splitPrimaryKeyAndCryptoIndex = Crypto.splitPrimaryKeyAndCryptoIndex(PRIMARY_KEY_LENGTH, INDEX)
 
-const isFlag = (value: unknown): value is Flag => {
+export const isFlag = (value: unknown): value is Flag => {
   return isNumber(value) && flags.includes(value as Flag)
 }
 
-const parseFlag = (s: string): Flag => {
+export const parseFlag = (s: string): Flag => {
   const flag = parseInt(s, 10)
   if (isFlag(flag) === false) {
     throw new Error("Invalid Flag")
@@ -32,15 +49,45 @@ const parseFlag = (s: string): Flag => {
   return flag
 }
 
-const isPublicKey = (value: unknown): value is PublicKey => {
-  return crypto.isPublicKey(value) && isFlag(value[0])
+export const isPublicKey = (value: unknown): value is PublicKey => {
+  return Crypto.isPublicKey(PUBLIC_KEY_LENGTH)(value) && isFlag(value[0])
 }
 
-const isPublicKeyX = (value: unknown): value is PublicKeyX => {
+export const isPublicKeyX = (value: unknown): value is PublicKeyX => {
   return isUint8ArrayOfLength(value, PUBLIC_KEY_X_LENGTH)
 }
 
-const readFlagFromPublicKey = (publicKey: PublicKey): Flag => {
+export const isPublicKeyUncompressed = (value: unknown): value is PublicKeyUncompressed => {
+  return isUint8ArrayOfLength(value, 65) && (value as Uint8Array)[0] === 4
+}
+
+export const toPublicKeyUncompressed = (publicKey: PublicKey): PublicKeyUncompressed => {
+  if (isPublicKey(publicKey) === false) {
+    throw new Error("Invalid PublicKey")
+  }
+  // Convert to uncompressed format (65 bytes, starts with 04)
+  const point = Point.fromBytes(publicKey)
+  const uncompressed = point.toBytes(false)
+  if (!isPublicKeyUncompressed(uncompressed)) {
+    throw new Error("Failed to convert to uncompressed public key")
+  }
+  return uncompressed
+}
+
+export const fromPublicKeyUncompressed = (publicKeyUncompressed: PublicKeyUncompressed): PublicKey => {
+  if (!isPublicKeyUncompressed(publicKeyUncompressed)) {
+    throw new Error("Invalid PublicKeyUncompressed")
+  }
+  // Convert to compressed format (33 bytes, starts with 02 or 03)
+  const point = Point.fromBytes(publicKeyUncompressed)
+  const compressed = point.toBytes(true) // true = compressed
+  if (!isPublicKey(compressed)) {
+    throw new Error("Failed to convert to compressed public key")
+  }
+  return compressed
+}
+
+export const readFlagFromPublicKey = (publicKey: PublicKey): Flag => {
   const flag = publicKey[0]
   if (isFlag(flag) === false) {
     throw new Error("Invalid PublicKey flag")
@@ -48,7 +95,7 @@ const readFlagFromPublicKey = (publicKey: PublicKey): Flag => {
   return flag
 }
 
-const readPublicKeyXFromPublicKey = (publicKey: PublicKey): PublicKeyX => {
+export const readPublicKeyXFromPublicKey = (publicKey: PublicKey): PublicKeyX => {
   const publicKeyX = publicKey.subarray(1)
   if (isPublicKeyX(publicKeyX) === false) {
     throw new Error("Invalid PublicKeyX")
@@ -56,11 +103,11 @@ const readPublicKeyXFromPublicKey = (publicKey: PublicKey): PublicKeyX => {
   return publicKeyX
 }
 
-const isPrimaryKey = (value: unknown): value is PrimaryKey => {
-  return crypto.isPrimaryKey(value) && isFlag(parseFlag(last(value, 1)))
+export const isPrimaryKey = (value: unknown): value is PrimaryKey => {
+  return Crypto.isPrimaryKey(PRIMARY_KEY_LENGTH, INDEX)(value) && isFlag(parseFlag(last(value, 1)))
 }
 
-const splitPublicKey = (publicKey: PublicKey): [Flag, PublicKeyX] => {
+export const splitPublicKey = (publicKey: PublicKey): [Flag, PublicKeyX] => {
   if (isPublicKey(publicKey) === false) {
     throw new Error("Invalid PublicKey")
   }
@@ -69,11 +116,11 @@ const splitPublicKey = (publicKey: PublicKey): [Flag, PublicKeyX] => {
   return [flag, publicKeyX]
 }
 
-const splitPrimaryKey = (primaryKey: PrimaryKey): [PrimaryChars, Flag, CryptoIndex] => {
+export const splitPrimaryKey = (primaryKey: PrimaryKey): [PrimaryChars, Flag, CryptoIndex] => {
   if (isPrimaryKey(primaryKey) === false) {
     throw new Error("Invalid PrimaryKey")
   }
-  const [primaryCharsAndFlag, index] = crypto.splitPrimaryKeyAndCryptoIndex(primaryKey)
+  const [primaryCharsAndFlag, index] = Crypto.splitPrimaryKeyAndCryptoIndex(PRIMARY_KEY_LENGTH, INDEX)(primaryKey)
   const flag = parseFlag(last(primaryCharsAndFlag))
   if (isFlag(flag) === false) {
     throw new Error("Invalid PrimaryKey flag")
@@ -82,23 +129,23 @@ const splitPrimaryKey = (primaryKey: PrimaryKey): [PrimaryChars, Flag, CryptoInd
   return [primaryChars, flag, index]
 }
 
-const prependFlagToPublicKeyX = (arr: Uint8Array, flag: Flag): PublicKey => {
+export const prependFlagToPublicKeyX = (arr: Uint8Array, flag: Flag): PublicKey => {
   return new Uint8Array([flag, ...arr])
 }
 
-const appendFlagToPrimaryChars = (primaryChars: PrimaryChars, flag: Flag): PrimaryChars => {
+export const appendFlagToPrimaryChars = (primaryChars: PrimaryChars, flag: Flag): PrimaryChars => {
   return `${ primaryChars }${ flag }`
 }
 
-const publicKeyToPrimaryKey = (publicKey: PublicKey): PrimaryKey => {
+export const publicKeyToPrimaryKey = (publicKey: PublicKey): PrimaryKey => {
   if (isPublicKey(publicKey) === false) {
     throw new Error("Invalid PublicKey")
   }
   const [flag, publicKeyX] = splitPublicKey(publicKey)
-  return crypto.appendCryptoIndexToPrimaryChars(appendFlagToPrimaryChars(publicKeyToPrimaryChars(publicKeyX), flag))
+  return Crypto.appendCryptoIndexToPrimaryChars(INDEX)(appendFlagToPrimaryChars(publicKeyToPrimaryChars(publicKeyX), flag))
 }
 
-const primaryKeyToPublicKey = (primaryKey: PrimaryKey): PublicKey => {
+export const primaryKeyToPublicKey = (primaryKey: PrimaryKey): PublicKey => {
   if (isPrimaryKey(primaryKey) === false) {
     throw new Error("Invalid PrimaryKey")
   }
@@ -106,24 +153,27 @@ const primaryKeyToPublicKey = (primaryKey: PrimaryKey): PublicKey => {
   return prependFlagToPublicKeyX(primaryCharsToUint8Array(primaryChars), flag)
 }
 
-export const create = () => {
-  return {
-    ...crypto,
-    isPrimaryKey,
-    isPublicKey,
-    publicKeyToPrimaryKey,
-    primaryKeyToPublicKey,
-    isSignature,
-    sign,
-    verify,
-    generateKeyPair,
-    keyPairFromPrivateKey
-  } 
+export const sign = async (hash: Hash, privateKey: PrivateKey): Promise<Signature> => {
+  if (!isHash(hash)) throw new Error("Invalid hash")
+  return await signAsync(fromHex(hash), privateKey)
 }
 
-// TODO
-/*
-export const isPublicKeyUncompressed = PublicKeyBase.isPublicKey(PUBLIC_KEY_LENGTH)
-export const toPublicKeyUncompressed = (publicKey: PublicKey): PublicKeyUncompressed => {}
-export const fromPublicKeyUncompressed = (publicKeyUncompressed: PublicKeyUncompressed): PublicKey => {}
-*/
+export const verify = (hash: Hash, signature: Signature, publicKey: PublicKey): boolean => {
+  if (!isHash(hash)) throw new Error("Invalid hash")
+  return secpVerify(
+    signature,
+    fromHex(hash), 
+    publicKey
+  )
+}
+
+export const generateKeyPair = (): KeyPair => {
+  // TODO: Uncompressed key generation
+  const { secretKey: privateKey, publicKey } = keygen()
+  return { cryptoName: NAME, publicKey, privateKey }
+}
+
+export const keyPairFromPrivateKey = (privateKey: PrivateKey): KeyPair => {
+  const publicKey = getPublicKey(privateKey)
+  return { cryptoName: NAME, publicKey, privateKey }
+}

@@ -1,34 +1,77 @@
 {
   "version": "5",
   "specifiers": {
+    "jsr:@noble/curves@2.0.1": "2.0.1",
     "jsr:@noble/ed25519@3": "3.0.0",
     "jsr:@noble/hashes@*": "1.8.0",
+    "jsr:@noble/hashes@2": "2.0.1",
+    "jsr:@noble/hashes@2.0.1": "2.0.1",
     "jsr:@noble/hashes@^1.8.0": "1.8.0",
     "jsr:@noble/secp256k1@3": "3.0.0",
-    "jsr:@std/assert@1": "1.0.13",
+    "jsr:@scure/base@2.0.0": "2.0.0",
+    "jsr:@scure/bip32@^2.0.1": "2.0.1",
+    "jsr:@scure/bip39@^2.0.1": "2.0.1",
+    "jsr:@std/assert@1": "1.0.15",
+    "jsr:@std/internal@^1.0.12": "1.0.12",
     "jsr:@std/internal@^1.0.6": "1.0.10",
     "npm:@noble/hashes@*": "1.8.0",
     "npm:@noble/secp256k1@*": "2.3.0",
     "npm:@noble/secp256k1@2.3.0": "2.3.0"
   },
   "jsr": {
+    "@noble/curves@2.0.1": {
+      "integrity": "21ef41d207a203f60ba37a4fdcbc4f4a545b10c5dab7f293889f18292f81ab23",
+      "dependencies": [
+        "jsr:@noble/hashes@2"
+      ]
+    },
     "@noble/ed25519@3.0.0": {
       "integrity": "cf3cc8022e0ab17649af2064be922b9653af8a2bbe695bd02f88317746dc619e"
     },
     "@noble/hashes@1.8.0": {
       "integrity": "b52a2fcb4d02f8d8137871564a31f1ee9e2b0d15eedabbf32d2f7333f0abc939"
     },
+    "@noble/hashes@2.0.1": {
+      "integrity": "e0e908292a0bf91099cf8ba0720a1647cef82ab38b588815b5e9535b4ff4d7bb"
+    },
     "@noble/secp256k1@3.0.0": {
       "integrity": "8d1639a9c06fcffacf720d8319e8e996e9fbfbaf868324e4cec5dc56b2ade1b9"
+    },
+    "@scure/base@2.0.0": {
+      "integrity": "2828432e39fdfc6712ce2a3029c56621e293e38ac5aa02be8c5ead312836fe2f"
+    },
+    "@scure/bip32@2.0.1": {
+      "integrity": "c35ab32dddac27cef80cf3f818294d2dc2c9fdb42f524f1dc1fda9f0f20d149a",
+      "dependencies": [
+        "jsr:@noble/curves",
+        "jsr:@noble/hashes@2.0.1",
+        "jsr:@scure/base"
+      ]
+    },
+    "@scure/bip39@2.0.1": {
+      "integrity": "18c276b3c6bb5ffa5cb369f1602f00a2e90a11e24ddd32afebc399c57dbd1550",
+      "dependencies": [
+        "jsr:@noble/hashes@2.0.1",
+        "jsr:@scure/base"
+      ]
     },
     "@std/assert@1.0.13": {
       "integrity": "ae0d31e41919b12c656c742b22522c32fb26ed0cba32975cb0de2a273cb68b29",
       "dependencies": [
-        "jsr:@std/internal"
+        "jsr:@std/internal@^1.0.6"
+      ]
+    },
+    "@std/assert@1.0.15": {
+      "integrity": "d64018e951dbdfab9777335ecdb000c0b4e3df036984083be219ce5941e4703b",
+      "dependencies": [
+        "jsr:@std/internal@^1.0.12"
       ]
     },
     "@std/internal@1.0.10": {
       "integrity": "e3be62ce42cab0e177c27698e5d9800122f67b766a0bea6ca4867886cbde8cf7"
+    },
+    "@std/internal@1.0.12": {
+      "integrity": "972a634fd5bc34b242024402972cd5143eac68d8dffaca5eaa4dba30ce17b027"
     }
   },
   "npm": {
@@ -78,6 +121,8 @@
       "jsr:@noble/ed25519@3",
       "jsr:@noble/hashes@^1.8.0",
       "jsr:@noble/secp256k1@3",
+      "jsr:@scure/bip32@^2.0.1",
+      "jsr:@scure/bip39@^2.0.1",
       "jsr:@std/assert@1"
     ]
   }

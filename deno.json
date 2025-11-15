@@ -9,6 +9,8 @@
     "@noble/ed25519": "jsr:@noble/ed25519@^3.0.0",
     "@noble/hashes": "jsr:@noble/hashes@^1.8.0",
     "@noble/secp256k1": "jsr:@noble/secp256k1@^3.0.0",
+    "@scure/bip32": "jsr:@scure/bip32@^2.0.1",
+    "@scure/bip39": "jsr:@scure/bip39@^2.0.1",
     "@std/assert": "jsr:@std/assert@1"
   }
 }

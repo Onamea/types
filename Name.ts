@@ -1,8 +1,8 @@
 import { 
   type PrimaryKey, 
   type PrimaryChars, 
-  primaryKeyToFingerprint } 
-from "./PrimaryKey.ts"
+  primaryKeyToFingerprint 
+} from "./PrimaryKey.ts"
 import { 
   type Fingerprint, 
   type FingerprintDisplay, 

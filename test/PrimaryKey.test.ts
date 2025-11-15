@@ -1,11 +1,6 @@
 import { assert, assertFalse, assertEquals } from "@std/assert"
-import { isPrimaryKey, primaryKeyToFingerprint, isPrimaryChars, primaryKeyToPublicKey, fingerprintBelongsToPrimaryKey } from "../PrimaryKey.ts"
+import { isPrimaryKey, primaryKeyToFingerprint, primaryKeyToPublicKey, publicKeyToPrimaryKey, fingerprintBelongsToPrimaryKey } from "../PrimaryKey.ts"
 import mockData from "./data.mock.ts"
-
-Deno.test("isPrimaryChars", () => {
-  assert(isPrimaryChars("ABKCN21R65CU8HB736HNYJG0G1UQC4XX2VCAJNPBKVRG3PF4G"))
-  assertFalse(isPrimaryChars("Mike"))
-})
 
 Deno.test("isPrimaryKey", () => {
 
@@ -29,6 +24,29 @@ Deno.test("primaryKeyToPublicKey", () => {
   assertEquals(primaryKeyToPublicKey(mockData[1].primaryKey), mockData[1].publicKey)
   assertEquals(primaryKeyToPublicKey(mockData[2].primaryKey), mockData[2].publicKey)
   assertEquals(primaryKeyToPublicKey(mockData[3].primaryKey), mockData[3].publicKey)
+})
+
+Deno.test("primaryKeyToPublicKey, publicKeyToPrimaryKey", () => {
+  
+  assertEquals(
+    mockData[0].primaryKey,
+    publicKeyToPrimaryKey(mockData[0].cryptoName, primaryKeyToPublicKey(mockData[0].primaryKey))
+  )
+
+  assertEquals(
+    mockData[1].primaryKey,
+    publicKeyToPrimaryKey(mockData[1].cryptoName, primaryKeyToPublicKey(mockData[1].primaryKey))
+  )
+
+  assertEquals(
+    mockData[2].primaryKey,
+    publicKeyToPrimaryKey(mockData[2].cryptoName, primaryKeyToPublicKey(mockData[2].primaryKey))
+  )
+
+  assertEquals(
+    mockData[3].primaryKey,
+    publicKeyToPrimaryKey(mockData[3].cryptoName, primaryKeyToPublicKey(mockData[3].primaryKey))
+  )
 })
 
 Deno.test("primaryKeyToFingerprint", async () => {

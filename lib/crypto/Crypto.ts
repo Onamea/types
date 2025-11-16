@@ -25,6 +25,7 @@ export type KeyPair = {
 }
 export type Signature = Uint8Array
 export type SignatureDisplay = HexString
+export type XPub = string
 
 export const isPublicKey = (length: number) => (value: unknown): value is PublicKey => {
   return isUint8ArrayOfLength(value, length)
@@ -118,6 +119,24 @@ export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: (privKey: 
     const { secretKey: privateKey, publicKey } = keygen()
     return { cryptoName, publicKey, privateKey }
   } 
+}
+
+export const generateXPub = (cryptoName: CryptoName) => (mnemonic: Mnemonic): XPub => {
+  if (cryptoName === "Ed25519") throw new Error("generateXPub not implemented for Ed25519")
+  const seed = mnemonicToSeedSync(mnemonic)
+  const hdkey = HDKey.fromMasterSeed(seed)
+  return hdkey.publicExtendedKey
+}
+
+export const derivePublicKeyFromXPub = (cryptoName: CryptoName) => (xpub: XPub, index: number): PublicKey => {
+  if (cryptoName === "Ed25519") throw new Error("derivePublicKeyFromXPub not implemented for Ed25519")
+  const hdkey = HDKey.fromExtendedKey(xpub)
+  const childKey = hdkey.deriveChild(index)
+  if (childKey.publicKey === null) {
+    throw new Error("Failed to derive child public key")
+  }
+  const publicKey = cryptoName === "Schnorr" ? childKey.publicKey.slice(1) : childKey.publicKey
+  return publicKey
 }
 
 export const keyPairFromPrivateKey = (cryptoName: CryptoName, getPublicKey: (privKey: Bytes, isCompressed?: boolean) => Bytes) => (privateKey: PrivateKey): KeyPair => {

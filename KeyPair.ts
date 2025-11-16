@@ -6,6 +6,7 @@ export {
   type KeyPair,
   type Signature,
   type SignatureDisplay,
+  type XPub,
   isPublicKey, 
   isPrivateKey, 
   displayPublicKey, 
@@ -14,7 +15,9 @@ export {
   sign, 
   verify, 
   generateKeyPair, 
-  keyPairFromPrivateKey 
+  keyPairFromPrivateKey, 
+  generateXPub,
+  derivePublicKeyFromXPub
 } from "./lib/crypto/Cryptos.ts"
 export {
   type CryptoName,

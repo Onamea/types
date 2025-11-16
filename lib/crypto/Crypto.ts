@@ -1,11 +1,16 @@
+import type { Bytes, ECDSASignOpts, ECDSAVerifyOpts } from "@noble/secp256k1"
+import { generateMnemonic, mnemonicToSeedSync } from "@scure/bip39"
+import { wordlist } from "@scure/bip39/wordlists/english.js"
+import { HDKey } from "@scure/bip32"
 import type { CryptoIndex, CryptoName } from "./CryptoNames.ts"
 import { parseCryptoIndex } from "./CryptoNames.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
 import { type PrimaryChars, isPrimaryChars } from "../characters.ts"
 import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
-import { type HexString, toHex } from "../Hex.ts"
+import { fromHex, type HexString, toHex } from "../Hex.ts"
 import last from "../utils/last.ts"
+import { type Hash, isHash } from "../Hash.ts"
 
 export type PublicKey = Uint8Array
 export type PublicKeyDisplay = HexString
@@ -78,4 +83,44 @@ export const splitPrimaryKeyAndCryptoIndex = (length: number, index: CryptoIndex
   }
   const primaryChars = primaryKey.slice(0, -1)
   return [primaryChars, index]
+}
+
+type Sign = ((message: Bytes, secretKey: Bytes, opts?: ECDSASignOpts) => Promise<Bytes>) | ((message: Bytes, secretKey: Bytes, auxRand?: Bytes) => Promise<Bytes>) 
+export const sign = (length: number, sign: Sign) => async (hash: Hash, privateKey: PrivateKey): Promise<Signature> => {
+  if (!isHash(hash)) throw new Error("Invalid Hash")
+  if (!isPrivateKey(length)(privateKey)) throw new Error("Invalid PrivateKey")
+  return await sign(fromHex(hash), privateKey)
+}
+
+type Verify = ((signature: Bytes, message: Bytes, publicKey: Bytes, opts?: ECDSAVerifyOpts) => boolean) | ((s: Bytes, m: Bytes, p: Bytes) => boolean)
+export const verify = (signatureLength: number, publicKeyLength: number, verify: Verify) => (hash: Hash, signature: Signature, publicKey: PublicKey): boolean => {
+  if (isHash(hash) === false) throw new Error("Invalid Hash")
+  if (isSignature(signatureLength)(signature) === false) throw new Error("Invalid Signature")
+  if (isPublicKey(publicKeyLength)(publicKey) === false) throw new Error("Invalid PublicKey")
+  return verify(
+    signature,
+    fromHex(hash), 
+    publicKey
+  )
+}
+
+export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: (privKey: Bytes, isCompressed?: boolean) => Bytes, keygen: () => { secretKey: PrivateKey, publicKey: PublicKey }) => (mnemonicLength?: 12 | 24): KeyPair => {
+  if (mnemonicLength) {
+    const strength = mnemonicLength === 12 ? 128 : 256
+    const mnemonic = generateMnemonic(wordlist, strength)
+    const seed = mnemonicToSeedSync(mnemonic)
+    const hdkey = HDKey.fromMasterSeed(seed)
+    const privateKey = hdkey.privateKey
+    if (!privateKey) throw new Error("Failed to derive private key")
+    const publicKey = getPublicKey(privateKey)
+    return { cryptoName, publicKey, privateKey, mnemonic }
+  } else {
+    const { secretKey: privateKey, publicKey } = keygen()
+    return { cryptoName, publicKey, privateKey }
+  } 
+}
+
+export const keyPairFromPrivateKey = (cryptoName: CryptoName, getPublicKey: (privKey: Bytes, isCompressed?: boolean) => Bytes) => (privateKey: PrivateKey): KeyPair => {
+  const publicKey = getPublicKey(privateKey)
+  return { cryptoName, publicKey, privateKey }
 }

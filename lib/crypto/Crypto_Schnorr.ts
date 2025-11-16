@@ -1,9 +1,6 @@
 import { schnorr } from '@noble/secp256k1'
 import { cryptoNames } from "./CryptoNames.ts"
-import type { PublicKey, PrivateKey, KeyPair, Signature } from "./Crypto.ts"
 import * as Crypto from "./Crypto.ts"
-import { fromHex } from "../Hex.ts"
-import { type Hash, isHash } from "../Hash.ts"
 import { toPrimaryKeyLength } from "./toPrimaryKeyLength.ts"
 
 const { getPublicKey, signAsync, verify: secpVerify, keygen } = schnorr
@@ -25,27 +22,7 @@ export const isSignature = Crypto.isSignature(SIGNATURE_LENGTH)
 export const isPrimaryKey = Crypto.isPrimaryKey(PRIMARY_KEY_LENGTH, INDEX)
 export const appendCryptoIndexToPrimaryChars = Crypto.appendCryptoIndexToPrimaryChars(INDEX)
 export const splitPrimaryKeyAndCryptoIndex = Crypto.splitPrimaryKeyAndCryptoIndex(PRIMARY_KEY_LENGTH, INDEX)
-
-export const sign = async (hash: Hash, privateKey: PrivateKey): Promise<Signature> => {
-  if (!isHash(hash)) throw new Error("Invalid hash")
-  return await signAsync(fromHex(hash), privateKey)
-}
-
-export const verify = (hash: Hash, signature: Signature, publicKey: PublicKey): boolean => {
-  if (!isHash(hash)) throw new Error("Invalid hash")
-  return secpVerify(
-    signature,
-    fromHex(hash), 
-    publicKey
-  )
-}
-
-export const generateKeyPair = (): KeyPair => {
-  const { secretKey: privateKey, publicKey } = keygen()
-  return { cryptoName: NAME, publicKey, privateKey }
-}
-
-export const keyPairFromPrivateKey = (privateKey: PrivateKey): KeyPair => {
-  const publicKey = getPublicKey(privateKey)
-  return { cryptoName: NAME, publicKey, privateKey }
-}
+export const sign = Crypto.sign(PRIVATE_KEY_LENGTH, signAsync)
+export const verify = Crypto.verify(SIGNATURE_LENGTH, PUBLIC_KEY_LENGTH, secpVerify)
+export const generateKeyPair = Crypto.generateKeyPair(NAME, getPublicKey, keygen)
+export const keyPairFromPrivateKey = Crypto.keyPairFromPrivateKey(NAME, getPublicKey)

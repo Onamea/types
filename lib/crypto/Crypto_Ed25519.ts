@@ -32,7 +32,8 @@ export const splitPrimaryKeyAndCryptoIndex = Crypto.splitPrimaryKeyAndCryptoInde
 
 export const sign = async (hash: Hash, privateKey: PrivateKey): Promise<Signature> => {
 
-  if (!isHash(hash)) throw new Error("Invalid hash")
+  if (isHash(hash) === false) throw new Error("Invalid Hash")
+  if (isPrivateKey(privateKey) === false) throw new Error("Invalid PrivateKey")
 
   const cryptoKey = await crypto.subtle.importKey(
     "pkcs8",
@@ -53,7 +54,9 @@ export const sign = async (hash: Hash, privateKey: PrivateKey): Promise<Signatur
 
 export const verify = async (hash: Hash, signature: Signature, publicKey: PublicKey): Promise<boolean> => {
 
-  if (!isHash(hash)) throw new Error("Invalid hash")
+  if (isHash(hash) === false) throw new Error("Invalid Hash")
+  if (isSignature(signature) === false) throw new Error("Invalid Signature")
+  if (isPublicKey(publicKey) === false) throw new Error("Invalid PublicKey")
 
   const cryptoKey = await crypto.subtle.importKey(
     "raw",
@@ -93,7 +96,8 @@ export const generateKeyPair = async (): Promise<KeyPair> => {
   return { cryptoName: NAME, publicKey, privateKey }
 }
 
+const keyPairFromPrivateKey_ = Crypto.keyPairFromPrivateKey(NAME, getPublicKey)
 export const keyPairFromPrivateKey = (privateKey: PrivateKey): KeyPair => {
-  const publicKey = getPublicKey(privateKey.slice(-32))
-  return { cryptoName: NAME, publicKey, privateKey }
+  const keyPair = keyPairFromPrivateKey_(privateKey.slice(-32))
+  return { ...keyPair, privateKey } // restore full private key
 }

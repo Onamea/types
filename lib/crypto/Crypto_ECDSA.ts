@@ -1,17 +1,12 @@
 import { getPublicKey, signAsync, verify as secpVerify, keygen, hashes, Point } from "@noble/secp256k1"
 import { sha256 } from "@noble/hashes/sha2"
-import { generateMnemonic, mnemonicToSeedSync } from "@scure/bip39"
-import { wordlist } from "@scure/bip39/wordlists/english.js"
-import { HDKey } from "@scure/bip32"
-import type { PublicKey, PrivateKey, KeyPair, Signature } from "./Crypto.ts"
+import type { PublicKey } from "./Crypto.ts"
 import * as Crypto from "./Crypto.ts"
 import { type CryptoIndex, cryptoNames } from "./CryptoNames.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
 import type { PrimaryChars } from "../characters.ts"
 import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
-import { type Hash, isHash } from "../Hash.ts"
 import { toPrimaryKeyLength } from "./toPrimaryKeyLength.ts"
-import { fromHex } from "../Hex.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
 import isNumber from "../utils/isNumber.ts"
 import last from "../utils/last.ts"
@@ -39,6 +34,10 @@ export const displayPrivateKey = Crypto.displayPrivateKey
 export const isSignature = Crypto.isSignature(SIGNATURE_LENGTH)
 export const appendCryptoIndexToPrimaryChars = Crypto.appendCryptoIndexToPrimaryChars(INDEX)
 export const splitPrimaryKeyAndCryptoIndex = Crypto.splitPrimaryKeyAndCryptoIndex(PRIMARY_KEY_LENGTH, INDEX)
+export const sign = Crypto.sign(PRIVATE_KEY_LENGTH, signAsync)
+export const verify = Crypto.verify(SIGNATURE_LENGTH, PUBLIC_KEY_LENGTH, secpVerify)
+export const generateKeyPair = Crypto.generateKeyPair(NAME, getPublicKey, keygen)
+export const keyPairFromPrivateKey = Crypto.keyPairFromPrivateKey(NAME, getPublicKey)
 
 export const isFlag = (value: unknown): value is Flag => {
   return isNumber(value) && flags.includes(value as Flag)
@@ -154,39 +153,4 @@ export const primaryKeyToPublicKey = (primaryKey: PrimaryKey): PublicKey => {
   }
   const [primaryChars, flag] = splitPrimaryKey(primaryKey)
   return prependFlagToPublicKeyX(primaryCharsToUint8Array(primaryChars), flag)
-}
-
-export const sign = async (hash: Hash, privateKey: PrivateKey): Promise<Signature> => {
-  if (!isHash(hash)) throw new Error("Invalid hash")
-  return await signAsync(fromHex(hash), privateKey)
-}
-
-export const verify = (hash: Hash, signature: Signature, publicKey: PublicKey): boolean => {
-  if (!isHash(hash)) throw new Error("Invalid hash")
-  return secpVerify(
-    signature,
-    fromHex(hash), 
-    publicKey
-  )
-}
-
-export const generateKeyPair = (mnemonicLength?: 12 | 24): KeyPair => {
-  if (mnemonicLength) {
-    const strength = mnemonicLength === 12 ? 128 : 256
-    const mnemonic = generateMnemonic(wordlist, strength)
-    const seed = mnemonicToSeedSync(mnemonic)
-    const hdkey = HDKey.fromMasterSeed(seed)
-    const privateKey = hdkey.privateKey
-    if (!privateKey) throw new Error("Failed to derive private key")
-    const publicKey = getPublicKey(privateKey)
-    return { cryptoName: NAME, publicKey, privateKey, mnemonic }
-  } else {
-    const { secretKey: privateKey, publicKey } = keygen()
-    return { cryptoName: NAME, publicKey, privateKey }
-  } 
-}
-
-export const keyPairFromPrivateKey = (privateKey: PrivateKey): KeyPair => {
-  const publicKey = getPublicKey(privateKey)
-  return { cryptoName: NAME, publicKey, privateKey }
 }

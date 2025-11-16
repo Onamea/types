@@ -1,5 +1,8 @@
 import { getPublicKey, signAsync, verify as secpVerify, keygen, hashes, Point } from "@noble/secp256k1"
 import { sha256 } from "@noble/hashes/sha2"
+import { generateMnemonic, mnemonicToSeedSync } from "@scure/bip39"
+import { wordlist } from "@scure/bip39/wordlists/english.js"
+import { HDKey } from "@scure/bip32"
 import type { PublicKey, PrivateKey, KeyPair, Signature } from "./Crypto.ts"
 import * as Crypto from "./Crypto.ts"
 import { type CryptoIndex, cryptoNames } from "./CryptoNames.ts"
@@ -167,10 +170,20 @@ export const verify = (hash: Hash, signature: Signature, publicKey: PublicKey): 
   )
 }
 
-export const generateKeyPair = (): KeyPair => {
-  // TODO: Uncompressed key generation
-  const { secretKey: privateKey, publicKey } = keygen()
-  return { cryptoName: NAME, publicKey, privateKey }
+export const generateKeyPair = (mnemonicLength?: 12 | 24): KeyPair => {
+  if (mnemonicLength) {
+    const strength = mnemonicLength === 12 ? 128 : 256
+    const mnemonic = generateMnemonic(wordlist, strength)
+    const seed = mnemonicToSeedSync(mnemonic)
+    const hdkey = HDKey.fromMasterSeed(seed)
+    const privateKey = hdkey.privateKey
+    if (!privateKey) throw new Error("Failed to derive private key")
+    const publicKey = getPublicKey(privateKey)
+    return { cryptoName: NAME, publicKey, privateKey, mnemonic }
+  } else {
+    const { secretKey: privateKey, publicKey } = keygen()
+    return { cryptoName: NAME, publicKey, privateKey }
+  } 
 }
 
 export const keyPairFromPrivateKey = (privateKey: PrivateKey): KeyPair => {

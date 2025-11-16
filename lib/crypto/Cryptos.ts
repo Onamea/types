@@ -5,7 +5,6 @@ import * as Crypto_Schnorr from "./Crypto_Schnorr.ts"
 import type { PublicKey, PrivateKey, KeyPair, Signature } from "./Crypto.ts"
 import type { PrimaryChars } from "../characters.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
-//import type { Fingerprint } from "../Fingerprint.ts"
 import type { Hash } from "../Hash.ts"
 import type { HexString } from "../Hex.ts"
 

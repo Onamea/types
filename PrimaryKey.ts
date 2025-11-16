@@ -35,7 +35,7 @@ export const readCryptoNameFromPrimaryKey = (primaryKey: PrimaryKey): CryptoName
 export const removeCryptoIndexFromPrimaryKey = (primaryKey: PrimaryKey): PrimaryChars => {
   const index = readCryptoIndexFromPrimaryKey(primaryKey)
   if (isCryptoIndex(index) === false) {
-    throw new Error("Invalid Crypto index in PrimaryKey")
+    throw new Error("Invalid CryptoIndex in PrimaryKey")
   }
   return primaryKey.slice(0, -1)
 }

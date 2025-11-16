@@ -88,4 +88,3 @@ export const normalizeFingerprintDisplay = (fingerprintDisplay: FingerprintDispl
 export const isNormalizedFingerprintDisplay = (fingerprintDisplay: FingerprintDisplay): boolean => {
   return fingerprintDisplay === normalizeFingerprintDisplay(fingerprintDisplay)
 }
-

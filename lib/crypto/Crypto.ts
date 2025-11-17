@@ -9,6 +9,7 @@ import { type PrimaryChars, isPrimaryChars } from "../characters.ts"
 import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
 import { fromHex, type HexString, toHex } from "../Hex.ts"
+import type { XPub } from "./XPub.ts"
 import last from "../utils/last.ts"
 import { type Hash, isHash } from "../Hash.ts"
 
@@ -25,7 +26,6 @@ export type KeyPair = {
 }
 export type Signature = Uint8Array
 export type SignatureDisplay = HexString
-export type XPub = string
 
 export const isPublicKey = (length: number) => (value: unknown): value is PublicKey => {
   return isUint8ArrayOfLength(value, length)

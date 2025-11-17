@@ -2,13 +2,14 @@ import type { CryptoIndex, CryptoName } from "./CryptoNames.ts"
 import * as Crypto_Ed25519 from "./Crypto_Ed25519.ts"
 import * as Crypto_ECDSA from "./Crypto_ECDSA.ts"
 import * as Crypto_Schnorr from "./Crypto_Schnorr.ts"
-import type { PublicKey, PrivateKey, KeyPair, Signature, XPub, Mnemonic } from "./Crypto.ts"
+import type { PublicKey, PrivateKey, KeyPair, Signature, Mnemonic } from "./Crypto.ts"
+import type { XPub } from "./XPub.ts"
 import type { PrimaryChars } from "../characters.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
 import type { Hash } from "../Hash.ts"
 import type { HexString } from "../Hex.ts"
 
-export type { PublicKey, PublicKeyDisplay, PrivateKey, PrivateKeyDisplay, KeyPair, Signature, SignatureDisplay, XPub } from "./Crypto.ts"
+export type { PublicKey, PublicKeyDisplay, PrivateKey, PrivateKeyDisplay, KeyPair, Signature, SignatureDisplay } from "./Crypto.ts"
 
 type Crypto = typeof Crypto_Ed25519 | typeof Crypto_ECDSA | typeof Crypto_Schnorr
 const cryptos: Record<CryptoName, Crypto> = {

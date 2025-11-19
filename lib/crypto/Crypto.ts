@@ -1,6 +1,5 @@
 import type { Bytes, ECDSASignOpts, ECDSAVerifyOpts } from "@noble/secp256k1"
-import { generateMnemonic, mnemonicToSeedSync } from "@scure/bip39"
-import { wordlist } from "@scure/bip39/wordlists/english.js"
+import { mnemonicToSeedSync } from "@scure/bip39"
 import { HDKey } from "@scure/bip32"
 import type { CryptoIndex, CryptoName } from "./CryptoNames.ts"
 import { parseCryptoIndex } from "./CryptoNames.ts"
@@ -10,6 +9,7 @@ import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
 import { fromHex, type HexString, toHex } from "../Hex.ts"
 import type { XPub } from "./XPub.ts"
+import { type Mnemonic, type MnemonicLength, generateMnemonic, toMnemonicString } from "./Mnemonic.ts"
 import last from "../utils/last.ts"
 import { type Hash, isHash } from "../Hash.ts"
 
@@ -17,7 +17,6 @@ export type PublicKey = Uint8Array
 export type PublicKeyDisplay = HexString
 export type PrivateKey = Uint8Array
 export type PrivateKeyDisplay = HexString
-export type Mnemonic = string
 export type KeyPair = {
   cryptoName: CryptoName
   publicKey: PublicKey
@@ -105,11 +104,11 @@ export const verify = (signatureLength: number, publicKeyLength: number, verify:
   )
 }
 
-export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: (privKey: Bytes, isCompressed?: boolean) => Bytes, keygen: () => { secretKey: PrivateKey, publicKey: PublicKey }) => (mnemonicLength?: 12 | 24): KeyPair => {
+export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: (privKey: Bytes, isCompressed?: boolean) => Bytes, keygen: () => { secretKey: PrivateKey, publicKey: PublicKey }) => (mnemonicLength?: MnemonicLength): KeyPair => {
   if (mnemonicLength) {
-    const strength = mnemonicLength === 12 ? 128 : 256
-    const mnemonic = generateMnemonic(wordlist, strength)
-    const seed = mnemonicToSeedSync(mnemonic)
+    const mnemonic = generateMnemonic(mnemonicLength)
+    const mnemonicString = toMnemonicString(mnemonic)
+    const seed = mnemonicToSeedSync(mnemonicString)
     const hdkey = HDKey.fromMasterSeed(seed)
     const privateKey = hdkey.privateKey
     if (!privateKey) throw new Error("Failed to derive private key")
@@ -119,13 +118,6 @@ export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: (privKey: 
     const { secretKey: privateKey, publicKey } = keygen()
     return { cryptoName, publicKey, privateKey }
   } 
-}
-
-export const generateXPub = (cryptoName: CryptoName) => (mnemonic: Mnemonic): XPub => {
-  if (cryptoName === "Ed25519") throw new Error("generateXPub not implemented for Ed25519")
-  const seed = mnemonicToSeedSync(mnemonic)
-  const hdkey = HDKey.fromMasterSeed(seed)
-  return hdkey.publicExtendedKey
 }
 
 export const derivePublicKeyFromXPub = (cryptoName: CryptoName) => (xpub: XPub, index: number): PublicKey => {

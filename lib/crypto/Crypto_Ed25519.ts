@@ -29,7 +29,6 @@ export const isSignature = Crypto.isSignature(SIGNATURE_LENGTH)
 export const isPrimaryKey = Crypto.isPrimaryKey(PRIMARY_KEY_LENGTH, INDEX)
 export const appendCryptoIndexToPrimaryChars = Crypto.appendCryptoIndexToPrimaryChars(INDEX)
 export const splitPrimaryKeyAndCryptoIndex = Crypto.splitPrimaryKeyAndCryptoIndex(PRIMARY_KEY_LENGTH, INDEX)
-export const generateXPub = Crypto.generateXPub(NAME)
 export const derivePublicKeyFromXPub = Crypto.derivePublicKeyFromXPub(NAME)
 
 export const sign = async (hash: Hash, privateKey: PrivateKey): Promise<Signature> => {

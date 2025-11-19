@@ -2,7 +2,7 @@ import type { CryptoIndex, CryptoName } from "./CryptoNames.ts"
 import * as Crypto_Ed25519 from "./Crypto_Ed25519.ts"
 import * as Crypto_ECDSA from "./Crypto_ECDSA.ts"
 import * as Crypto_Schnorr from "./Crypto_Schnorr.ts"
-import type { PublicKey, PrivateKey, KeyPair, Signature, Mnemonic } from "./Crypto.ts"
+import type { PublicKey, PrivateKey, KeyPair, Signature } from "./Crypto.ts"
 import type { XPub } from "./XPub.ts"
 import type { PrimaryChars } from "../characters.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
@@ -60,9 +60,6 @@ export const generateKeyPair = async (name: CryptoName): Promise<KeyPair> => {
 export const keyPairFromPrivateKey = (name: CryptoName, privateKey: PrivateKey): KeyPair => {
   return cryptos[name].keyPairFromPrivateKey(privateKey)
 } 
-export const generateXPub = (name: CryptoName, mnemonic: Mnemonic): XPub => {
-  return cryptos[name].generateXPub(mnemonic)
-}
 export const derivePublicKeyFromXPub = (name: CryptoName, xpub: XPub, index: number): PublicKey => {
   return cryptos[name].derivePublicKeyFromXPub(xpub, index)
 } 

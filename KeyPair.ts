@@ -15,15 +15,7 @@ export {
   verify, 
   generateKeyPair, 
   keyPairFromPrivateKey, 
-  generateXPub,
   derivePublicKeyFromXPub
 } from "./lib/crypto/Cryptos.ts"
-export {
-  type CryptoName,
-  type CryptoIndex,
-  cryptoNames
-} from "./lib/crypto/CryptoNames.ts"
-export {
-  type XPub,
-  isXPub
-} from "./lib/crypto/XPub.ts"
+export * from "./lib/crypto/CryptoNames.ts"
+export * from "./lib/crypto/XPub.ts"

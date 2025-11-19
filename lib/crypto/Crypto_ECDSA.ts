@@ -38,7 +38,6 @@ export const sign = Crypto.sign(PRIVATE_KEY_LENGTH, signAsync)
 export const verify = Crypto.verify(SIGNATURE_LENGTH, PUBLIC_KEY_LENGTH, secpVerify)
 export const generateKeyPair = Crypto.generateKeyPair(NAME, getPublicKey, keygen)
 export const keyPairFromPrivateKey = Crypto.keyPairFromPrivateKey(NAME, getPublicKey)
-export const generateXPub = Crypto.generateXPub(NAME)
 export const derivePublicKeyFromXPub = Crypto.derivePublicKeyFromXPub(NAME)
 
 export const isFlag = (value: unknown): value is Flag => {

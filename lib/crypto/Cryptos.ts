@@ -24,7 +24,7 @@ export const isPublicKey = (name: CryptoName, value: unknown): value is PublicKe
 export const isPrivateKey = (name: CryptoName, value: unknown): value is PrivateKey => {
   return cryptos[name].isPrivateKey(value) 
 }
-export const isPrimaryKey = (name: CryptoName, value: unknown): value is PrimaryKey => {
+export const isPrimaryKeyForCrypto = (name: CryptoName, value: unknown): value is PrimaryKey => {
   return cryptos[name].isPrimaryKey(value)
 }
 export const appendCryptoIndexToPrimaryChars = (name: CryptoName, primaryChars: PrimaryChars): PrimaryKey => {
@@ -33,7 +33,7 @@ export const appendCryptoIndexToPrimaryChars = (name: CryptoName, primaryChars: 
 export const publicKeyToPrimaryKey = (name: CryptoName, publicKey: PublicKey): PrimaryKey => {
   return cryptos[name].publicKeyToPrimaryKey(publicKey)
 }
-export const primaryKeyToPublicKey = (name: CryptoName, primaryKey: PrimaryKey): PublicKey => {
+export const primaryKeyToPublicKeyForCrypto = (name: CryptoName, primaryKey: PrimaryKey): PublicKey => {
   return cryptos[name].primaryKeyToPublicKey(primaryKey)
 }
 export const splitPrimaryKeyAndCryptoIndex = (name: CryptoName, primaryKey: PrimaryKey): [PrimaryChars, CryptoIndex] => {

@@ -1,5 +1,5 @@
 import { isNameKey, parseNameKey } from "../NameKey.ts"
-import { isPrivateKey } from "../KeyPair.ts"
+import { isPrivateKey } from "../Crypto.ts"
 import { readCryptoNameFromPrimaryKey } from "../PrimaryKey.ts"
 import { createCreateOperation, signOperation, toRawOperation } from "../lib/operations/Operation.ts"
 import { fromHex } from "../lib/Hex.ts"

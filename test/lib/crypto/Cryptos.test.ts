@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertFalse } from "@std/assert"
-import { isPublicKey, isPrivateKey, isPrimaryKey, sign, verify, generateKeyPair, keyPairFromPrivateKey, isSignature } from "../../../lib/crypto/Cryptos.ts"
+import { isPublicKey, isPrivateKey, sign, verify, generateKeyPair, keyPairFromPrivateKey, isSignature, isPrimaryKeyForCrypto } from "../../../lib/crypto/Cryptos.ts"
 import mockData from "../../data.mock.ts"
 import { messageToHash } from "../../../lib/Hash.ts"
 
@@ -18,10 +18,10 @@ Deno.test("isPrivateKey", () => {
 })
 
 Deno.test("isPrimaryKey", () => {
-  assert(isPrimaryKey(mockData[0].cryptoName, mockData[0].primaryKey))
-  assert(isPrimaryKey(mockData[1].cryptoName, mockData[1].primaryKey))
-  assert(isPrimaryKey(mockData[2].cryptoName, mockData[2].primaryKey))
-  assert(isPrimaryKey(mockData[3].cryptoName, mockData[3].primaryKey))
+  assert(isPrimaryKeyForCrypto(mockData[0].cryptoName, mockData[0].primaryKey))
+  assert(isPrimaryKeyForCrypto(mockData[1].cryptoName, mockData[1].primaryKey))
+  assert(isPrimaryKeyForCrypto(mockData[2].cryptoName, mockData[2].primaryKey))
+  assert(isPrimaryKeyForCrypto(mockData[3].cryptoName, mockData[3].primaryKey))
 })
 
 Deno.test("isSignature", async () => {

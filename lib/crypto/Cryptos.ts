@@ -8,6 +8,7 @@ import type { PrimaryChars } from "../characters.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
 import type { Hash } from "../Hash.ts"
 import type { HexString } from "../Hex.ts"
+import type { MnemonicLength } from "./Mnemonic.ts"
 
 export type { PublicKey, PublicKeyDisplay, PrivateKey, PrivateKeyDisplay, KeyPair, Signature, SignatureDisplay } from "./Crypto.ts"
 
@@ -54,8 +55,8 @@ export const sign = async (name: CryptoName, hash: Hash, privateKey: PrivateKey)
 export const verify = async (name: CryptoName, hash: Hash, signature: Signature, publicKey: PublicKey): Promise<boolean> => {
   return await cryptos[name].verify(hash, signature, publicKey)
 }
-export const generateKeyPair = async (name: CryptoName): Promise<KeyPair> => {
-  return await cryptos[name].generateKeyPair()
+export const generateKeyPair = async (name: CryptoName, length?: MnemonicLength): Promise<KeyPair> => {
+  return await cryptos[name].generateKeyPair(length)
 }
 export const keyPairFromPrivateKey = (name: CryptoName, privateKey: PrivateKey): KeyPair => {
   return cryptos[name].keyPairFromPrivateKey(privateKey)

@@ -63,6 +63,8 @@ Deno.test("generateKeyPair, keyPairFromPrivateKey", async () => {
 
   const keyPairEd25519 = await generateKeyPair("Ed25519")
   assertEquals(keyPairEd25519, keyPairFromPrivateKey("Ed25519", keyPairEd25519.privateKey))
+  // assert a not implemented feature does not throw
+  assert(generateKeyPair("Ed25519", 24))
 
   const keyPairECDSA = await generateKeyPair("ECDSA")
   assertEquals(keyPairECDSA, keyPairFromPrivateKey("ECDSA", keyPairECDSA.privateKey))

@@ -2,10 +2,11 @@ import { type PrimaryKey, isPrimaryKey, primaryKeyToPublicKey, readCryptoNameFro
 import { type Name, isName, nameBelongsToPrimaryKey } from "../../Name.ts" 
 import { type NameKey, parseNameKey, toNameKey } from "../../NameKey.ts"
 import { type Hash, isHash, messageToHash } from "../Hash.ts"
-import { type Signature, sign, verify } from "../crypto/Cryptos.ts"
+import { type SignatureDisplay, displaySignature, sign, verify } from "../crypto/Cryptos.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import { decodeNewLines } from "../utils/newLineCodec.ts"
+import { fromHex } from "../Hex.ts";
 
 type RawOperation = string
 type Id = NameKey
@@ -38,7 +39,7 @@ export type Operation = CreateOperation | SetOperation | DeleteOperation
 export type NonCreateOperation = SetOperation | DeleteOperation
 export type Operations = Operation[]
 export type SignedOperation = Operation & {
-  signature: Signature
+  signature: SignatureDisplay
 }
 type OperationWithoutHash = Omit<Operation, "hash">
 
@@ -162,14 +163,16 @@ export const signOperation = async (operation: Operation, privateKey: Uint8Array
   const { hash, primaryKey } = operation
   const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   const signature = await sign(cryptoName, hash, privateKey)
-  return { ...operation, signature }
+  const signatureDisplay = displaySignature(cryptoName, signature)
+  return { ...operation, signature: signatureDisplay }
 }
 
 export const verifyOperation = async (signedOperation: SignedOperation): Promise<boolean> => {
-  const { hash, signature, primaryKey } = signedOperation
+  const { hash, signature: signatureDisplay, primaryKey } = signedOperation
   const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   const publicKey = primaryKeyToPublicKey(primaryKey)
   const messageHash = await hashOperation(toRawOperation(signedOperation))
   if (messageHash !== hash) return false
+  const signature = fromHex(signatureDisplay)
   return verify(cryptoName, hash, signature, publicKey)
 }

@@ -19,6 +19,7 @@ export const primaryKeyToPublicKey = Crypto.primaryKeyToPublicKey(PRIMARY_KEY_LE
 export const displayPublicKey = Crypto.displayPublicKey
 export const displayPrivateKey = Crypto.displayPrivateKey
 export const isSignature = Crypto.isSignature(SIGNATURE_LENGTH)
+export const displaySignature = Crypto.displaySignature(SIGNATURE_LENGTH)
 export const isPrimaryKey = Crypto.isPrimaryKey(PRIMARY_KEY_LENGTH, INDEX)
 export const appendCryptoIndexToPrimaryChars = Crypto.appendCryptoIndexToPrimaryChars(INDEX)
 export const splitPrimaryKeyAndCryptoIndex = Crypto.splitPrimaryKeyAndCryptoIndex(PRIMARY_KEY_LENGTH, INDEX)

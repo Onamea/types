@@ -2,7 +2,7 @@ import type { CryptoIndex, CryptoName } from "./CryptoNames.ts"
 import * as Crypto_Ed25519 from "./Crypto_Ed25519.ts"
 import * as Crypto_ECDSA from "./Crypto_ECDSA.ts"
 import * as Crypto_Schnorr from "./Crypto_Schnorr.ts"
-import type { PublicKey, PrivateKey, KeyPair, Signature } from "./Crypto.ts"
+import type { PublicKey, PrivateKey, KeyPair, Signature, SignatureDisplay } from "./Crypto.ts"
 import type { XPub } from "./XPub.ts"
 import type { PrimaryChars } from "../characters.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
@@ -48,6 +48,9 @@ export const displayPrivateKey = (name: CryptoName, privateKey: PrivateKey): Hex
 }
 export const isSignature = (name: CryptoName, value: unknown): value is Signature => {
   return cryptos[name].isSignature(value)
+}
+export const displaySignature = (name: CryptoName, signature: Signature): SignatureDisplay => {
+  return cryptos[name].displaySignature(signature)
 }
 export const sign = async (name: CryptoName, hash: Hash, privateKey: PrivateKey): Promise<Signature> => {
   return await cryptos[name].sign(hash, privateKey)

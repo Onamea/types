@@ -61,7 +61,10 @@ export const isSignature = (length: number) => (value: unknown): value is Signat
   return isUint8ArrayOfLength(value, length)
 }
 
-export const displaySignature = (signature: Signature): SignatureDisplay => {
+export const displaySignature = (length: number) => (signature: Signature): SignatureDisplay => {
+  if (isSignature(length)(signature) === false) {
+    throw new Error("Invalid Signature")
+  }
   return toHex(signature)
 }
 

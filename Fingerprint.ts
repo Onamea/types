@@ -5,6 +5,7 @@ import { hashToFingerprint } from "./lib/codec.ts"
 import digest from "./lib/utils/digest.ts"
 import getUTF8StringLength from "./lib/utils/getUTF8StringLength.ts"
 import splitEmojiString from "./lib/utils/splitEmojiString.ts"
+import isString from "./lib/utils/isString.ts";
 
 export type Fingerprint = Base32Array
 export type FingerprintDisplay = string
@@ -57,9 +58,10 @@ export const sliceFingerprint = (fingerprint: Fingerprint, length?: number): Fin
   return fingerprint.slice(0, length)
 }
 
-export const isFingerprintDisplay = (str: string): str is FingerprintDisplay => {
+export const isFingerprintDisplay = (value: unknown): value is FingerprintDisplay => {
+  if (isString(value) === false) return false
   try {
-    parseFingerprint(str)
+    parseFingerprint(value)
     return true
   } catch {
     return false

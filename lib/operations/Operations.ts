@@ -1,26 +1,14 @@
 import type { Name } from "../../Name.ts"
 import { type PrimaryKey, primaryKeyToPublicKey } from "../../PrimaryKey.ts"
-import { type Fingerprint, type FingerprintDisplay, displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts"
+import { displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts"
 import type { Hash } from "../Hash.ts"
-import type { PublicKey } from "../crypto/Crypto.ts"
 import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation } from "./Operation.ts"
-import { type NameKey, toNameKey } from "../../NameKey.ts"
+import { toNameKey } from "../../NameKey.ts"
+import type { Identity } from "./Identity.ts"
 
 type Tree<T> = [T, Tree<T>[]]
 type Operations = Operation[]
 type OperationTree = Tree<Operation>
-
-export type Identity = {
-  publicKey: PublicKey
-  primaryKey: PrimaryKey
-  name: Name
-  nameKey: NameKey
-  fingerprint: Fingerprint
-  fingerprintDisplay: FingerprintDisplay
-  body: string | undefined
-  tombstone: boolean
-  operations: Operations
-}
 
 export const isOperations = (value: unknown): value is Operations => {
   return Array.isArray(value) && value.every(isOperation)

@@ -9,3 +9,4 @@ export * from "./lib/Hex.ts"
 
 export * from "./lib/operations/Operation.ts"
 export * from "./lib/operations/Operations.ts"
+export * from "./lib/operations/Identity.ts"

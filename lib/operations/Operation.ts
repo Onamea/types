@@ -6,7 +6,7 @@ import { type SignatureDisplay, displaySignature, sign, verify } from "../crypto
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import { decodeNewLines } from "../utils/newLineCodec.ts"
-import { fromHex } from "../Hex.ts";
+import { fromHex } from "../Hex.ts"
 
 type RawOperation = string
 type Id = NameKey

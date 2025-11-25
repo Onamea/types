@@ -24,7 +24,7 @@ Deno.test("buildOperationTree", async () => {
 Deno.test("buildOperationTree with conflicting operation", async () => {
   const conflictingSetOperation = await createSetOperation(primaryKey, name, createOperation.hash, "conflict")
   const { tree } = buildOperationTree([createOperation, setOperation, deleteOperation, conflictingSetOperation])
-  assertEquals(tree, [createOperation, [[conflictingSetOperation, []], [setOperation, [[deleteOperation, []]]]]])
+  assertEquals(tree, [createOperation, [[setOperation, [[deleteOperation, []]]], [conflictingSetOperation, []], ]])
 })
 
 Deno.test("flattenTree", () => {

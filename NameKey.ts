@@ -1,8 +1,8 @@
-import isString from "./lib/utils/isString.ts";
 import { type Name, isName, toPrimaryName } from "./Name.ts"
 import { type PrimaryKey, isPrimaryKey } from "./PrimaryKey.ts"
+import isString from "./lib/utils/isString.ts"
 
-const delimiter = "|"
+const delimiter = "@"
 type Delimiter = typeof delimiter
 export type NameKey = `${ Name }${ Delimiter }${ string }`
 

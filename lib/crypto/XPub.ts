@@ -5,6 +5,9 @@ import isString from "../utils/isString.ts"
 
 export type XPub = string 
 
+// max index for BIP32 non-hardened keys
+export const maxIndex = 2 ** 31 - 1 // 2_147_483_647
+
 export const isXPub = (value: unknown): value is XPub => {
   return isString(value) && value.startsWith("xpub") && value.length === 111
 }

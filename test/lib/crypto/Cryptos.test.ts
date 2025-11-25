@@ -1,8 +1,9 @@
-import { assert, assertEquals, assertFalse } from "@std/assert"
-import { isPublicKey, isPrivateKey, sign, verify, generateKeyPair, keyPairFromPrivateKey, isSignature, isPrimaryKeyForCrypto } from "../../../lib/crypto/Cryptos.ts"
+import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert"
+import { isPublicKey, isPrivateKey, sign, verify, generateKeyPair, keyPairFromPrivateKey, isSignature, isPrimaryKeyForCrypto, derivePublicKeyFromXPub } from "../../../lib/crypto/Cryptos.ts"
 import mockData from "../../data.mock.ts"
 import { messageToHash } from "../../../lib/Hash.ts"
-import { displaySignature } from "../../../Crypto.ts";
+import { displaySignature } from "../../../Crypto.ts"
+import { maxIndex } from "../../../lib/crypto/XPub.ts"
 
 Deno.test("isPublicKey", () => {
   assert(isPublicKey(mockData[0].cryptoName, mockData[0].publicKey))
@@ -79,4 +80,11 @@ Deno.test("generateKeyPair, keyPairFromPrivateKey", async () => {
 
   const keyPairSchnorr = await generateKeyPair("Schnorr")
   assertEquals(keyPairSchnorr, keyPairFromPrivateKey("Schnorr", keyPairSchnorr.privateKey))
+})
+
+Deno.test("derivePublicKeyFromXPub", () => {
+  const xPub = "xpub661MyMwAqRbcG3KogLjQyHe7WSiQQntqggS5KsSDXQdDS8vrBw4begtNxsp1V22CMqbHmk43o3kdXo7Xc8otuLeDPD7f5AbnQKYsoBdrDR5"
+  const derivedPublicKey = derivePublicKeyFromXPub("Schnorr", xPub, 0)
+  assert(isPublicKey("Schnorr", derivedPublicKey))
+  assertThrows(() => derivePublicKeyFromXPub("Schnorr", xPub, maxIndex + 1))
 })

@@ -125,7 +125,9 @@ export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: (privKey: 
 
 export const derivePublicKeyFromXPub = (cryptoName: CryptoName) => (xpub: XPub, index: number): PublicKey => {
   if (cryptoName === "Ed25519") throw new Error("derivePublicKeyFromXPub not implemented for Ed25519")
+  // TODO: memoization of hdkey
   const hdkey = HDKey.fromExtendedKey(xpub)
+  // TODO: derive deeper paths using HDKey.derive(path)
   const childKey = hdkey.deriveChild(index)
   if (childKey.publicKey === null) {
     throw new Error("Failed to derive child public key")

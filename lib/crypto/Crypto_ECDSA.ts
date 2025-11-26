@@ -28,11 +28,14 @@ if (hashes.sha256 === undefined) {
 const flags = [2, 3] as const
 export type Flag = typeof flags[number]
 
-export const isPrivateKey = Crypto.isPrivateKey(PRIVATE_KEY_LENGTH)
 export const displayPublicKey = Crypto.displayPublicKey
+export const isPublicKeyDisplay = Crypto.isPublicKeyDisplay(PUBLIC_KEY_LENGTH)
+export const isPrivateKey = Crypto.isPrivateKey(PRIVATE_KEY_LENGTH)
 export const displayPrivateKey = Crypto.displayPrivateKey
+export const isPrivateKeyDisplay = Crypto.isPrivateKeyDisplay(PRIVATE_KEY_LENGTH)
 export const isSignature = Crypto.isSignature(SIGNATURE_LENGTH)
 export const displaySignature = Crypto.displaySignature(SIGNATURE_LENGTH)
+export const isSignatureDisplay = Crypto.isSignatureDisplay(SIGNATURE_LENGTH)
 export const appendCryptoIndexToPrimaryChars = Crypto.appendCryptoIndexToPrimaryChars(INDEX)
 export const splitPrimaryKeyAndCryptoIndex = Crypto.splitPrimaryKeyAndCryptoIndex(PRIMARY_KEY_LENGTH, INDEX)
 export const sign = Crypto.sign(PRIVATE_KEY_LENGTH, signAsync)

@@ -1,8 +1,22 @@
 import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert"
-import { isPublicKey, isPrivateKey, sign, verify, generateKeyPair, keyPairFromPrivateKey, isSignature, isPrimaryKeyForCrypto, derivePublicKeyFromXPub } from "../../../lib/crypto/Cryptos.ts"
+import { 
+  isPublicKey, 
+  isPrivateKey, 
+  sign, 
+  verify, 
+  generateKeyPair, 
+  keyPairFromPrivateKey, 
+  isSignature, 
+  isPrimaryKeyForCrypto, 
+  derivePublicKeyFromXPub, 
+  isPublicKeyDisplay, 
+  isPrivateKeyDisplay,
+  isSignatureDisplay
+} from "../../../lib/crypto/Cryptos.ts"
+import { displaySignature } from "../../../Crypto.ts"
 import mockData from "../../data.mock.ts"
 import { messageToHash } from "../../../lib/Hash.ts"
-import { displaySignature } from "../../../Crypto.ts"
+import { toHex } from "../../../lib/Hex.ts"
 import { maxIndex } from "../../../lib/crypto/XPub.ts"
 
 Deno.test("isPublicKey", () => {
@@ -12,11 +26,25 @@ Deno.test("isPublicKey", () => {
   assert(isPublicKey(mockData[3].cryptoName, mockData[3].publicKey))
 })
 
+Deno.test("isPublicKeyDisplay", () => {
+  assert(isPublicKeyDisplay(mockData[0].cryptoName, toHex(mockData[0].publicKey)))
+  assert(isPublicKeyDisplay(mockData[1].cryptoName, toHex(mockData[1].publicKey)))
+  assert(isPublicKeyDisplay(mockData[2].cryptoName, toHex(mockData[2].publicKey)))
+  assert(isPublicKeyDisplay(mockData[3].cryptoName, toHex(mockData[3].publicKey)))
+})
+
 Deno.test("isPrivateKey", () => {
   assert(isPrivateKey(mockData[0].cryptoName, mockData[0].privateKey))
   assert(isPrivateKey(mockData[1].cryptoName, mockData[1].privateKey))
   assert(isPrivateKey(mockData[2].cryptoName, mockData[2].privateKey))
   assert(isPrivateKey(mockData[3].cryptoName, mockData[3].privateKey))
+})
+
+Deno.test("isPrivateKeyDisplay", () => {
+  assert(isPrivateKeyDisplay(mockData[0].cryptoName, toHex(mockData[0].privateKey)))
+  assert(isPrivateKeyDisplay(mockData[1].cryptoName, toHex(mockData[1].privateKey)))
+  assert(isPrivateKeyDisplay(mockData[2].cryptoName, toHex(mockData[2].privateKey)))
+  assert(isPrivateKeyDisplay(mockData[3].cryptoName, toHex(mockData[3].privateKey)))
 })
 
 Deno.test("isPrimaryKey", () => {
@@ -35,6 +63,17 @@ Deno.test("isSignature", async () => {
   assert(isSignature(mockData[0].cryptoName, signatureECDSA))
   assert(isSignature(mockData[2].cryptoName, signatureEd25519))
   assert(isSignature(mockData[3].cryptoName, signatureSchnorr))
+})
+
+Deno.test("isSignatureDisplay", async () => {
+  const hash = await messageToHash("Hello World")
+  const signatureECDSA = await sign(mockData[0].cryptoName, hash, mockData[0].privateKey)
+  const signatureEd25519 = await sign(mockData[2].cryptoName, hash, mockData[2].privateKey)
+  const signatureSchnorr = await sign(mockData[3].cryptoName, hash, mockData[3].privateKey)
+
+  assert(isSignatureDisplay(mockData[0].cryptoName, toHex(signatureECDSA)))
+  assert(isSignatureDisplay(mockData[2].cryptoName, toHex(signatureEd25519)))
+  assert(isSignatureDisplay(mockData[3].cryptoName, toHex(signatureSchnorr)))
 })
 
 Deno.test("displaySignature", async () => {

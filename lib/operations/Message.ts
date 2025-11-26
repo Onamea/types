@@ -1,8 +1,12 @@
 import type { KeyPair, PublicKeyDisplay, SignatureDisplay } from "../crypto/Cryptos.ts"
-import { displayPublicKey, displaySignature, sign as signByCryptoName, verify as verifyByCryptoName } from "../crypto/Cryptos.ts"
+import { displayPublicKey, isPublicKeyDisplay, displaySignature, isSignatureDisplay, sign as signByCryptoName, verify as verifyByCryptoName } from "../crypto/Cryptos.ts"
+import {  } from "../crypto/Cryptos.ts"
 import { type Hash, messageToHash } from "../Hash.ts"
-import type { CryptoName } from "../crypto/CryptoNames.ts"
+import { isCryptoName, type CryptoName } from "../crypto/CryptoNames.ts"
 import { fromHex } from "../Hex.ts"
+import isObject from "../utils/isObject.ts"
+import isString from "../utils/isString.ts"
+import isNumber from "../utils/isNumber.ts"
 
 export type RawOperation = string
 export type Datetime = string | number
@@ -15,6 +19,18 @@ export type Message = {
   datetime?: Datetime
 }
 export type UnsignedMessage = Omit<Message, "publicKey" | "signature" | "cryptoName">
+
+export const isMessage = (value: unknown): value is Message => {
+  if (isObject(value) === false) return false
+  const { raw, cryptoName, publicKey, signature, datetime } = value as Message
+  return (
+    isString(raw) && 
+    isCryptoName(cryptoName) && 
+    isPublicKeyDisplay(cryptoName, publicKey) && 
+    isSignatureDisplay(cryptoName, signature) && 
+    (datetime === undefined || isString(datetime) || isNumber(datetime))
+  )
+}
 
 export const digest = async (rawOperation: RawOperation, datetime?: Datetime): Promise<Hash> => {
   const hash = await messageToHash(rawOperation)

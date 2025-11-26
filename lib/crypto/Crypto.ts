@@ -7,7 +7,7 @@ import type { PrimaryKey } from "../../PrimaryKey.ts"
 import { type PrimaryChars, isPrimaryChars } from "../characters.ts"
 import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
-import { fromHex, type HexString, toHex } from "../Hex.ts"
+import { type HexString, fromHex, isHexString, toHex } from "../Hex.ts"
 import type { XPub } from "./XPub.ts"
 import { type Mnemonic, type MnemonicLength, generateMnemonic, toMnemonicString } from "./Mnemonic.ts"
 import last from "../utils/last.ts"
@@ -30,8 +30,24 @@ export const isPublicKey = (length: number) => (value: unknown): value is Public
   return isUint8ArrayOfLength(value, length)
 }
 
+export const displayPublicKey = (publicKey: PublicKey): PublicKeyDisplay => {
+  return toHex(publicKey)
+}
+
+export const isPublicKeyDisplay = (length: number) => (value: unknown): value is PublicKeyDisplay => {
+  return isHexString(value) && fromHex(value).length === length
+}
+
 export const isPrivateKey = (length: number) => (value: unknown): value is PrivateKey => {
   return isUint8ArrayOfLength(value, length)
+}
+
+export const displayPrivateKey = (privateKey: PublicKey): PrivateKeyDisplay => {
+  return toHex(privateKey)
+}
+
+export const isPrivateKeyDisplay = (length: number) => (value: unknown): value is PrivateKeyDisplay => {
+  return isHexString(value) && fromHex(value).length === length
 }
 
 export const publicKeyToPrimaryKey = (length: number, index: CryptoIndex) => (publicKey: PublicKey): PrimaryKey => {
@@ -49,14 +65,6 @@ export const primaryKeyToPublicKey = (length: number, index: CryptoIndex) => (pr
   return primaryCharsToUint8Array(primaryChars)
 }
 
-export const displayPublicKey = (publicKey: PublicKey): PublicKeyDisplay => {
-  return toHex(publicKey)
-}
-
-export const displayPrivateKey = (privateKey: PublicKey): PrivateKeyDisplay => {
-  return toHex(privateKey)
-}
-
 export const isSignature = (length: number) => (value: unknown): value is Signature => {
   return isUint8ArrayOfLength(value, length)
 }
@@ -66,6 +74,10 @@ export const displaySignature = (length: number) => (signature: Signature): Sign
     throw new Error("Invalid Signature")
   }
   return toHex(signature)
+}
+
+export const isSignatureDisplay = (length: number) => (value: unknown): value is PublicKeyDisplay => {
+  return isHexString(value) && fromHex(value).length === length
 }
 
 export const isPrimaryKey = (length: number, index: CryptoIndex) => (value: unknown): value is PrimaryKey => {

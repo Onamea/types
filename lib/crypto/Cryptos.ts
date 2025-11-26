@@ -2,12 +2,11 @@ import type { CryptoIndex, CryptoName } from "./CryptoNames.ts"
 import * as Crypto_Ed25519 from "./Crypto_Ed25519.ts"
 import * as Crypto_ECDSA from "./Crypto_ECDSA.ts"
 import * as Crypto_Schnorr from "./Crypto_Schnorr.ts"
-import type { PublicKey, PrivateKey, KeyPair, Signature, SignatureDisplay } from "./Crypto.ts"
+import type { PublicKey, PublicKeyDisplay, PrivateKey, PrivateKeyDisplay, KeyPair, Signature, SignatureDisplay } from "./Crypto.ts"
 import type { XPub } from "./XPub.ts"
 import type { PrimaryChars } from "../characters.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
 import type { Hash } from "../Hash.ts"
-import type { HexString } from "../Hex.ts"
 import type { MnemonicLength } from "./Mnemonic.ts"
 
 export type { PublicKey, PublicKeyDisplay, PrivateKey, PrivateKeyDisplay, KeyPair, Signature, SignatureDisplay } from "./Crypto.ts"
@@ -22,8 +21,20 @@ const cryptos: Record<CryptoName, Crypto> = {
 export const isPublicKey = (name: CryptoName, value: unknown): value is PublicKey => {
   return cryptos[name].isPublicKey(value)
 }
+export const displayPublicKey = (name: CryptoName, publicKey: PublicKey): PublicKeyDisplay => {
+  return cryptos[name].displayPublicKey(publicKey)
+}
+export const isPublicKeyDisplay = (name: CryptoName, value: unknown): value is PublicKeyDisplay => {
+  return cryptos[name].isPublicKeyDisplay(value)
+}
 export const isPrivateKey = (name: CryptoName, value: unknown): value is PrivateKey => {
   return cryptos[name].isPrivateKey(value) 
+}
+export const displayPrivateKey = (name: CryptoName, privateKey: PrivateKey): PrivateKeyDisplay => {
+  return cryptos[name].displayPrivateKey(privateKey)
+}
+export const isPrivateKeyDisplay = (name: CryptoName, value: unknown): value is PrivateKeyDisplay => {
+  return cryptos[name].isPrivateKeyDisplay(value)
 }
 export const isPrimaryKeyForCrypto = (name: CryptoName, value: unknown): value is PrimaryKey => {
   return cryptos[name].isPrimaryKey(value)
@@ -40,17 +51,14 @@ export const primaryKeyToPublicKeyForCrypto = (name: CryptoName, primaryKey: Pri
 export const splitPrimaryKeyAndCryptoIndex = (name: CryptoName, primaryKey: PrimaryKey): [PrimaryChars, CryptoIndex] => {
   return cryptos[name].splitPrimaryKeyAndCryptoIndex(primaryKey)
 }
-export const displayPublicKey = (name: CryptoName, publicKey: PublicKey): HexString => {
-  return cryptos[name].displayPublicKey(publicKey)
-}
-export const displayPrivateKey = (name: CryptoName, privateKey: PrivateKey): HexString => {
-  return cryptos[name].displayPrivateKey(privateKey)
-}
 export const isSignature = (name: CryptoName, value: unknown): value is Signature => {
   return cryptos[name].isSignature(value)
 }
 export const displaySignature = (name: CryptoName, signature: Signature): SignatureDisplay => {
   return cryptos[name].displaySignature(signature)
+}
+export const isSignatureDisplay = (name: CryptoName, value: unknown): value is SignatureDisplay => {
+  return cryptos[name].isSignatureDisplay(value)
 }
 export const sign = async (name: CryptoName, hash: Hash, privateKey: PrivateKey): Promise<Signature> => {
   return await cryptos[name].sign(hash, privateKey)

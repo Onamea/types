@@ -1,11 +1,11 @@
 import { type Base32, type Base32Array, isBase32Array } from "./lib/Base32.ts"
-import type { PublicKey } from "./lib/crypto/Cryptos.ts"
+import type { PublicKey } from "./Crypto.ts"
 import { getFingerprintChar, getFingerprintIndex } from "./lib/characters.ts"
 import { hashToFingerprint } from "./lib/codec.ts"
 import digest from "./lib/utils/digest.ts"
 import getUTF8StringLength from "./lib/utils/getUTF8StringLength.ts"
 import splitEmojiString from "./lib/utils/splitEmojiString.ts"
-import isString from "./lib/utils/isString.ts";
+import isString from "./lib/utils/isString.ts"
 
 export type Fingerprint = Base32Array
 export type FingerprintDisplay = string

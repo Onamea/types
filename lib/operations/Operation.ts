@@ -1,11 +1,10 @@
+import { isPrimaryKey } from "../../PrimaryKey.ts"
+import { isName } from "../../Name.ts" 
+import { type NameKey, isNameKey } from "../../NameKey.ts"
 import type { SignatureDisplay } from "../crypto/Cryptos.ts"
-import { type PrimaryKey, isPrimaryKey } from "../../PrimaryKey.ts"
-import { type Name, isName, nameBelongsToPrimaryKey } from "../../Name.ts" 
-import { type NameKey, parseNameKey, toNameKey } from "../../NameKey.ts"
 import { type Hash, isHash, messageToHash } from "../Hash.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
-import { decodeNewLines } from "../utils/newLineCodec.ts"
 
 type RawOperation = string
 type Id = NameKey
@@ -18,8 +17,6 @@ type OperationName = (typeof operations)[number]
 type AbstractOperation = {
   hash: Hash
   id: Id
-  primaryKey: PrimaryKey
-  name: Name
   type: OperationName
 }
 export type CreateOperation = AbstractOperation & {
@@ -69,8 +66,7 @@ export const isDeleteOperation = (operation: Operation): operation is DeleteOper
 }
 
 export const toRawOperation = (operation: OperationWithoutHash): RawOperation => {
-  const { primaryKey, name, type } = operation
-  const id = createId(primaryKey, name)
+  const { id, type } = operation
   if (type === "CREATE") {
     return id
   }
@@ -89,72 +85,46 @@ export const hashOperation = async (rawOperation: RawOperation): Promise<Hash> =
   return await messageToHash(rawOperation)
 }
 
-export const createCreateOperation = async (primaryKey: PrimaryKey, name: Name): Promise<CreateOperation> => {
-  const id = createId(primaryKey, name)
-  const operation = { id, primaryKey, name, type: "CREATE" } as const
+export const createCreateOperation = async (id: NameKey): Promise<CreateOperation> => {
+  const operation = { id, type: "CREATE" } as const
   const hash = await hashOperation(toRawOperation(operation))
   return { hash, ...operation } 
 }
 
-export const createSetOperation = async (primaryKey: PrimaryKey, name: Name, previousHash: Hash, body: Body): Promise<SetOperation> => {
-  const id = createId(primaryKey, name)
-  const operation = { id, primaryKey, name, previousHash, type: "SET", body } as const
+export const createSetOperation = async (id: NameKey, previousHash: Hash, body: Body): Promise<SetOperation> => {
+  const operation = { id, previousHash, type: "SET", body } as const
   const hash = await hashOperation(toRawOperation(operation))
   return { hash, ...operation }
 }
 
-export const createDeleteOperation = async (primaryKey: PrimaryKey, name: Name, previousHash: Hash): Promise<DeleteOperation> => {
-  const id = createId(primaryKey, name)
-  const operation = { id, primaryKey, name, previousHash, type: "DELETE" } as const
+export const createDeleteOperation = async (id: NameKey, previousHash: Hash): Promise<DeleteOperation> => {
+  const operation = { id, previousHash, type: "DELETE" } as const
   const hash = await hashOperation(toRawOperation(operation))
   return { hash, ...operation }
 }
 
-const parseId = (s: string) : [Id, PrimaryKey, Name] => {
-  const id = decodeNewLines(s)
-  const [primaryKey, name, nameKey] = parseNameKey(id)
-  if (!isPrimaryKey(primaryKey)) {
-    throw new Error("Invalid Id: Invalid PrimaryKey")
-  }
-  if (!isName(name)) {
-    throw new Error("Invalid Id: Invalid Name")
-  }
-  return [nameKey, primaryKey, name]
-}
-
-const createId = (primaryKey: PrimaryKey, name: Name): Id => {
-  return toNameKey(name, primaryKey)
-}
 
 export const parseOperation = async (operation: RawOperation): Promise<Operation> => {
-  const [idString, previousHash, operationTypeString, ...rest] = operation.split(delimiter)
-  const [, primaryKey, name] = parseId(idString)
+  const [id, previousHash, operationTypeString, ...rest] = operation.split(delimiter)
+  if (isNameKey(id) === false) {
+    throw new Error("Invalid Operation: Invalid NameKey")
+  }
   const operationType: OperationType | undefined = operationTypeString !== undefined ? parseInt(operationTypeString, 10) : undefined
   const body = rest.length > 0 ? rest.join(delimiter) : undefined
-  if (!isPrimaryKey(primaryKey)) {
-    throw new Error("Invalid Operation: Invalid PrimaryKey")
-  }
-  if (!isName(name)) {
-    throw new Error("Invalid Operation: Invalid Name")
-  }
-  if (!nameBelongsToPrimaryKey(name, primaryKey)) {
-    throw new Error("Invalid Operation: Name does not belong to PrimaryKey")
-  }
   if (previousHash === undefined) {
-    return await createCreateOperation(primaryKey, name)
+    return await createCreateOperation(id)
   }
   if (!isHash(previousHash)) {
     throw new Error("Invalid Operation: Invalid Hash")
   }
   if (operationType === 1) {
-    return await createSetOperation(primaryKey, name, previousHash, body ?? "")
+    return await createSetOperation(id, previousHash, body ?? "")
   }
   if (operationType === 2) {
     if (body !== undefined) {
       throw new Error("Invalid DELETE Operation: Unexpected body")
     }
-    return await createDeleteOperation(primaryKey, name, previousHash)
+    return await createDeleteOperation(id, previousHash)
   }
   throw new Error("Invalid Operation")
 }
-

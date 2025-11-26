@@ -1,10 +1,10 @@
-import type { Name } from "../../Name.ts"
-import { type PrimaryKey, primaryKeyToPublicKey } from "../../PrimaryKey.ts"
+import { primaryKeyToPublicKey } from "../../PrimaryKey.ts"
 import { displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts"
 import type { Hash } from "../Hash.ts"
 import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation } from "./Operation.ts"
-import { toNameKey } from "../../NameKey.ts"
+import { parseNameKey } from "../../NameKey.ts"
 import type { Identity } from "./Identity.ts"
+import { displayPublicKey } from "../crypto/Crypto.ts"
 
 type Tree<T> = [T, Tree<T>[]]
 type Operations = Operation[]
@@ -25,8 +25,8 @@ const filterDuplicateOperations = (operations: Operations): Operations => {
   )
 }
 
-const filterOperationsByPrimaryKeyAndName = (operations: Operations, primaryKey: PrimaryKey, name: Name): Operations => {
-  return operations.filter(operation => operation.primaryKey === primaryKey && operation.name === name)
+const filterOperationsById = (operations: Operations, id: Operation["id"]): Operations => {
+  return operations.filter(operation => operation.id === id)
 }
 
 const splitOperations = (operations: Operations, predicate: (operation: Operation) => boolean): [Operations, Operations] => {
@@ -86,10 +86,10 @@ export const flattenOperationTree = (operationTree: OperationTree): Operations =
   return result
 }
 
-export const buildFromOperations = async (operations: Operations, primaryKey: PrimaryKey, name: Name): Promise<Identity> => {
+export const buildFromOperations = async (operations: Operations, id: Operation["id"]): Promise<Identity> => {
 
   const uniqueOperations = filterDuplicateOperations(operations)
-  const identityOperations = filterOperationsByPrimaryKeyAndName(uniqueOperations, primaryKey, name)
+  const identityOperations = filterOperationsById(uniqueOperations, id)
   const { tree } = buildOperationTree(identityOperations)
   /*
   const { tree, leftover } = buildOperationTree(identityOperations)
@@ -103,12 +103,12 @@ export const buildFromOperations = async (operations: Operations, primaryKey: Pr
   const setOperation = path.reverse().find(isSetOperation)
   const body = setOperation?.body
 
-  const nameKey = toNameKey(name, primaryKey)
+  const [primaryKey, name, nameKey] = parseNameKey(id)
   const publicKey = primaryKeyToPublicKey(primaryKey)
   const fingerprint = await publicKeyToFingerprint(publicKey)
   const fingerprintDisplay = displayFingerprint(fingerprint)
 
-  return { publicKey, primaryKey, name, nameKey, fingerprint, fingerprintDisplay, body, tombstone, operations }
+  return { publicKey: displayPublicKey(publicKey), primaryKey, name, nameKey, fingerprint, fingerprintDisplay, body, tombstone, operations }
 }
 
 //export const isContinuous = (operations: Operations): boolean => { return false }

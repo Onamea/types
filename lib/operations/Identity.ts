@@ -1,14 +1,15 @@
 
-import { isPrimaryKey, readCryptoNameFromPrimaryKey, type PrimaryKey } from "../../PrimaryKey.ts"
+import { isPrimaryKey, type PrimaryKey } from "../../PrimaryKey.ts"
 import { isName, type Name } from "../../Name.ts"
 import { isNameKey, type NameKey } from "../../NameKey.ts"
 import { isFingerprint, isFingerprintDisplay, type Fingerprint, type FingerprintDisplay } from "../../Fingerprint.ts"
-import { isPublicKey, type PublicKey } from "../../Crypto.ts"
+import type { PublicKeyDisplay } from "../../Crypto.ts"
 import type { Operations } from "./Operation.ts"
 import { buildFromOperations, isOperations } from "./Operations.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import isBoolean from "../utils/isBoolean.ts"
+import { isHexString } from "../Hex.ts"
 
 export type Identity = {
   primaryKey: PrimaryKey
@@ -16,8 +17,7 @@ export type Identity = {
   nameKey: NameKey
   fingerprint: Fingerprint
   fingerprintDisplay: FingerprintDisplay
-  publicKey: PublicKey
-  // publicKey: PublicKeyDisplay
+  publicKey: PublicKeyDisplay
   body: string | undefined
   tombstone: boolean
   operations: Operations
@@ -27,9 +27,8 @@ export const isIdentity = (value: unknown): value is Identity => {
   if (isObject(value) === false) return false
   const { publicKey, primaryKey, name, nameKey, fingerprint, body, fingerprintDisplay, tombstone, operations } = value
   if (isPrimaryKey(primaryKey) === false) return false
-  const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   return (
-    isPublicKey(cryptoName, publicKey) &&
+    isHexString(publicKey) &&
     isName(name) &&
     isNameKey(nameKey) &&
     isFingerprint(fingerprint) &&
@@ -41,8 +40,8 @@ export const isIdentity = (value: unknown): value is Identity => {
 }
 
 export const validateIdentity = async (identity: Identity): Promise<boolean> => {
-  const { primaryKey, name, operations } = identity
-  const buildIdentity = await buildFromOperations(operations, primaryKey, name)
+  const { nameKey, operations } = identity
+  const buildIdentity = await buildFromOperations(operations, nameKey)
   return (
     identity.primaryKey === buildIdentity.primaryKey &&
     identity.name === buildIdentity.name &&

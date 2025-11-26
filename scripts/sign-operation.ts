@@ -1,7 +1,8 @@
 import { isNameKey, parseNameKey } from "../NameKey.ts"
-import { isPrivateKey } from "../Crypto.ts"
+import { isPrivateKey, keyPairFromPrivateKey } from "../Crypto.ts"
 import { readCryptoNameFromPrimaryKey } from "../PrimaryKey.ts"
-import { createCreateOperation, signOperation, toRawOperation } from "../lib/operations/Operation.ts"
+import { createCreateOperation, toRawOperation } from "../lib/operations/Operation.ts"
+import { sign } from "../lib/operations/Message.ts"
 import { fromHex } from "../lib/Hex.ts"
 
 const nameKey = Deno.args[0] 
@@ -12,7 +13,7 @@ if (!isNameKey(nameKey)) {
   Deno.exit(1)
 }
 
-const [primaryKey, name] = parseNameKey(nameKey)
+const [primaryKey] = parseNameKey(nameKey)
 const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
 
 if (!isPrivateKey(cryptoName, privateKey)) {
@@ -20,15 +21,18 @@ if (!isPrivateKey(cryptoName, privateKey)) {
   Deno.exit(1)
 }
 
-const createOperation = await createCreateOperation(primaryKey, name)
-const signedOperation = await signOperation(createOperation, privateKey)
-const { signature } = signedOperation
+const keyPair = keyPairFromPrivateKey(cryptoName, privateKey)
 
-console.log(signedOperation)
-console.log(toRawOperation(signedOperation))
-console.log(signedOperation.signature)
+// TODO: Check if private key corresponds to NameKey
 
-console.log(JSON.stringify({
-  raw: toRawOperation(signedOperation),
-  signature
-}))
+const createOperation = await createCreateOperation(nameKey)
+const message = {
+  raw: toRawOperation(createOperation)
+}
+
+const signedMessage = await sign(message, keyPair)
+
+console.log(signedMessage.raw)
+console.log(signedMessage.signature)
+
+console.log(JSON.stringify(signedMessage, null, 2))

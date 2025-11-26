@@ -1,0 +1,21 @@
+import { assert } from "@std/assert"
+import mockData from "../../data.mock.ts"
+import { createCreateOperation, toRawOperation } from "../../../lib/operations/Operation.ts"
+import { sign, verify } from "../../../lib/operations/Message.ts"
+
+Deno.test("sign, verify", async () => {
+  const primaryKey = mockData[3].primaryKey
+  const name = mockData[3].name
+  const createOperation = await createCreateOperation(primaryKey, name)
+  const unsignedMessage = {
+    raw: toRawOperation(createOperation)
+  }
+  const keyPair = {
+    cryptoName: mockData[3].cryptoName,
+    publicKey: mockData[3].publicKey,
+    privateKey: mockData[3].privateKey
+  }
+  assert(await verify(await sign(unsignedMessage, keyPair)))
+  assert(await verify(await sign(unsignedMessage, keyPair, Date.now())))
+  assert(await verify(await sign(unsignedMessage, keyPair, (new Date()).toISOString())))
+})

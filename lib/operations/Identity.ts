@@ -11,12 +11,13 @@ import isString from "../utils/isString.ts"
 import isBoolean from "../utils/isBoolean.ts"
 
 export type Identity = {
-  publicKey: PublicKey
   primaryKey: PrimaryKey
   name: Name
   nameKey: NameKey
   fingerprint: Fingerprint
   fingerprintDisplay: FingerprintDisplay
+  publicKey: PublicKey
+  // publicKey: PublicKeyDisplay
   body: string | undefined
   tombstone: boolean
   operations: Operations

@@ -1,7 +1,7 @@
 import { assert } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { createCreateOperation, toRawOperation } from "../../../lib/operations/Operation.ts"
-import { sign, verify } from "../../../lib/operations/Message.ts"
+import { signMessage, verifyMessage } from "../../../lib/operations/Message.ts"
 import { toNameKey } from "../../../NameKey.ts"
 
 Deno.test("sign, verify", async () => {
@@ -17,7 +17,7 @@ Deno.test("sign, verify", async () => {
     publicKey: mockData[3].publicKey,
     privateKey: mockData[3].privateKey
   }
-  assert(await verify(await sign(unsignedMessage, keyPair)))
-  assert(await verify(await sign(unsignedMessage, keyPair, Date.now())))
-  assert(await verify(await sign(unsignedMessage, keyPair, (new Date()).toISOString())))
+  assert(await verifyMessage(await signMessage(unsignedMessage, keyPair)))
+  assert(await verifyMessage(await signMessage(unsignedMessage, keyPair, Date.now())))
+  assert(await verifyMessage(await signMessage(unsignedMessage, keyPair, (new Date()).toISOString())))
 })

@@ -7,28 +7,23 @@ import { fromHex } from "../Hex.ts"
 export type RawOperation = string
 export type Datetime = string | number
 
-const datetimeToString = (datetime?: Datetime): string => {
-  return String(datetime ?? "")
-}
-
-type Message = {
+export type Message = {
   raw: RawOperation
   cryptoName: CryptoName
   publicKey: PublicKeyDisplay
   signature: SignatureDisplay
   datetime?: Datetime
 }
-
-type UnsignedMessage = Omit<Message, "publicKey" | "signature" | "cryptoName">
+export type UnsignedMessage = Omit<Message, "publicKey" | "signature" | "cryptoName">
 
 export const digest = async (rawOperation: RawOperation, datetime?: Datetime): Promise<Hash> => {
   const hash = await messageToHash(rawOperation)
   if (datetime === undefined) return hash
-  const message = hash + datetimeToString(datetime)
+  const message = hash + String(datetime)
   return await messageToHash(message)
 }
 
-export const sign = async (message: UnsignedMessage, keyPair: KeyPair, datetime?: Datetime): Promise<Message> => {
+export const signMessage = async (message: UnsignedMessage, keyPair: KeyPair, datetime?: Datetime): Promise<Message> => {
   const { raw } = message
   const { cryptoName, publicKey, privateKey } = keyPair
   const publicKeyDisplay = displayPublicKey(cryptoName, publicKey)
@@ -37,7 +32,7 @@ export const sign = async (message: UnsignedMessage, keyPair: KeyPair, datetime?
   return { raw, cryptoName, publicKey: publicKeyDisplay, signature: signatureDisplay, datetime }
 }
 
-export const verify = async (message: Message): Promise<boolean> => {
+export const verifyMessage = async (message: Message): Promise<boolean> => {
   const { raw, cryptoName, publicKey: publicKeyDisplay, signature: signatureDisplay, datetime } = message
   const messageHash = await digest(raw, datetime)
   const publicKey = fromHex(publicKeyDisplay)

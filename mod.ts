@@ -7,6 +7,7 @@ export * from "./Fingerprint.ts"
 export * from "./lib/Hash.ts"
 export * from "./lib/Hex.ts"
 
+export * from "./lib/operations/RawOperation.ts"
 export * from "./lib/operations/Operation.ts"
 export * from "./lib/operations/Operations.ts"
 export * from "./lib/operations/Identity.ts"

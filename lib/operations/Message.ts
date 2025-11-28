@@ -4,11 +4,11 @@ import {  } from "../crypto/Cryptos.ts"
 import { type Hash, messageToHash } from "../Hash.ts"
 import { isCryptoName, type CryptoName } from "../crypto/CryptoNames.ts"
 import { fromHex } from "../Hex.ts"
+import type { RawOperation } from "./RawOperation.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import isNumber from "../utils/isNumber.ts"
 
-export type RawOperation = string
 export type Datetime = string | number
 
 export type Message = {

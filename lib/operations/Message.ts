@@ -18,7 +18,12 @@ export type Message = {
   signature: SignatureDisplay
   datetime?: Datetime
 }
-export type UnsignedMessage = Omit<Message, "publicKey" | "signature" | "cryptoName">
+export type UnsignedMessage = Omit<Message, "cryptoName" | "publicKey" | "signature" | "datetime">
+export type Messages = Message[]
+
+export const isDatetime = (value: unknown): value is Datetime => {
+  return isString(value) || isNumber(value)
+}
 
 export const isMessage = (value: unknown): value is Message => {
   if (isObject(value) === false) return false
@@ -28,7 +33,7 @@ export const isMessage = (value: unknown): value is Message => {
     isCryptoName(cryptoName) && 
     isPublicKeyDisplay(cryptoName, publicKey) && 
     isSignatureDisplay(cryptoName, signature) && 
-    (datetime === undefined || isString(datetime) || isNumber(datetime))
+    (datetime === undefined || isDatetime(datetime))
   )
 }
 

@@ -1,6 +1,7 @@
 import { assert } from "@std/assert"
 import mockData from "../../data.mock.ts"
-import { createCreateOperation, toRawOperation } from "../../../lib/operations/Operation.ts"
+import { createCreateOperation } from "../../../lib/operations/Operation.ts"
+import { toRawOperation } from "../../../lib/operations/RawOperation.ts"
 import { signMessage, verifyMessage } from "../../../lib/operations/Message.ts"
 import { toNameKey } from "../../../NameKey.ts"
 

@@ -1,20 +1,20 @@
 import { isPrimaryKey } from "../../PrimaryKey.ts"
 import { isName } from "../../Name.ts" 
-import { type NameKey, isNameKey } from "../../NameKey.ts"
+import type { NameKey } from "../../NameKey.ts"
 import type { SignatureDisplay } from "../crypto/Cryptos.ts"
 import { type Hash, isHash, messageToHash } from "../Hash.ts"
+import { toRawOperation } from "./RawOperation.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 
-type RawOperation = string
-type Id = NameKey
-type Body = string
+export type Id = NameKey
+export type Body = string
 
-const operations = ["CREATE", "SET", "DELETE"] as const 
-type OperationType = keyof typeof operations
-type OperationName = (typeof operations)[number]
+export const operations = ["CREATE", "SET", "DELETE"] as const 
+export type OperationType = keyof typeof operations
+export type OperationName = (typeof operations)[number]
 
-type AbstractOperation = {
+export type AbstractOperation = {
   hash: Hash
   id: Id
   type: OperationName
@@ -37,13 +37,7 @@ export type Operations = Operation[]
 export type SignedOperation = Operation & {
   signature: SignatureDisplay
 }
-type OperationWithoutHash = Omit<Operation, "hash">
-
-const delimiter = "\n"
-
-const joinWithDelimiter = (parts: string[]): string => {
-  return parts.join(delimiter)
-}
+export type OperationWithoutHash = Omit<Operation, "hash">
 
 const isOperationName = (value: unknown): value is OperationName => {
   return isString(value) && operations.includes(value as OperationName)
@@ -65,66 +59,24 @@ export const isDeleteOperation = (operation: Operation): operation is DeleteOper
   return operation.type === "DELETE"
 }
 
-export const toRawOperation = (operation: OperationWithoutHash): RawOperation => {
-  const { id, type } = operation
-  if (type === "CREATE") {
-    return id
-  }
-  const { previousHash } = operation as SetOperation | DeleteOperation
-  if (type === "SET") {
-    const { body } = operation as SetOperation
-    return joinWithDelimiter([id, previousHash, "1", body])
-  }
-  if (type === "DELETE") {
-    return joinWithDelimiter([id, previousHash, "2"])
-  }
-  throw new Error("Invalid Operation type")
-}
-
-export const hashOperation = async (rawOperation: RawOperation): Promise<Hash> => {
-  return await messageToHash(rawOperation)
+export const hashOperation = async (operation: OperationWithoutHash): Promise<Hash> => {
+  return await messageToHash(toRawOperation(operation))
 }
 
 export const createCreateOperation = async (id: NameKey): Promise<CreateOperation> => {
   const operation = { id, type: "CREATE" } as const
-  const hash = await hashOperation(toRawOperation(operation))
+  const hash = await hashOperation(operation)
   return { hash, ...operation } 
 }
 
 export const createSetOperation = async (id: NameKey, previousHash: Hash, body: Body): Promise<SetOperation> => {
   const operation = { id, previousHash, type: "SET", body } as const
-  const hash = await hashOperation(toRawOperation(operation))
+  const hash = await hashOperation(operation)
   return { hash, ...operation }
 }
 
 export const createDeleteOperation = async (id: NameKey, previousHash: Hash): Promise<DeleteOperation> => {
   const operation = { id, previousHash, type: "DELETE" } as const
-  const hash = await hashOperation(toRawOperation(operation))
+  const hash = await hashOperation(operation)
   return { hash, ...operation }
-}
-
-
-export const parseOperation = async (operation: RawOperation): Promise<Operation> => {
-  const [id, previousHash, operationTypeString, ...rest] = operation.split(delimiter)
-  if (isNameKey(id) === false) {
-    throw new Error("Invalid Operation: Invalid NameKey")
-  }
-  const operationType: OperationType | undefined = operationTypeString !== undefined ? parseInt(operationTypeString, 10) : undefined
-  const body = rest.length > 0 ? rest.join(delimiter) : undefined
-  if (previousHash === undefined) {
-    return await createCreateOperation(id)
-  }
-  if (!isHash(previousHash)) {
-    throw new Error("Invalid Operation: Invalid Hash")
-  }
-  if (operationType === 1) {
-    return await createSetOperation(id, previousHash, body ?? "")
-  }
-  if (operationType === 2) {
-    if (body !== undefined) {
-      throw new Error("Invalid DELETE Operation: Unexpected body")
-    }
-    return await createDeleteOperation(id, previousHash)
-  }
-  throw new Error("Invalid Operation")
 }

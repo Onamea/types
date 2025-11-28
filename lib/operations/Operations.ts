@@ -10,7 +10,7 @@ type Tree<T> = [T, Tree<T>[]]
 type Operations = Operation[]
 type OperationTree = Tree<Operation>
 
-export const isOperations = (value: unknown): value is Operations => {
+export const areOperations = (value: unknown): value is Operations => {
   return Array.isArray(value) && value.every(isOperation)
 }
 

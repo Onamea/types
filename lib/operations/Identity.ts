@@ -1,11 +1,10 @@
-
 import { isPrimaryKey, type PrimaryKey } from "../../PrimaryKey.ts"
 import { isName, type Name } from "../../Name.ts"
 import { isNameKey, type NameKey } from "../../NameKey.ts"
 import { isFingerprint, isFingerprintDisplay, type Fingerprint, type FingerprintDisplay } from "../../Fingerprint.ts"
 import type { PublicKeyDisplay } from "../../Crypto.ts"
 import type { Operations } from "./Operation.ts"
-import { buildFromOperations, isOperations } from "./Operations.ts"
+import { buildFromOperations, areOperations } from "./Operations.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import isBoolean from "../utils/isBoolean.ts"
@@ -35,7 +34,7 @@ export const isIdentity = (value: unknown): value is Identity => {
     isFingerprintDisplay(fingerprintDisplay) &&
     (body === undefined || isString(body)) &&
     isBoolean(tombstone) &&
-    isOperations(operations)
+    areOperations(operations)
   )
 }
 

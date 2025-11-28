@@ -1,8 +1,9 @@
 import { isNameKey, parseNameKey } from "../NameKey.ts"
 import { isPrivateKey, keyPairFromPrivateKey } from "../Crypto.ts"
 import { readCryptoNameFromPrimaryKey } from "../PrimaryKey.ts"
-import { createCreateOperation, toRawOperation } from "../lib/operations/Operation.ts"
-import { sign } from "../lib/operations/Message.ts"
+import { createCreateOperation } from "../lib/operations/Operation.ts"
+import { toRawOperation } from "../lib/operations/RawOperation.ts"
+import { signMessage } from "../lib/operations/Message.ts"
 import { fromHex } from "../lib/Hex.ts"
 
 const nameKey = Deno.args[0] 
@@ -30,7 +31,7 @@ const message = {
   raw: toRawOperation(createOperation)
 }
 
-const signedMessage = await sign(message, keyPair)
+const signedMessage = await signMessage(message, keyPair, Date.now())
 
 console.log(signedMessage.raw)
 console.log(signedMessage.signature)

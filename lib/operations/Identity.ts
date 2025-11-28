@@ -1,14 +1,13 @@
-import { isPrimaryKey, type PrimaryKey } from "../../PrimaryKey.ts"
+import { isPrimaryKey, readCryptoNameFromPrimaryKey, type PrimaryKey } from "../../PrimaryKey.ts"
 import { isName, type Name } from "../../Name.ts"
 import { isNameKey, type NameKey } from "../../NameKey.ts"
 import { isFingerprint, isFingerprintDisplay, type Fingerprint, type FingerprintDisplay } from "../../Fingerprint.ts"
-import type { PublicKeyDisplay } from "../../Crypto.ts"
+import { isPublicKeyDisplay, type PublicKeyDisplay } from "../../Crypto.ts"
 import type { Operations } from "./Operation.ts"
 import { buildFromOperations, areOperations } from "./Operations.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import isBoolean from "../utils/isBoolean.ts"
-import { isHexString } from "../Hex.ts"
 
 export type Identity = {
   primaryKey: PrimaryKey
@@ -26,8 +25,9 @@ export const isIdentity = (value: unknown): value is Identity => {
   if (isObject(value) === false) return false
   const { publicKey, primaryKey, name, nameKey, fingerprint, body, fingerprintDisplay, tombstone, operations } = value
   if (isPrimaryKey(primaryKey) === false) return false
+  const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   return (
-    isHexString(publicKey) &&
+    isPublicKeyDisplay(cryptoName, publicKey) &&
     isName(name) &&
     isNameKey(nameKey) &&
     isFingerprint(fingerprint) &&

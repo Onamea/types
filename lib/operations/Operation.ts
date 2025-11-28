@@ -1,6 +1,4 @@
-import { isPrimaryKey } from "../../PrimaryKey.ts"
-import { isName } from "../../Name.ts" 
-import type { NameKey } from "../../NameKey.ts"
+import { isNameKey, type NameKey } from "../../NameKey.ts"
 import type { SignatureDisplay } from "../crypto/Cryptos.ts"
 import { type Hash, isHash, messageToHash } from "../Hash.ts"
 import { toRawOperation } from "./RawOperation.ts"
@@ -44,7 +42,7 @@ const isOperationName = (value: unknown): value is OperationName => {
 }
 
 export const isOperation = (value: unknown): value is Operation => {
-  return isObject(value) && isHash(value.hash) && isPrimaryKey(value.primaryKey) && isName(value.name) && isOperationName(value.type)
+  return isObject(value) && isHash(value.hash) && isNameKey(value.id)&& isOperationName(value.type)
 }
 
 export const isCreateOperation = (operation: Operation): operation is CreateOperation => {

@@ -1,9 +1,9 @@
 import { primaryKeyToPublicKey } from "../../PrimaryKey.ts"
 import { displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts"
 import type { Hash } from "../Hash.ts"
-import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation } from "./Operation.ts"
+import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation, isGrantOperation, isRevokeOperation } from "./Operation.ts"
 import { parseNameKey } from "../../NameKey.ts"
-import type { Identity } from "./Identity.ts"
+import type { Identity, IdentityKeys } from "./Identity.ts"
 import { displayPublicKey } from "../crypto/Crypto.ts"
 
 type Tree<T> = [T, Tree<T>[]]
@@ -80,10 +80,34 @@ export const flattenOperationTree = (operationTree: OperationTree): Operations =
   const result: Operations = [operation]
   
   if (childTrees.length > 0) {
-    result.push(...flattenOperationTree(childTrees[0]))
+    for (const childTree of childTrees) {
+      result.push(...flattenOperationTree(childTree))
+    }
   }
   
   return result
+}
+
+const getBodyFromTree = (tree: OperationTree): string | undefined => {
+  const path = flattenOperationTree(tree)
+  const setOperation = path.reverse().find(isSetOperation)
+  return setOperation?.body
+}
+
+const getTombstoneFromTree = (tree: OperationTree): boolean => {
+  const path = flattenOperationTree(tree)
+  const deleteOperation = path.find(isDeleteOperation)
+  return deleteOperation !== undefined
+}
+
+const getSubKeysFromTree = (tree: OperationTree): IdentityKeys => {
+  const operations = flattenOperationTree(tree)
+  const grantOperations = operations.filter(isGrantOperation)
+  const revokeOperations = operations.filter(isRevokeOperation)
+  const unrevokedGrantOperations = grantOperations.filter(operation => {
+    return revokeOperations.some(({ previousHash }) => previousHash === operation.hash) === false
+  })
+  return unrevokedGrantOperations.map(({ subKey }) => subKey)
 }
 
 export const buildFromOperations = async (operations: Operations, id: Operation["id"]): Promise<Identity> => {
@@ -91,24 +115,36 @@ export const buildFromOperations = async (operations: Operations, id: Operation[
   const uniqueOperations = filterDuplicateOperations(operations)
   const identityOperations = filterOperationsById(uniqueOperations, id)
   const { tree } = buildOperationTree(identityOperations)
+
   /*
   const { tree, leftover } = buildOperationTree(identityOperations)
   if (leftoverOperations.length > 0) {
     console.warn("Leftover operations after building operation tree:", leftoverOperations)
   }
   */
-  const path = flattenOperationTree(tree)
-  const deleteOperation = path.find(isDeleteOperation)
-  const tombstone = deleteOperation !== undefined
-  const setOperation = path.reverse().find(isSetOperation)
-  const body = setOperation?.body
 
   const [primaryKey, name, nameKey] = parseNameKey(id)
-  const publicKey = primaryKeyToPublicKey(primaryKey)
-  const fingerprint = await publicKeyToFingerprint(publicKey)
+  const publicKeyBytes = primaryKeyToPublicKey(primaryKey)
+  const fingerprint = await publicKeyToFingerprint(publicKeyBytes)
+  const publicKey = displayPublicKey(publicKeyBytes)
   const fingerprintDisplay = displayFingerprint(fingerprint)
 
-  return { publicKey: displayPublicKey(publicKey), primaryKey, name, nameKey, fingerprint, fingerprintDisplay, body, tombstone, operations }
+  const body = getBodyFromTree(tree)
+  const tombstone = getTombstoneFromTree(tree)
+  const subKeys = getSubKeysFromTree(tree)
+
+  return { 
+    publicKey, 
+    primaryKey, 
+    name, 
+    nameKey, 
+    fingerprint, 
+    fingerprintDisplay, 
+    body, 
+    tombstone, 
+    subKeys, 
+    operations 
+  }
 }
 
 //export const isContinuous = (operations: Operations): boolean => { return false }

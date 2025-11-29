@@ -4,11 +4,12 @@ import { type Hash, isHash, messageToHash } from "../Hash.ts"
 import { toRawOperation } from "./RawOperation.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
+import { isIdentityKey, type IdentityKey } from "./Identity.ts"
 
 export type Id = NameKey
 export type Body = string
 
-export const operations = ["CREATE", "SET", "DELETE"] as const 
+export const operations = ["CREATE", "SET", "DELETE", "GRANT", "REVOKE"] as const 
 export type OperationType = keyof typeof operations
 export type OperationName = (typeof operations)[number]
 
@@ -29,7 +30,16 @@ export type DeleteOperation = AbstractOperation & {
   previousHash: Hash
   type: "DELETE"
 }
-export type Operation = CreateOperation | SetOperation | DeleteOperation
+export type GrantOperation = AbstractOperation & {
+  previousHash: Hash
+  type: "GRANT"
+  subKey: IdentityKey
+}
+export type RevokeOperation = AbstractOperation & {
+  previousHash: Hash
+  type: "REVOKE"
+}
+export type Operation = CreateOperation | SetOperation | DeleteOperation | GrantOperation | RevokeOperation
 export type NonCreateOperation = SetOperation | DeleteOperation
 export type Operations = Operation[]
 export type SignedOperation = Operation & {
@@ -57,6 +67,14 @@ export const isDeleteOperation = (operation: Operation): operation is DeleteOper
   return operation.type === "DELETE"
 }
 
+export const isGrantOperation = (operation: Operation): operation is GrantOperation => {
+  return operation.type === "GRANT"
+}
+
+export const isRevokeOperation = (operation: Operation): operation is RevokeOperation => {
+  return operation.type === "REVOKE"
+}
+
 export const hashOperation = async (operation: OperationWithoutHash): Promise<Hash> => {
   return await messageToHash(toRawOperation(operation))
 }
@@ -79,15 +97,19 @@ export const createDeleteOperation = async (id: NameKey, previousHash: Hash): Pr
   return { hash, ...operation }
 }
 
+export const createGrantOperation = async (id: NameKey, previousHash: Hash, subKey: IdentityKey): Promise<GrantOperation> => {
+  const operation = { id, previousHash, type: "GRANT", subKey } as const
+  const hash = await hashOperation(operation)
+  return { hash, ...operation }
+}
+
+export const createRevokeOperation = async (id: NameKey, previousHash: Hash): Promise<RevokeOperation> => {
+  const operation = { id, previousHash, type: "REVOKE" } as const
+  const hash = await hashOperation(operation)
+  return { hash, ...operation }
+}
+
 export const isOwnable = (operation: Operation): boolean => {
   const { id } = operation
-  return isNameKey(id)
-  // TODO:
-  /*
-  return (
-    isNameKey(id) || 
-    isPrimaryKey(id) || 
-    (isPublicKeyDisplay("Ed25519", id) || isPublicKeyDisplay("ECDSA", id) || isPublicKeyDisplay("Schnorr", id))
-  )
-  */
+  return isIdentityKey(id)
 }

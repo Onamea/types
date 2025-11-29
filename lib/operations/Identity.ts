@@ -8,6 +8,10 @@ import { buildFromOperations, areOperations } from "./Operations.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import isBoolean from "../utils/isBoolean.ts"
+import isArray from "../utils/isArray.ts";
+
+export type IdentityKey = NameKey | PrimaryKey | PublicKeyDisplay
+export type IdentityKeys = IdentityKey[]
 
 export type Identity = {
   primaryKey: PrimaryKey
@@ -18,12 +22,27 @@ export type Identity = {
   publicKey: PublicKeyDisplay
   body: string | undefined
   tombstone: boolean
+  subKeys: IdentityKeys
   operations: Operations
+}
+
+export const isIdentityKey = (value: unknown): value is IdentityKey => {
+  return (
+    isNameKey(value) || 
+    isPrimaryKey(value) || 
+    isPublicKeyDisplay("Ed25519", value) ||
+    isPublicKeyDisplay("ECDSA", value) ||
+    isPublicKeyDisplay("Schnorr", value)
+  )
+}
+
+export const areIdentityKeys = (values: unknown): values is IdentityKeys => {
+  return isArray(values) && values.every(isIdentityKey)
 }
 
 export const isIdentity = (value: unknown): value is Identity => {
   if (isObject(value) === false) return false
-  const { publicKey, primaryKey, name, nameKey, fingerprint, body, fingerprintDisplay, tombstone, operations } = value
+  const { publicKey, primaryKey, name, nameKey, fingerprint, body, fingerprintDisplay, tombstone, operations, subKeys } = value
   if (isPrimaryKey(primaryKey) === false) return false
   const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   return (
@@ -34,7 +53,8 @@ export const isIdentity = (value: unknown): value is Identity => {
     isFingerprintDisplay(fingerprintDisplay) &&
     (body === undefined || isString(body)) &&
     isBoolean(tombstone) &&
-    areOperations(operations)
+    areOperations(operations) &&
+    areIdentityKeys(subKeys)
   )
 }
 

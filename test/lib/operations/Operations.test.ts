@@ -1,8 +1,9 @@
 import { assertEquals, assertThrows } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts"
-import { createCreateOperation, createDeleteOperation, createSetOperation } from "../../../lib/operations/Operation.ts"
+import { createCreateOperation, createDeleteOperation, createGrantOperation, createSetOperation } from "../../../lib/operations/Operation.ts"
 import { buildFromOperations, buildOperationTree, flattenOperationTree } from "../../../lib/operations/Operations.ts"
+import { createRevokeOperation } from "@vanice/types";
 
 const primaryKey = mockData[0].primaryKey
 const name = mockData[0].name
@@ -42,4 +43,19 @@ Deno.test("buildFromOperations", async () => {
   assertEquals(identity.body, "body")
   assertEquals(identity.tombstone, true)
   assertEquals(identity.operations, operations)
+})
+
+Deno.test("subKeys", async () => {
+  const identityKey = mockData[1].primaryKey
+  const identityKey2 = mockData[2].primaryKey
+  const grantOperation = await createGrantOperation(nameKey, createOperation.hash, identityKey)
+  const grantOperation2 = await createGrantOperation(nameKey, createOperation.hash, identityKey2)
+  const operations = [createOperation, grantOperation, grantOperation2]
+  const identity = await buildFromOperations(operations, nameKey)
+  assertEquals(identity.subKeys, [identityKey, identityKey2])
+
+  const revokeOperation = await createRevokeOperation(nameKey, grantOperation.hash)
+  const operations2 = [createOperation, grantOperation, grantOperation2, revokeOperation]
+  const identity2 = await buildFromOperations(operations2, nameKey)
+  assertEquals(identity2.subKeys, [identityKey2])
 })

@@ -16,7 +16,8 @@ Deno.test("isIdentity", () => {
     nameKey, 
     body: "Sample body", 
     tombstone: false, 
-    operations: [] 
+    operations: [],
+    subKeys: [] 
   }
   assert(isIdentity(identity))
 })

@@ -1,8 +1,9 @@
 import { isNameKey } from "../../NameKey.ts"
 import { isHash } from "../Hash.ts"
 import isString from "../utils/isString.ts"
-import type { OperationWithoutHash, Operation, OperationType, SetOperation } from "./Operation.ts"
-import { createCreateOperation, createDeleteOperation, createSetOperation } from "./Operation.ts"
+import { isIdentity } from "./Identity.ts";
+import type { OperationWithoutHash, Operation, OperationType, SetOperation, GrantOperation } from "./Operation.ts"
+import { createCreateOperation, createDeleteOperation, createGrantOperation, createRevokeOperation, createSetOperation } from "./Operation.ts"
 
 export type RawOperation = string
 
@@ -34,6 +35,15 @@ export const parseRawOperation = async (rawOperation: RawOperation): Promise<Ope
     }
     return await createDeleteOperation(id, previousHash)
   }
+  if (operationType === 3) {
+    if (body === undefined || isIdentity(body) === false) {
+      throw new Error("Invalid GRANT Operation: Missing subKey")
+    }
+    return await createGrantOperation(id, previousHash, body)
+  }
+  if (operationType === 4) {
+    return await createRevokeOperation(id, previousHash)
+  }
   throw new Error("Invalid Operation")
 }
 
@@ -59,6 +69,13 @@ export const toRawOperation = (operation: OperationWithoutHash): RawOperation =>
   }
   if (type === "DELETE") {
     return joinWithDelimiter([id, previousHash, "2"])
+  }
+  if (type === "GRANT") {
+    const { subKey } = operation as GrantOperation
+    return joinWithDelimiter([id, previousHash, "3", subKey])
+  }
+  if (type === "REVOKE") {
+    return joinWithDelimiter([id, previousHash, "4"])
   }
   throw new Error("Invalid Operation type")
 }

@@ -78,3 +78,16 @@ export const createDeleteOperation = async (id: NameKey, previousHash: Hash): Pr
   const hash = await hashOperation(operation)
   return { hash, ...operation }
 }
+
+export const isOwnable = (operation: Operation): boolean => {
+  const { id } = operation
+  return isNameKey(id)
+  // TODO:
+  /*
+  return (
+    isNameKey(id) || 
+    isPrimaryKey(id) || 
+    (isPublicKeyDisplay("Ed25519", id) || isPublicKeyDisplay("ECDSA", id) || isPublicKeyDisplay("Schnorr", id))
+  )
+  */
+}

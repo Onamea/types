@@ -1,11 +1,13 @@
-import { assert } from "@std/assert"
+import { assert, assertFalse } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { createCreateOperation } from "../../../lib/operations/Operation.ts"
 import { toRawOperation } from "../../../lib/operations/RawOperation.ts"
 import { signMessage, verifyMessage } from "../../../lib/operations/Message.ts"
 import { toNameKey } from "../../../NameKey.ts"
+import { isSignedByOwner } from "@vanice/types";
 
 Deno.test("sign, verify", async () => {
+
   const primaryKey = mockData[3].primaryKey
   const name = mockData[3].name
   const id = toNameKey(name, primaryKey)
@@ -21,4 +23,31 @@ Deno.test("sign, verify", async () => {
   assert(await verifyMessage(await signMessage(unsignedMessage, keyPair)))
   assert(await verifyMessage(await signMessage(unsignedMessage, keyPair, Date.now())))
   assert(await verifyMessage(await signMessage(unsignedMessage, keyPair, (new Date()).toISOString())))
+})
+
+Deno.test("isSignedByOwner", async () => {
+
+  const primaryKey = mockData[0].primaryKey
+  const name = mockData[0].name
+  const id = toNameKey(name, primaryKey)
+  const createOperation = await createCreateOperation(id)
+  const unsignedMessage = {
+    raw: toRawOperation(createOperation)
+  }
+
+  const keyPair = {
+    cryptoName: mockData[0].cryptoName,
+    publicKey: mockData[0].publicKey,
+    privateKey: mockData[0].privateKey
+  }
+  const message = await signMessage(unsignedMessage, keyPair)
+  assert(await isSignedByOwner(message))
+
+  const keyPair1 = {
+    cryptoName: mockData[1].cryptoName,
+    publicKey: mockData[1].publicKey,
+    privateKey: mockData[1].privateKey
+  }
+  const message1 = await signMessage(unsignedMessage, keyPair1)
+  assertFalse(await isSignedByOwner(message1))
 })

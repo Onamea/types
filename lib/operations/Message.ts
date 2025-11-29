@@ -4,10 +4,13 @@ import {  } from "../crypto/Cryptos.ts"
 import { type Hash, messageToHash } from "../Hash.ts"
 import { isCryptoName, type CryptoName } from "../crypto/CryptoNames.ts"
 import { fromHex } from "../Hex.ts"
-import type { RawOperation } from "./RawOperation.ts"
+import { parseRawOperation, type RawOperation } from "./RawOperation.ts"
+import { parseNameKey } from "../../NameKey.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import isNumber from "../utils/isNumber.ts"
+import { isOwnable } from "./Operation.ts";
+import { publicKeyToPrimaryKey } from "../../PrimaryKey.ts";
 
 export type Datetime = string | number
 
@@ -59,4 +62,17 @@ export const verifyMessage = async (message: Message): Promise<boolean> => {
   const publicKey = fromHex(publicKeyDisplay)
   const signature = fromHex(signatureDisplay)
   return verifyByCryptoName(cryptoName, messageHash, signature, publicKey)
+}
+
+export const isSignedByOwner = async (message: Message): Promise<boolean> => {
+  if (await verifyMessage(message) === false) return false
+  try {
+    const operation = await parseRawOperation(message.raw)
+    if (isOwnable(operation) === false) return false
+    const [primaryKey] = parseNameKey(operation.id)
+    const primaryKeySigner = publicKeyToPrimaryKey(message.cryptoName, fromHex(message.publicKey))
+    return primaryKey === primaryKeySigner
+  } catch {
+    return false
+  }
 }

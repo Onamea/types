@@ -2,7 +2,7 @@ import { assertEquals, assertThrows } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts"
 import { createCreateOperation, createDeleteOperation, createGrantOperation, createSetOperation } from "../../../lib/operations/Operation.ts"
-import { buildFromOperations, buildOperationTree, flattenOperationTree } from "../../../lib/operations/Operations.ts"
+import { buildIdentityFromOperations, buildOperationTree, flattenOperationTree } from "../../../lib/operations/Operations.ts"
 import { createRevokeOperation } from "@vanice/types";
 
 const primaryKey = mockData[0].primaryKey
@@ -35,9 +35,9 @@ Deno.test("flattenTree", () => {
   assertEquals(flattenOperationTree(tree), [createOperation, setOperation, deleteOperation])
 })
 
-Deno.test("buildFromOperations", async () => {
+Deno.test("buildIdentityFromOperations", async () => {
   const operations = [createOperation, setOperation, deleteOperation]
-  const identity = await buildFromOperations(operations, nameKey)
+  const identity = await buildIdentityFromOperations(operations, nameKey)
   assertEquals(identity.primaryKey, primaryKey)
   assertEquals(identity.name, name)
   assertEquals(identity.body, "body")
@@ -51,11 +51,11 @@ Deno.test("subKeys", async () => {
   const grantOperation = await createGrantOperation(nameKey, createOperation.hash, identityKey)
   const grantOperation2 = await createGrantOperation(nameKey, createOperation.hash, identityKey2)
   const operations = [createOperation, grantOperation, grantOperation2]
-  const identity = await buildFromOperations(operations, nameKey)
+  const identity = await buildIdentityFromOperations(operations, nameKey)
   assertEquals(identity.subKeys, [identityKey, identityKey2])
 
   const revokeOperation = await createRevokeOperation(nameKey, grantOperation.hash)
   const operations2 = [createOperation, grantOperation, grantOperation2, revokeOperation]
-  const identity2 = await buildFromOperations(operations2, nameKey)
+  const identity2 = await buildIdentityFromOperations(operations2, nameKey)
   assertEquals(identity2.subKeys, [identityKey2])
 })

@@ -3,7 +3,7 @@ import { displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts
 import type { Hash } from "../Hash.ts"
 import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation, isGrantOperation, isRevokeOperation } from "./Operation.ts"
 import { parseNameKey } from "../../NameKey.ts"
-import type { Identity, IdentityKeys } from "./Identity.ts"
+import type { Id, Identity, IdentityKeys, Item } from "./Identity.ts"
 import { displayPublicKey } from "../crypto/Crypto.ts"
 
 type Tree<T> = [T, Tree<T>[]]
@@ -110,10 +110,21 @@ const getSubKeysFromTree = (tree: OperationTree): IdentityKeys => {
   return unrevokedGrantOperations.map(({ subKey }) => subKey)
 }
 
-export const buildFromOperations = async (operations: Operations, id: Operation["id"]): Promise<Identity> => {
+export const buildItemFromOperations = (operations: Operations, id: Id): Item => {
+  const uniqueOperations = filterDuplicateOperations(operations)
+  const itemOperations = filterOperationsById(uniqueOperations, id)
+  const { tree } = buildOperationTree(itemOperations)
+  const body = getBodyFromTree(tree)
+  const tombstone = getTombstoneFromTree(tree)
+  return { id, body, tombstone, operations: itemOperations }
+}
 
+export const buildIdentityFromOperations = async (operations: Operations, id: Identity["id"]): Promise<Identity> => {
+  
   const uniqueOperations = filterDuplicateOperations(operations)
   const identityOperations = filterOperationsById(uniqueOperations, id)
+  const item = buildItemFromOperations(identityOperations, id)
+
   const { tree } = buildOperationTree(identityOperations)
 
   /*
@@ -123,25 +134,22 @@ export const buildFromOperations = async (operations: Operations, id: Operation[
   }
   */
 
-  const [primaryKey, name, nameKey] = parseNameKey(id)
+  const [primaryKey, name] = parseNameKey(id)
   const publicKeyBytes = primaryKeyToPublicKey(primaryKey)
   const fingerprint = await publicKeyToFingerprint(publicKeyBytes)
   const publicKey = displayPublicKey(publicKeyBytes)
   const fingerprintDisplay = displayFingerprint(fingerprint)
 
-  const body = getBodyFromTree(tree)
-  const tombstone = getTombstoneFromTree(tree)
   const subKeys = getSubKeysFromTree(tree)
 
   return { 
+    ...item,
+    id,
     publicKey, 
     primaryKey, 
     name, 
-    nameKey, 
     fingerprint, 
     fingerprintDisplay, 
-    body, 
-    tombstone, 
     subKeys, 
     operations 
   }

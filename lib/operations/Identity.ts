@@ -4,27 +4,14 @@ import { isNameKey, type NameKey } from "../../NameKey.ts"
 import { isFingerprint, isFingerprintDisplay, type Fingerprint, type FingerprintDisplay } from "../../Fingerprint.ts"
 import { isPublicKeyDisplay, type PublicKeyDisplay } from "../../Crypto.ts"
 import type { Operations } from "./Operation.ts"
-import { buildFromOperations, areOperations } from "./Operations.ts"
+import { areOperations, buildItemFromOperations, buildIdentityFromOperations } from "./Operations.ts"
 import isObject from "../utils/isObject.ts"
+import isArray from "../utils/isArray.ts"
 import isString from "../utils/isString.ts"
 import isBoolean from "../utils/isBoolean.ts"
-import isArray from "../utils/isArray.ts";
 
 export type IdentityKey = NameKey | PrimaryKey | PublicKeyDisplay
 export type IdentityKeys = IdentityKey[]
-
-export type Identity = {
-  primaryKey: PrimaryKey
-  name: Name
-  nameKey: NameKey
-  fingerprint: Fingerprint
-  fingerprintDisplay: FingerprintDisplay
-  publicKey: PublicKeyDisplay
-  body: string | undefined
-  tombstone: boolean
-  subKeys: IdentityKeys
-  operations: Operations
-}
 
 export const isIdentityKey = (value: unknown): value is IdentityKey => {
   return (
@@ -40,33 +27,79 @@ export const areIdentityKeys = (values: unknown): values is IdentityKeys => {
   return isArray(values) && values.every(isIdentityKey)
 }
 
+export type Id = string
+export type Body = string | undefined
+export type Item = {
+  id: Id
+  body: Body
+  tombstone: boolean
+  operations: Operations
+}
+
+export type Identity = Item & {
+  id: NameKey
+  primaryKey: PrimaryKey
+  name: Name
+  fingerprint: Fingerprint
+  fingerprintDisplay: FingerprintDisplay
+  publicKey: PublicKeyDisplay
+  subKeys: IdentityKeys
+}
+
+export const isId = (value: unknown): value is Id => {
+  return isString(value) && value.trim().length > 0
+}
+
+export const isBody = (value: unknown): value is Body => {
+  return value === undefined || isString(value)
+}
+
+export const isItem = (value: unknown): value is Item => {
+  if (isObject(value) === false) return false
+  const { id, body, tombstone, operations } = value
+  return (
+    isId(id) &&
+    isBody(body) &&
+    isBoolean(tombstone) &&
+    areOperations(operations)
+  )
+}
+
+export const validateItem = (item: Item): boolean => {
+  const buildItem = buildItemFromOperations(item.operations, item.id)
+  return (
+    item.id === buildItem.id &&
+    item.body === buildItem.body &&
+    item.tombstone === buildItem.tombstone
+  )
+}
+
 export const isIdentity = (value: unknown): value is Identity => {
   if (isObject(value) === false) return false
-  const { publicKey, primaryKey, name, nameKey, fingerprint, body, fingerprintDisplay, tombstone, operations, subKeys } = value
+  if (isItem(value) === false) return false
+  const { publicKey, primaryKey, id, name, fingerprint, fingerprintDisplay, subKeys } = value as Identity
   if (isPrimaryKey(primaryKey) === false) return false
   const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   return (
     isPublicKeyDisplay(cryptoName, publicKey) &&
     isName(name) &&
-    isNameKey(nameKey) &&
+    isNameKey(id) &&
     isFingerprint(fingerprint) &&
     isFingerprintDisplay(fingerprintDisplay) &&
-    (body === undefined || isString(body)) &&
-    isBoolean(tombstone) &&
-    areOperations(operations) &&
     areIdentityKeys(subKeys)
   )
 }
 
 export const validateIdentity = async (identity: Identity): Promise<boolean> => {
-  const { nameKey, operations } = identity
-  const buildIdentity = await buildFromOperations(operations, nameKey)
+  const { id, operations } = identity
+  const buildIdentity = await buildIdentityFromOperations(operations, id)
   return (
     identity.primaryKey === buildIdentity.primaryKey &&
     identity.name === buildIdentity.name &&
     identity.fingerprintDisplay === buildIdentity.fingerprintDisplay &&
     identity.body === buildIdentity.body &&
-    identity.tombstone === buildIdentity.tombstone
+    identity.tombstone === buildIdentity.tombstone &&
+    identity.subKeys.every((subKey, index) => buildIdentity.subKeys[index] === subKey)
   )
 }
 

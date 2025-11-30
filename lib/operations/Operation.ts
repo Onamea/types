@@ -1,13 +1,9 @@
-import { isNameKey, type NameKey } from "../../NameKey.ts"
 import type { SignatureDisplay } from "../crypto/Cryptos.ts"
 import { type Hash, isHash, messageToHash } from "../Hash.ts"
 import { toRawOperation } from "./RawOperation.ts"
+import { type IdentityKey, type Id, type Body, isId, isIdentityKey } from "./Identity.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
-import { isIdentityKey, type IdentityKey } from "./Identity.ts"
-
-export type Id = NameKey
-export type Body = string
 
 export const operations = ["CREATE", "SET", "DELETE", "GRANT", "REVOKE"] as const 
 export type OperationType = keyof typeof operations
@@ -24,7 +20,7 @@ export type CreateOperation = AbstractOperation & {
 export type SetOperation = AbstractOperation & {
   previousHash: Hash
   type: "SET"
-  body: Body
+  body: Exclude<Body, undefined>
 }
 export type DeleteOperation = AbstractOperation & {
   previousHash: Hash
@@ -52,7 +48,7 @@ const isOperationName = (value: unknown): value is OperationName => {
 }
 
 export const isOperation = (value: unknown): value is Operation => {
-  return isObject(value) && isHash(value.hash) && isNameKey(value.id)&& isOperationName(value.type)
+  return isObject(value) && isHash(value.hash) && isId(value.id)&& isOperationName(value.type)
 }
 
 export const isCreateOperation = (operation: Operation): operation is CreateOperation => {
@@ -79,31 +75,31 @@ export const hashOperation = async (operation: OperationWithoutHash): Promise<Ha
   return await messageToHash(toRawOperation(operation))
 }
 
-export const createCreateOperation = async (id: NameKey): Promise<CreateOperation> => {
+export const createCreateOperation = async (id: Id): Promise<CreateOperation> => {
   const operation = { id, type: "CREATE" } as const
   const hash = await hashOperation(operation)
   return { hash, ...operation } 
 }
 
-export const createSetOperation = async (id: NameKey, previousHash: Hash, body: Body): Promise<SetOperation> => {
+export const createSetOperation = async (id: Id, previousHash: Hash, body: Exclude<Body, undefined>): Promise<SetOperation> => {
   const operation = { id, previousHash, type: "SET", body } as const
   const hash = await hashOperation(operation)
   return { hash, ...operation }
 }
 
-export const createDeleteOperation = async (id: NameKey, previousHash: Hash): Promise<DeleteOperation> => {
+export const createDeleteOperation = async (id: Id, previousHash: Hash): Promise<DeleteOperation> => {
   const operation = { id, previousHash, type: "DELETE" } as const
   const hash = await hashOperation(operation)
   return { hash, ...operation }
 }
 
-export const createGrantOperation = async (id: NameKey, previousHash: Hash, subKey: IdentityKey): Promise<GrantOperation> => {
+export const createGrantOperation = async (id: Id, previousHash: Hash, subKey: IdentityKey): Promise<GrantOperation> => {
   const operation = { id, previousHash, type: "GRANT", subKey } as const
   const hash = await hashOperation(operation)
   return { hash, ...operation }
 }
 
-export const createRevokeOperation = async (id: NameKey, previousHash: Hash): Promise<RevokeOperation> => {
+export const createRevokeOperation = async (id: Id, previousHash: Hash): Promise<RevokeOperation> => {
   const operation = { id, previousHash, type: "REVOKE" } as const
   const hash = await hashOperation(operation)
   return { hash, ...operation }

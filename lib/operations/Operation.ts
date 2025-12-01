@@ -4,7 +4,7 @@ import { type IdentityKey, type Id, type Body, isId, isIdentityKey } from "./Ide
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 
-export const operations = ["CREATE", "SET", "DELETE", "GRANT", "REVOKE", "VOUCH", "DENOUNCE", "RELATE", "UNRELATE"] as const 
+export const operations = ["CREATE", "SET", "DELETE", "GRANT", "REVOKE", "VOUCH", "DENOUNCE", "RELATE", "UNRELATE", "REVERT"] as const 
 export type OperationType = keyof typeof operations
 export type OperationName = (typeof operations)[number]
 
@@ -52,12 +52,25 @@ export type UnrelateOperation = AbstractOperation & {
   previousHash: Hash
   type: "UNRELATE"
 }
+export type RevertOperation = AbstractOperation & {  
+  previousHash: Hash
+  type: "REVERT"
+}
 
-export type Operation = CreateOperation | SetOperation | DeleteOperation | GrantOperation | RevokeOperation | VouchOperation | DenounceOperation | RelateOperation | UnrelateOperation
-export type NonCreateOperation = Exclude<Operation, CreateOperation>
-export type Operations = Operation[]
-
+export type Operation = 
+  CreateOperation | 
+  SetOperation | 
+  DeleteOperation | 
+  GrantOperation | 
+  RevokeOperation | 
+  VouchOperation | 
+  DenounceOperation | 
+  RelateOperation | 
+  UnrelateOperation |
+  RevertOperation
 export type OperationWithoutHash = Omit<Operation, "hash">
+export type Operations = Operation[]
+export type NonCreateOperation = Exclude<Operation, CreateOperation>
 
 const isOperationName = (value: unknown): value is OperationName => {
   return isString(value) && operations.includes(value as OperationName)
@@ -106,6 +119,10 @@ export const isRelateOperation = (operation: Operation): operation is RelateOper
 
 export const isUnrelateOperation = (operation: Operation): operation is UnrelateOperation => {
   return operation.type === "UNRELATE"
+}
+
+export const isRevertOperation = (operation: Operation): operation is RevertOperation => {
+  return operation.type === "REVERT"
 }
 
 export const hashOperation = async (operation: OperationWithoutHash): Promise<Hash> => {
@@ -162,6 +179,12 @@ export const createRelateOperation = async (id: Id, previousHash: Hash, relation
 
 export const createUnrelateOperation = async (id: Id, previousHash: Hash): Promise<UnrelateOperation> => {
   const operation = { id, previousHash, type: "UNRELATE" } as const
+  const hash = await hashOperation(operation)
+  return { hash, ...operation }
+}
+
+export const createRevertOperation = async (id: Id, previousHash: Hash): Promise<RevertOperation> => {
+  const operation = { id, previousHash, type: "REVERT" } as const
   const hash = await hashOperation(operation)
   return { hash, ...operation }
 }

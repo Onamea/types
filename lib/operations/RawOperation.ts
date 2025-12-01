@@ -62,6 +62,9 @@ export const parseRawOperation = async (rawOperation: RawOperation): Promise<Ope
   if (operationType === 8) {  
     return await createUnrelateOperation(id, previousHash)
   }
+  if (operationType === 9) {  
+    return await createRevokeOperation(id, previousHash)
+  }
   throw new Error("Invalid Operation")
 }
 
@@ -108,6 +111,9 @@ export const toRawOperation = (operation: OperationWithoutHash): RawOperation =>
   }
   if (type === "UNRELATE") {
     return joinWithDelimiter([id, previousHash, "8"])
+  }
+  if (type === "REVERT") {
+    return joinWithDelimiter([id, previousHash, "9"])
   }
   throw new Error("Invalid Operation type")
 }

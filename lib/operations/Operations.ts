@@ -1,7 +1,7 @@
 import { primaryKeyToPublicKey } from "../../PrimaryKey.ts"
 import { displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts"
 import type { Hash } from "../Hash.ts"
-import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation, isGrantOperation, isRevokeOperation, isVouchOperation, isDenounceOperation, isRelateOperation, isUnrelateOperation } from "./Operation.ts"
+import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation, isGrantOperation, isRevokeOperation, isVouchOperation, isDenounceOperation, isRelateOperation, isUnrelateOperation, isRevertOperation } from "./Operation.ts"
 import { parseNameKey } from "../../NameKey.ts"
 import type { Id, Identity, IdentityKeys, Item } from "./Identity.ts"
 import { displayPublicKey } from "../crypto/Crypto.ts"
@@ -88,22 +88,31 @@ export const flattenOperationTree = (operationTree: OperationTree): Operations =
   return result
 }
 
+const filterRevertedOperations = (operations: Operations): Operations => {
+  const revertOperationHashes = operations.filter(isRevertOperation).map(({ previousHash }) => previousHash)
+  return operations.filter(operation => revertOperationHashes.includes(operation.hash) === false)
+}
+
+
 const getBodyFromTree = (tree: OperationTree): string | undefined => {
-  const path = flattenOperationTree(tree)
-  const setOperation = path.reverse().find(isSetOperation)
+  const operations = flattenOperationTree(tree)
+  const nonRevertedOperations = filterRevertedOperations(operations)
+  const setOperation = nonRevertedOperations.reverse().find(isSetOperation)
   return setOperation?.body
 }
 
 const getTombstoneFromTree = (tree: OperationTree): boolean => {
-  const path = flattenOperationTree(tree)
-  const deleteOperation = path.find(isDeleteOperation)
+  const operations = flattenOperationTree(tree)
+  const nonRevertedOperations = filterRevertedOperations(operations)
+  const deleteOperation = nonRevertedOperations.find(isDeleteOperation)
   return deleteOperation !== undefined
 }
 
 const getSubKeysFromTree = (tree: OperationTree): IdentityKeys => {
   const operations = flattenOperationTree(tree)
-  const grantOperations = operations.filter(isGrantOperation)
-  const revokeOperations = operations.filter(isRevokeOperation)
+  const nonRevertedOperations = filterRevertedOperations(operations)
+  const grantOperations = nonRevertedOperations.filter(isGrantOperation)
+  const revokeOperations = nonRevertedOperations.filter(isRevokeOperation)
   const unrevokedGrantOperations = grantOperations.filter(operation => {
     return revokeOperations.some(({ previousHash }) => previousHash === operation.hash) === false
   })
@@ -112,8 +121,9 @@ const getSubKeysFromTree = (tree: OperationTree): IdentityKeys => {
 
 const getReferentsFromTree = (tree: OperationTree): IdentityKeys => {
   const operations = flattenOperationTree(tree)
-  const vouchOperations = operations.filter(isVouchOperation)
-  const denounceOperations = operations.filter(isDenounceOperation)
+  const nonRevertedOperations = filterRevertedOperations(operations)
+  const vouchOperations = nonRevertedOperations.filter(isVouchOperation)
+  const denounceOperations = nonRevertedOperations.filter(isDenounceOperation)
   const nonDenouncedVouchOperations = vouchOperations.filter(operation => {
     return denounceOperations.some(({ previousHash }) => previousHash === operation.hash) === false
   })
@@ -122,8 +132,9 @@ const getReferentsFromTree = (tree: OperationTree): IdentityKeys => {
 
 const getRelationsFromTree = (tree: OperationTree): Id[] => {
   const operations = flattenOperationTree(tree)
-  const relateOperations = operations.filter(isRelateOperation)
-  const unrelateOperations = operations.filter(isUnrelateOperation)
+  const nonRevertedOperations = filterRevertedOperations(operations)
+  const relateOperations = nonRevertedOperations.filter(isRelateOperation)
+  const unrelateOperations = nonRevertedOperations.filter(isUnrelateOperation)
   const nonUnrelatedRelateOperations = relateOperations.filter(operation => {
     return unrelateOperations.some(({ previousHash }) => previousHash === operation.hash) === false
   })

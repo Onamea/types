@@ -1,7 +1,7 @@
 import { assertEquals, assertThrows } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts"
-import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRelateOperation, createSetOperation, createUnrelateOperation, createVouchOperation } from "../../../lib/operations/Operation.ts"
+import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRelateOperation, createRevertOperation, createSetOperation, createUnrelateOperation, createVouchOperation } from "../../../lib/operations/Operation.ts"
 import { buildIdentityFromOperations, buildItemFromOperations, buildOperationTree, flattenOperationTree } from "../../../lib/operations/Operations.ts"
 import { createRevokeOperation } from "@vanice/types";
 
@@ -87,4 +87,15 @@ Deno.test("relations", async () => {
   const operations1 = [createOperation, relateOperation1, relateOperation2, unrelateOperation]
   const item1 = buildItemFromOperations(operations1, nameKey, true)
   assertEquals(item1.relations, [relationId2])
+})
+
+Deno.test("REVERT operations", async () => {
+  const operations = [createOperation, setOperation]
+  const item = buildItemFromOperations(operations, nameKey)
+  assertEquals(item.body, "body")
+
+  const revertOperation = await createRevertOperation(nameKey, setOperation.hash)
+  const operations2 = [createOperation, setOperation, revertOperation]
+  const item2 = buildItemFromOperations(operations2, nameKey)
+  assertEquals(item2.body, undefined)
 })

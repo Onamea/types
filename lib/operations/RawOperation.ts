@@ -1,8 +1,9 @@
 import { isNameKey } from "../../NameKey.ts"
 import { isHash } from "../Hash.ts"
 import isString from "../utils/isString.ts"
-import type { OperationWithoutHash, Operation, OperationType, SetOperation, GrantOperation, VouchOperation } from "./Operation.ts"
-import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRevokeOperation, createSetOperation, createVouchOperation } from "./Operation.ts"
+import { isId } from "./Identity.ts";
+import type { OperationWithoutHash, Operation, OperationType, SetOperation, GrantOperation, VouchOperation, RelateOperation } from "./Operation.ts"
+import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRelateOperation, createRevokeOperation, createSetOperation, createUnrelateOperation, createVouchOperation } from "./Operation.ts"
 
 export type RawOperation = string
 
@@ -52,6 +53,15 @@ export const parseRawOperation = async (rawOperation: RawOperation): Promise<Ope
   if (operationType === 6) {
     return await createDenounceOperation(id, previousHash)
   }
+  if (operationType === 7) {  
+    if (body === undefined || isId(body) === false) {
+      throw new Error("Invalid RELATE Operation: Missing / invalid relationId")
+    }
+    return await createRelateOperation(id, previousHash, body)
+  }
+  if (operationType === 8) {  
+    return await createUnrelateOperation(id, previousHash)
+  }
   throw new Error("Invalid Operation")
 }
 
@@ -91,6 +101,13 @@ export const toRawOperation = (operation: OperationWithoutHash): RawOperation =>
   }
   if (type === "DENOUNCE") {
     return joinWithDelimiter([id, previousHash, "6"])
+  }
+  if (type === "RELATE") {
+    const { relationId } = operation as RelateOperation
+    return joinWithDelimiter([id, previousHash, "7", relationId])
+  }
+  if (type === "UNRELATE") {
+    return joinWithDelimiter([id, previousHash, "8"])
   }
   throw new Error("Invalid Operation type")
 }

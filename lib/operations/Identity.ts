@@ -34,6 +34,7 @@ export type Item = {
   body: Body
   tombstone: boolean
   operations: Operations
+  relations?: Id[]
 }
 
 export type Identity = Item & {
@@ -51,18 +52,23 @@ export const isId = (value: unknown): value is Id => {
   return isString(value) && value.trim().length > 0
 }
 
+export const areIds = (values: unknown): values is Id[] => {
+  return isArray(values) && values.every(isId)
+}
+
 export const isBody = (value: unknown): value is Body => {
   return value === undefined || isString(value)
 }
 
 export const isItem = (value: unknown): value is Item => {
   if (isObject(value) === false) return false
-  const { id, body, tombstone, operations } = value
+  const { id, body, tombstone, relations, operations } = value
   return (
     isId(id) &&
     isBody(body) &&
     isBoolean(tombstone) &&
-    areOperations(operations)
+    areOperations(operations) &&
+    relations === undefined || areIds(relations)
   )
 }
 
@@ -104,4 +110,3 @@ export const validateIdentity = async (identity: Identity): Promise<boolean> => 
     identity.subKeys.every((subKey, index) => buildIdentity.subKeys[index] === subKey)
   )
 }
-

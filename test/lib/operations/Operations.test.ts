@@ -1,8 +1,8 @@
 import { assertEquals, assertThrows } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts"
-import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createSetOperation, createVouchOperation } from "../../../lib/operations/Operation.ts"
-import { buildIdentityFromOperations, buildOperationTree, flattenOperationTree } from "../../../lib/operations/Operations.ts"
+import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRelateOperation, createSetOperation, createUnrelateOperation, createVouchOperation } from "../../../lib/operations/Operation.ts"
+import { buildIdentityFromOperations, buildItemFromOperations, buildOperationTree, flattenOperationTree } from "../../../lib/operations/Operations.ts"
 import { createRevokeOperation } from "@vanice/types";
 
 const primaryKey = mockData[0].primaryKey
@@ -72,4 +72,19 @@ Deno.test("referents", async () => {
   const operations2 = [createOperation, vouchOperation, denounceOperation]
   const identity2 = await buildIdentityFromOperations(operations2, nameKey)
   assertEquals(identity2.referents, [])
+})
+
+Deno.test("relations", async () => {
+  const relationId1 = toNameKey(mockData[2].name, mockData[2].primaryKey)
+  const relationId2 = toNameKey(mockData[3].name, mockData[3].primaryKey)
+  const relateOperation1 = await createRelateOperation(nameKey, createOperation.hash, relationId1)
+  const relateOperation2 = await createRelateOperation(nameKey, relateOperation1.hash, relationId2)
+  const operations = [createOperation, relateOperation1, relateOperation2]
+  const item = buildItemFromOperations(operations, nameKey, true)
+  assertEquals(item.relations, [relationId1, relationId2])
+
+  const unrelateOperation = await createUnrelateOperation(nameKey, relateOperation1.hash)
+  const operations1 = [createOperation, relateOperation1, relateOperation2, unrelateOperation]
+  const item1 = buildItemFromOperations(operations1, nameKey, true)
+  assertEquals(item1.relations, [relationId2])
 })

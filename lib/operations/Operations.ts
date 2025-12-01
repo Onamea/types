@@ -1,7 +1,7 @@
 import { primaryKeyToPublicKey } from "../../PrimaryKey.ts"
 import { displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts"
 import type { Hash } from "../Hash.ts"
-import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation, isGrantOperation, isRevokeOperation, isVouchOperation, isDenounceOperation } from "./Operation.ts"
+import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation, isGrantOperation, isRevokeOperation, isVouchOperation, isDenounceOperation, isRelateOperation, isUnrelateOperation } from "./Operation.ts"
 import { parseNameKey } from "../../NameKey.ts"
 import type { Id, Identity, IdentityKeys, Item } from "./Identity.ts"
 import { displayPublicKey } from "../crypto/Crypto.ts"
@@ -114,19 +114,30 @@ const getReferentsFromTree = (tree: OperationTree): IdentityKeys => {
   const operations = flattenOperationTree(tree)
   const vouchOperations = operations.filter(isVouchOperation)
   const denounceOperations = operations.filter(isDenounceOperation)
-  const unDenouncedVouchOperations = vouchOperations.filter(operation => {
+  const nonDenouncedVouchOperations = vouchOperations.filter(operation => {
     return denounceOperations.some(({ previousHash }) => previousHash === operation.hash) === false
   })
-  return unDenouncedVouchOperations.map(({ referent }) => referent)
+  return nonDenouncedVouchOperations.map(({ referent }) => referent)
 }
 
-export const buildItemFromOperations = (operations: Operations, id: Id): Item => {
+const getRelationsFromTree = (tree: OperationTree): Id[] => {
+  const operations = flattenOperationTree(tree)
+  const relateOperations = operations.filter(isRelateOperation)
+  const unrelateOperations = operations.filter(isUnrelateOperation)
+  const nonUnrelatedRelateOperations = relateOperations.filter(operation => {
+    return unrelateOperations.some(({ previousHash }) => previousHash === operation.hash) === false
+  })
+  return nonUnrelatedRelateOperations.map(({ relationId }) => relationId)
+}
+
+export const buildItemFromOperations = (operations: Operations, id: Id, buildRelations = false): Item => {
   const uniqueOperations = filterDuplicateOperations(operations)
   const itemOperations = filterOperationsById(uniqueOperations, id)
   const { tree } = buildOperationTree(itemOperations)
   const body = getBodyFromTree(tree)
   const tombstone = getTombstoneFromTree(tree)
-  return { id, body, tombstone, operations: itemOperations }
+  const relations = buildRelations ? getRelationsFromTree(tree) : undefined
+  return { id, body, tombstone, operations: itemOperations, relations }
 }
 
 export const buildIdentityFromOperations = async (operations: Operations, id: Identity["id"]): Promise<Identity> => {

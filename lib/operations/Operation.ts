@@ -1,11 +1,10 @@
-import type { SignatureDisplay } from "../crypto/Cryptos.ts"
 import { type Hash, isHash, messageToHash } from "../Hash.ts"
 import { toRawOperation } from "./RawOperation.ts"
 import { type IdentityKey, type Id, type Body, isId, isIdentityKey } from "./Identity.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 
-export const operations = ["CREATE", "SET", "DELETE", "GRANT", "REVOKE"] as const 
+export const operations = ["CREATE", "SET", "DELETE", "GRANT", "REVOKE", "VOUCH", "DENOUNCE"] as const 
 export type OperationType = keyof typeof operations
 export type OperationName = (typeof operations)[number]
 
@@ -35,12 +34,20 @@ export type RevokeOperation = AbstractOperation & {
   previousHash: Hash
   type: "REVOKE"
 }
-export type Operation = CreateOperation | SetOperation | DeleteOperation | GrantOperation | RevokeOperation
-export type NonCreateOperation = SetOperation | DeleteOperation
-export type Operations = Operation[]
-export type SignedOperation = Operation & {
-  signature: SignatureDisplay
+export type VouchOperation = AbstractOperation & {  
+  previousHash: Hash
+  type: "VOUCH"
+  referent: IdentityKey
 }
+export type DenounceOperation = AbstractOperation & {  
+  previousHash: Hash
+  type: "DENOUNCE"
+}
+
+export type Operation = CreateOperation | SetOperation | DeleteOperation | GrantOperation | RevokeOperation | VouchOperation | DenounceOperation
+export type NonCreateOperation = Exclude<Operation, CreateOperation>
+export type Operations = Operation[]
+
 export type OperationWithoutHash = Omit<Operation, "hash">
 
 const isOperationName = (value: unknown): value is OperationName => {
@@ -48,7 +55,12 @@ const isOperationName = (value: unknown): value is OperationName => {
 }
 
 export const isOperation = (value: unknown): value is Operation => {
-  return isObject(value) && isHash(value.hash) && isId(value.id)&& isOperationName(value.type)
+  return (
+    isObject(value) && 
+    isHash(value.hash) && 
+    isId(value.id)&& 
+    isOperationName(value.type)
+  )
 }
 
 export const isCreateOperation = (operation: Operation): operation is CreateOperation => {
@@ -69,6 +81,14 @@ export const isGrantOperation = (operation: Operation): operation is GrantOperat
 
 export const isRevokeOperation = (operation: Operation): operation is RevokeOperation => {
   return operation.type === "REVOKE"
+}
+
+export const isVouchOperation = (operation: Operation): operation is VouchOperation => {
+  return operation.type === "VOUCH"
+}
+
+export const isDenounceOperation = (operation: Operation): operation is DenounceOperation => {
+  return operation.type === "DENOUNCE"
 }
 
 export const hashOperation = async (operation: OperationWithoutHash): Promise<Hash> => {
@@ -101,6 +121,18 @@ export const createGrantOperation = async (id: Id, previousHash: Hash, subKey: I
 
 export const createRevokeOperation = async (id: Id, previousHash: Hash): Promise<RevokeOperation> => {
   const operation = { id, previousHash, type: "REVOKE" } as const
+  const hash = await hashOperation(operation)
+  return { hash, ...operation }
+}
+
+export const createVouchOperation = async (id: Id, previousHash: Hash, referent: IdentityKey): Promise<VouchOperation> => {
+  const operation = { id, previousHash, type: "VOUCH", referent } as const
+  const hash = await hashOperation(operation)
+  return { hash, ...operation }
+}
+
+export const createDenounceOperation = async (id: Id, previousHash: Hash): Promise<DenounceOperation> => {
+  const operation = { id, previousHash, type: "DENOUNCE" } as const
   const hash = await hashOperation(operation)
   return { hash, ...operation }
 }

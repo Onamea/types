@@ -44,6 +44,7 @@ export type Identity = Item & {
   fingerprintDisplay: FingerprintDisplay
   publicKey: PublicKeyDisplay
   subKeys: IdentityKeys
+  referents?: IdentityKeys
 }
 
 export const isId = (value: unknown): value is Id => {
@@ -77,7 +78,7 @@ export const validateItem = (item: Item): boolean => {
 export const isIdentity = (value: unknown): value is Identity => {
   if (isObject(value) === false) return false
   if (isItem(value) === false) return false
-  const { publicKey, primaryKey, id, name, fingerprint, fingerprintDisplay, subKeys } = value as Identity
+  const { publicKey, primaryKey, id, name, fingerprint, fingerprintDisplay, subKeys, referents } = value as Identity
   if (isPrimaryKey(primaryKey) === false) return false
   const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   return (
@@ -86,7 +87,8 @@ export const isIdentity = (value: unknown): value is Identity => {
     isNameKey(id) &&
     isFingerprint(fingerprint) &&
     isFingerprintDisplay(fingerprintDisplay) &&
-    areIdentityKeys(subKeys)
+    areIdentityKeys(subKeys) &&
+    (referents === undefined || areIdentityKeys(referents))
   )
 }
 

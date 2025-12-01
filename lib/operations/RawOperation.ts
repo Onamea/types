@@ -1,9 +1,8 @@
 import { isNameKey } from "../../NameKey.ts"
 import { isHash } from "../Hash.ts"
 import isString from "../utils/isString.ts"
-import { isIdentity } from "./Identity.ts";
-import type { OperationWithoutHash, Operation, OperationType, SetOperation, GrantOperation } from "./Operation.ts"
-import { createCreateOperation, createDeleteOperation, createGrantOperation, createRevokeOperation, createSetOperation } from "./Operation.ts"
+import type { OperationWithoutHash, Operation, OperationType, SetOperation, GrantOperation, VouchOperation } from "./Operation.ts"
+import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRevokeOperation, createSetOperation, createVouchOperation } from "./Operation.ts"
 
 export type RawOperation = string
 
@@ -36,13 +35,22 @@ export const parseRawOperation = async (rawOperation: RawOperation): Promise<Ope
     return await createDeleteOperation(id, previousHash)
   }
   if (operationType === 3) {
-    if (body === undefined || isIdentity(body) === false) {
-      throw new Error("Invalid GRANT Operation: Missing subKey")
+    if (body === undefined || isNameKey(body) === false) {
+      throw new Error("Invalid GRANT Operation: Missing / invalid subKey")
     }
     return await createGrantOperation(id, previousHash, body)
   }
   if (operationType === 4) {
     return await createRevokeOperation(id, previousHash)
+  }
+  if (operationType === 5) {
+    if (body === undefined || isNameKey(body) === false) {
+      throw new Error("Invalid VOUCH Operation: Missing / invalid referent")
+    }
+    return await createVouchOperation(id, previousHash, body)
+  }
+  if (operationType === 6) {
+    return await createDenounceOperation(id, previousHash)
   }
   throw new Error("Invalid Operation")
 }
@@ -76,6 +84,13 @@ export const toRawOperation = (operation: OperationWithoutHash): RawOperation =>
   }
   if (type === "REVOKE") {
     return joinWithDelimiter([id, previousHash, "4"])
+  }
+  if (type === "VOUCH") { 
+    const { referent } = operation as VouchOperation
+    return joinWithDelimiter([id, previousHash, "5", referent])
+  }
+  if (type === "DENOUNCE") {
+    return joinWithDelimiter([id, previousHash, "6"])
   }
   throw new Error("Invalid Operation type")
 }

@@ -1,7 +1,7 @@
 import { assertEquals, assertThrows } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts"
-import { createCreateOperation, createDeleteOperation, createGrantOperation, createSetOperation } from "../../../lib/operations/Operation.ts"
+import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createSetOperation, createVouchOperation } from "../../../lib/operations/Operation.ts"
 import { buildIdentityFromOperations, buildOperationTree, flattenOperationTree } from "../../../lib/operations/Operations.ts"
 import { createRevokeOperation } from "@vanice/types";
 
@@ -58,4 +58,18 @@ Deno.test("subKeys", async () => {
   const operations2 = [createOperation, grantOperation, grantOperation2, revokeOperation]
   const identity2 = await buildIdentityFromOperations(operations2, nameKey)
   assertEquals(identity2.subKeys, [identityKey2])
+})
+
+Deno.test("referents", async () => {
+  const identityKey = mockData[1].primaryKey
+  //const identityKeyReferent = mockData[2].primaryKey
+  const vouchOperation = await createVouchOperation(nameKey, createOperation.hash, identityKey)
+  const operations = [createOperation, vouchOperation]
+  const identity = await buildIdentityFromOperations(operations, nameKey)
+  assertEquals(identity.referents, [identityKey])
+
+  const denounceOperation = await createDenounceOperation(nameKey, vouchOperation.hash)
+  const operations2 = [createOperation, vouchOperation, denounceOperation]
+  const identity2 = await buildIdentityFromOperations(operations2, nameKey)
+  assertEquals(identity2.referents, [])
 })

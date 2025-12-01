@@ -1,7 +1,7 @@
 import { primaryKeyToPublicKey } from "../../PrimaryKey.ts"
 import { displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts"
 import type { Hash } from "../Hash.ts"
-import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation, isGrantOperation, isRevokeOperation } from "./Operation.ts"
+import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation, isGrantOperation, isRevokeOperation, isVouchOperation, isDenounceOperation } from "./Operation.ts"
 import { parseNameKey } from "../../NameKey.ts"
 import type { Id, Identity, IdentityKeys, Item } from "./Identity.ts"
 import { displayPublicKey } from "../crypto/Crypto.ts"
@@ -110,6 +110,16 @@ const getSubKeysFromTree = (tree: OperationTree): IdentityKeys => {
   return unrevokedGrantOperations.map(({ subKey }) => subKey)
 }
 
+const getReferentsFromTree = (tree: OperationTree): IdentityKeys => {
+  const operations = flattenOperationTree(tree)
+  const vouchOperations = operations.filter(isVouchOperation)
+  const denounceOperations = operations.filter(isDenounceOperation)
+  const unDenouncedVouchOperations = vouchOperations.filter(operation => {
+    return denounceOperations.some(({ previousHash }) => previousHash === operation.hash) === false
+  })
+  return unDenouncedVouchOperations.map(({ referent }) => referent)
+}
+
 export const buildItemFromOperations = (operations: Operations, id: Id): Item => {
   const uniqueOperations = filterDuplicateOperations(operations)
   const itemOperations = filterOperationsById(uniqueOperations, id)
@@ -141,6 +151,7 @@ export const buildIdentityFromOperations = async (operations: Operations, id: Id
   const fingerprintDisplay = displayFingerprint(fingerprint)
 
   const subKeys = getSubKeysFromTree(tree)
+  const referents = getReferentsFromTree(tree)
 
   return { 
     ...item,
@@ -151,6 +162,7 @@ export const buildIdentityFromOperations = async (operations: Operations, id: Id
     fingerprint, 
     fingerprintDisplay, 
     subKeys, 
+    referents,
     operations 
   }
 }

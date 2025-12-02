@@ -97,6 +97,8 @@ Deno.test("fingerprintedNameBelongsToPrimaryKey", async () => {
 })
 
 Deno.test("primaryKeyToFingerprintedName", async () => {
-  assertEquals(await primaryKeyToFingerprintedName(mockData[0].primaryKey, mockData[0].name), mockData[0].fingerprintedName)
-  assertEquals(await primaryKeyToFingerprintedName(mockData[1].primaryKey, mockData[1].name), mockData[1].fingerprintedName)
+  const [fingerprintedName] = await primaryKeyToFingerprintedName(mockData[0].primaryKey, mockData[0].name)
+  assertEquals(fingerprintedName, mockData[0].fingerprintedName)
+  const [fingerprintedName1] = await primaryKeyToFingerprintedName(mockData[1].primaryKey, mockData[1].name)
+  assertEquals(fingerprintedName1, mockData[1].fingerprintedName)
 })

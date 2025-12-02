@@ -105,7 +105,7 @@ export const fingerprintedNameBelongsToPrimaryKey = async (name: Name | Fingerpr
   }
 }
 
-export const primaryKeyToFingerprintedName = async (primaryKey: PrimaryKey, name: Name, fingerprintLength?: number): Promise<FingerprintedName> => {
+export const primaryKeyToFingerprintedName = async (primaryKey: PrimaryKey, name: Name, fingerprintLength?: number): Promise<[FingerprintedName, Name, FingerprintDisplay]> => {
   if (nameBelongsToPrimaryKey(name, primaryKey) === false) {
     throw new Error("Name does not belong to PrimaryKey")
   }
@@ -113,6 +113,6 @@ export const primaryKeyToFingerprintedName = async (primaryKey: PrimaryKey, name
   const length = fingerprintLength ?? ((l >= MIN_FINGERPRINT_LENGTH) ? l : MIN_FINGERPRINT_LENGTH)
   const fingerprint = await primaryKeyToFingerprint(primaryKey)
   const fingerprintDisplay = displayFingerprint(sliceFingerprint(fingerprint, length))
-  return `${ name }${ fingerprintDisplay }`
+  return [`${ name }${ fingerprintDisplay }`, name, fingerprintDisplay]
 }
 

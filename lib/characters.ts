@@ -21,6 +21,15 @@ export const isPrimaryChars = (value: unknown): value is PrimaryChars => {
   return isString(value) && primaryCharsRegex.test(value)
 }
 
+export const getLastSecondaryCharIndex = (str: string): number => {
+  for (let i = str.length - 1; i >= 0; i--) {
+    if (secondaryChars.includes(str[i])) {
+      return i
+    }
+  }
+  return -1
+}
+
 export const getFingerprintIndex = (char: string): Base32 => {
   const index = fingerprintChars.findIndex(chars => chars.includes(char))
   if (index === -1) {

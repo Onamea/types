@@ -4,7 +4,7 @@ import { createCreateOperation } from "../../../lib/operations/Operation.ts"
 import { toRawOperation } from "../../../lib/operations/RawOperation.ts"
 import { signMessage, verifyMessage } from "../../../lib/operations/Message.ts"
 import { toNameKey } from "../../../NameKey.ts"
-import { isSignedByOwner } from "@vanice/types";
+import { isSignedByOwner, signOperation } from "@vanice/types";
 
 Deno.test("sign, verify", async () => {
 
@@ -23,6 +23,19 @@ Deno.test("sign, verify", async () => {
   assert(await verifyMessage(await signMessage(unsignedMessage, keyPair)))
   assert(await verifyMessage(await signMessage(unsignedMessage, keyPair, Date.now())))
   assert(await verifyMessage(await signMessage(unsignedMessage, keyPair, (new Date()).toISOString())))
+})
+
+Deno.test("signOperation, verify", async () => {
+  const primaryKey = mockData[3].primaryKey
+  const name = mockData[3].name
+  const id = toNameKey(name, primaryKey)
+  const keyPair = {
+    cryptoName: mockData[3].cryptoName,
+    publicKey: mockData[3].publicKey,
+    privateKey: mockData[3].privateKey
+  }
+  const createOperation = await createCreateOperation(id)
+  assert(await verifyMessage(await signOperation(createOperation, keyPair)))
 })
 
 Deno.test("isSignedByOwner", async () => {

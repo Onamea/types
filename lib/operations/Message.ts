@@ -4,13 +4,13 @@ import {  } from "../crypto/Cryptos.ts"
 import { type Hash, messageToHash } from "../Hash.ts"
 import { isCryptoName, type CryptoName } from "../crypto/CryptoNames.ts"
 import { fromHex } from "../Hex.ts"
-import { parseRawOperation, type RawOperation } from "./RawOperation.ts"
+import { parseRawOperation, toRawOperation, type RawOperation } from "./RawOperation.ts"
+import { isOwnable, type Operation } from "./Operation.ts"
 import { parseNameKey } from "../../NameKey.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import isNumber from "../utils/isNumber.ts"
-import { isOwnable } from "./Operation.ts";
-import { publicKeyToPrimaryKey } from "../../PrimaryKey.ts";
+import { publicKeyToPrimaryKey } from "../../PrimaryKey.ts"
 
 export type Datetime = string | number
 
@@ -47,6 +47,11 @@ export const digest = async (rawOperation: RawOperation, datetime?: Datetime): P
   return await messageToHash(message)
 }
 
+export const createUnsignedMessage = (operation: Operation): UnsignedMessage => {
+  const raw = toRawOperation(operation)
+  return { raw }
+}
+
 export const signMessage = async (message: UnsignedMessage, keyPair: KeyPair, datetime?: Datetime): Promise<Message> => {
   const { raw } = message
   const { cryptoName, publicKey, privateKey } = keyPair
@@ -54,6 +59,11 @@ export const signMessage = async (message: UnsignedMessage, keyPair: KeyPair, da
   const signature = await signByCryptoName(cryptoName, await digest(raw, datetime), privateKey)
   const signatureDisplay = displaySignature(cryptoName, signature)
   return { raw, cryptoName, publicKey: publicKeyDisplay, signature: signatureDisplay, datetime }
+}
+
+export const signOperation = async (operation: Operation, keyPair: KeyPair, datetime?: Datetime): Promise<Message> => {
+  const unsignedMessage = createUnsignedMessage(operation)
+  return await signMessage(unsignedMessage, keyPair, datetime)
 }
 
 export const verifyMessage = async (message: Message): Promise<boolean> => {

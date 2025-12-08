@@ -1,5 +1,6 @@
 import isNumber from "./utils/isNumber.ts"
 import isString from "./utils/isString.ts"
+import isArray from "./utils/isArray.ts"
 import getUTF8StringLength from "./utils/getUTF8StringLength.ts"
 
 export type Base32 = number
@@ -11,7 +12,7 @@ export const isBase32 = (value: unknown): value is Base32 => {
 }
 
 export const isBase32Array = (value: unknown): value is Base32Array => {
-  return Array.isArray(value) && value.every(isBase32)
+  return isArray(value) && value.every(isBase32)
 }
 
 export const isBase32Alphabet = (value: unknown): value is Base32Alphabet => {

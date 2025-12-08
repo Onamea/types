@@ -1,6 +1,7 @@
 import { wordlist } from "@scure/bip39/wordlists/english.js"
 import { generateMnemonic as generateMnemonicBip39 } from "@scure/bip39"
 import isString from "../utils/isString.ts"
+import isArray from "../utils/isArray.ts"
 
 export type MnemonicWord = string
 export type Mnemonic = MnemonicWord[]
@@ -11,7 +12,7 @@ const lengths = [12, 15, 18, 21, 24]
 export type MnemonicLength = typeof lengths[number]
 
 export const isMnemonic = (value: unknown): value is Mnemonic => {
-  return Array.isArray(value) && lengths.includes(value.length) && value.every(word => isString(word))
+  return isArray(value) && lengths.includes(value.length) && value.every(word => isString(word))
 }
 
 export const toMnemonicString = (mnemonic: Mnemonic): MnemonicString => {

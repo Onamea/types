@@ -1,17 +1,33 @@
 import { primaryKeyToPublicKey } from "../../PrimaryKey.ts"
 import { displayFingerprint, publicKeyToFingerprint } from "../../Fingerprint.ts"
 import type { Hash } from "../Hash.ts"
-import { type Operation, isOperation, isCreateOperation, isSetOperation, isDeleteOperation, isGrantOperation, isRevokeOperation, isVouchOperation, isDenounceOperation, isRelateOperation, isUnrelateOperation, isRevertOperation } from "./Operation.ts"
+import { 
+  type Operation, 
+  type OperationName, 
+  isOperation, 
+  isCreateOperation, 
+  isSetOperation, 
+  isDeleteOperation, 
+  isGrantOperation, 
+  isRevokeOperation, 
+  isVouchOperation, 
+  isDenounceOperation, 
+  isRelateOperation, 
+  isUnrelateOperation, 
+  isRevertOperation 
+} from "./Operation.ts"
 import { parseNameKey } from "../../NameKey.ts"
 import type { Id, Identity, IdentityKeys, Item } from "./Identity.ts"
 import { displayPublicKey } from "../crypto/Crypto.ts"
+import isArray from "../utils/isArray.ts"
+import toArray from "../utils/toArray.ts"
 
 type Tree<T> = [T, Tree<T>[]]
 type Operations = Operation[]
 type OperationTree = Tree<Operation>
 
 export const areOperations = (value: unknown): value is Operations => {
-  return Array.isArray(value) && value.every(isOperation)
+  return isArray(value) && value.every(isOperation)
 }
 
 const isChildOf = (hash: Hash) => (operation: Operation): boolean => {
@@ -93,6 +109,16 @@ const filterRevertedOperations = (operations: Operations): Operations => {
   return operations.filter(operation => revertOperationHashes.includes(operation.hash) === false)
 }
 
+export const getLatestHashFromOperations = (operations: Operations, operationType: OperationName | OperationName[] = ["CREATE", "SET"]): Hash | undefined => {
+  const operationTypes = toArray(operationType)
+  const { tree } = buildOperationTree(operations)
+  const treeOperations = flattenOperationTree(tree)
+  const nonRevertedOperations = filterRevertedOperations(treeOperations)
+  const previousOperation = nonRevertedOperations.reverse().find(operation => {
+    return operationTypes.includes(operation.type)
+  })
+  return previousOperation?.hash
+}
 
 const getBodyFromTree = (tree: OperationTree): string | undefined => {
   const operations = flattenOperationTree(tree)

@@ -1,9 +1,8 @@
 import { assertEquals, assertThrows } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts"
-import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRelateOperation, createRevertOperation, createSetOperation, createUnrelateOperation, createVouchOperation } from "../../../lib/operations/Operation.ts"
-import { buildIdentityFromOperations, buildItemFromOperations, buildOperationTree, flattenOperationTree } from "../../../lib/operations/Operations.ts"
-import { createRevokeOperation } from "@vanice/types";
+import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRevokeOperation, createRelateOperation, createRevertOperation, createSetOperation, createUnrelateOperation, createVouchOperation } from "../../../lib/operations/Operation.ts"
+import { buildIdentityFromOperations, buildItemFromOperations, buildOperationTree, flattenOperationTree, getLatestHashFromOperations } from "../../../lib/operations/Operations.ts"
 
 const primaryKey = mockData[0].primaryKey
 const name = mockData[0].name
@@ -98,4 +97,10 @@ Deno.test("REVERT operations", async () => {
   const operations2 = [createOperation, setOperation, revertOperation]
   const item2 = buildItemFromOperations(operations2, nameKey)
   assertEquals(item2.body, undefined)
+})
+
+Deno.test("getLatestHash", () => {
+  const operations = [createOperation, setOperation, deleteOperation]
+  const hash = getLatestHashFromOperations(operations)
+  assertEquals(hash, setOperation.hash)
 })

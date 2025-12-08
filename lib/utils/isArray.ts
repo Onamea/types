@@ -1,1 +1,1 @@
-export default (value: unknown): value is unknown[] => Array.isArray(value)
+export default <T>(value: unknown): value is T[] => Array.isArray(value)

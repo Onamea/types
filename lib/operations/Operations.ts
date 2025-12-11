@@ -134,6 +134,17 @@ const getTombstoneFromTree = (tree: OperationTree): boolean => {
   return deleteOperation !== undefined
 }
 
+const getRelationsFromTree = (tree: OperationTree): Id[] => {
+  const operations = flattenOperationTree(tree)
+  const nonRevertedOperations = filterRevertedOperations(operations)
+  const relateOperations = nonRevertedOperations.filter(isRelateOperation)
+  const unrelateOperations = nonRevertedOperations.filter(isUnrelateOperation)
+  const nonUnrelatedRelateOperations = relateOperations.filter(operation => {
+    return unrelateOperations.some(({ previousHash }) => previousHash === operation.hash) === false
+  })
+  return nonUnrelatedRelateOperations.map(({ relationId }) => relationId)
+}
+
 const getSubKeysFromTree = (tree: OperationTree): IdentityKeys => {
   const operations = flattenOperationTree(tree)
   const nonRevertedOperations = filterRevertedOperations(operations)
@@ -154,17 +165,6 @@ const getReferentsFromTree = (tree: OperationTree): IdentityKeys => {
     return denounceOperations.some(({ previousHash }) => previousHash === operation.hash) === false
   })
   return nonDenouncedVouchOperations.map(({ referent }) => referent)
-}
-
-const getRelationsFromTree = (tree: OperationTree): Id[] => {
-  const operations = flattenOperationTree(tree)
-  const nonRevertedOperations = filterRevertedOperations(operations)
-  const relateOperations = nonRevertedOperations.filter(isRelateOperation)
-  const unrelateOperations = nonRevertedOperations.filter(isUnrelateOperation)
-  const nonUnrelatedRelateOperations = relateOperations.filter(operation => {
-    return unrelateOperations.some(({ previousHash }) => previousHash === operation.hash) === false
-  })
-  return nonUnrelatedRelateOperations.map(({ relationId }) => relationId)
 }
 
 export const buildItemFromOperations = (operations: Operations, id: Id, buildRelations = false): Item => {
@@ -215,5 +215,6 @@ export const buildIdentityFromOperations = async (operations: Operations, id: Id
   }
 }
 
+//export const operationsFromId = (operations: Operations): boolean => { return false }
 //export const isContinuous = (operations: Operations): boolean => { return false }
 //export const hasConflicts = (operations: Operations): boolean => { return false }

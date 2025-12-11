@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert"
-import { encode, decode, uint8ArrayToBase32Array, base32ToUint8Array } from "../lib/Base32.ts"
-import { primaryAlphabet } from "../lib/characters.ts"
+import { encode, decode, uint8ArrayToBase32Array, base32ToUint8Array } from "../../lib/Base32.ts"
+import { primaryAlphabet } from "../../lib/characters.ts"
 
 Deno.test("base32 encode, decode", () => {
   const arr = new Uint8Array([177, 70])

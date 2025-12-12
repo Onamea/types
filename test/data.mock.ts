@@ -109,5 +109,19 @@ export default [
   ],
   fingerprintDisplay: "☕️🙏☀️🌸⭐🌸🎁☕️🎉⭐👍🙏✈️✒️👍🌸❤️☀️🚗☔️☃️❤️⭐👑🔑🏁🌸🌸☀️⭐👍🚀⚽⚡️🏠🚗🎄🎄💪🔑🔑🦋🎄🎁👍🎄☕️🎉✈️🎄👍🎁",
   fingerprintedName: "HHQ☕️🙏☀️🌸⭐🌸🎁"
+},
+{
+  cryptoName: "Schnorr" as const,
+  publicKey: new Uint8Array(),
+  publicKeyDisplay: "52cb421b879ce70d22236d97881f2b4dc29fe3b669bd8ef783843f6aeda70d26",
+  privateKey: new Uint8Array(),
+  privateKeyDisplay: "5b8e404b5df0688b1c9d0eaa970237c30e159b25b9bf180493bb08cf9b3a9050",
+  mnemonic: "own lens expand club ranch barrel gravity round bulb display forum cannon",
+  name: "Ab",
+  nameKey: "Ab@5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02",
+  primaryKey: "AB5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02",
+  fingerprintedName: "Ab🏁☃️☔️🎵✈️🌸🎉🏠",
+  fingerprint: [],
+  fingerprintDisplay: "🏁☃️☔️🎵✈️🌸🎉🏠☔️⚽☁️🚀⏰☀️🔑👑🎉🏠💡😀⚽🍴👍🏁🍴☀️🔑☁️✈️🏁☔️🔑✒️🌸🔑☀️🎄🍴⚽🙏🌸😀🎉🔥☁️☔️❤️✈️🙏🎁👑😀"
 }
 ]

@@ -1,10 +1,22 @@
 import { assert, assertEquals, assertRejects } from "@std/assert"
 import mockData from "./data.mock.ts"
-import { displayPrivateKey, displayPublicKey, displaySignature, identify, isPrivateKey, isPrivateKeyDisplay, isPublicKey, isPublicKeyDisplay, isSignature, isSignatureDisplay } from "../Crypto.ts"
+import { 
+  displayPrivateKey, 
+  displayPublicKey, 
+  displaySignature, 
+  identify, 
+  isPrivateKey, 
+  isPrivateKeyDisplay, 
+  isPublicKey, 
+  isPublicKeyDisplay, 
+  isSignature, 
+  isSignatureDisplay 
+} from "../Crypto.ts"
 import { messageToHash } from "../lib/Hash.ts"
+import { type MnemonicString, fromMnemonicString, generateMnemonic } from "../lib/crypto/Mnemonic.ts"
 import { sign } from "../lib/crypto/Cryptos.ts"
-import { toNameKey } from "../NameKey.ts"
-import { primaryKeyToFingerprintedName } from "@vanice/types"
+import { type NameKey, toNameKey } from "../NameKey.ts"
+import { primaryKeyToFingerprintedName } from "../Name.ts"
 
 const hash = await messageToHash("Hello World")
 const signature = await sign(mockData[0].cryptoName, hash, mockData[0].privateKey)
@@ -42,6 +54,17 @@ Deno.test("identify NameKey", async () => {
   assertEquals(keyPair.publicKey, mockData[0].publicKey)
 
   await assertRejects(async () => await identify(nameKeyMockData, mockData[1].privateKey))
+}) 
+
+Deno.test("identify with Mnemonic", async () => {
+  const nameKeyMockData = mockData[4].nameKey as NameKey
+  const mnemonic = fromMnemonicString(mockData[4].mnemonic as MnemonicString)
+  const [nameKey, keyPair] = await identify(nameKeyMockData, mnemonic)
+  assertEquals(nameKey, nameKeyMockData)
+  assertEquals(displayPrivateKey(keyPair.privateKey), mockData[4].privateKeyDisplay)
+  assertEquals(displayPublicKey(keyPair.publicKey), mockData[4].publicKeyDisplay)
+
+  await assertRejects(async () => await identify(nameKeyMockData, generateMnemonic()))
 }) 
 
 Deno.test("identify FingerprintedName", async () => {

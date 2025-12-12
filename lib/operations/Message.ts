@@ -1,5 +1,5 @@
 import type { KeyPair, PublicKeyDisplay, SignatureDisplay } from "../crypto/Cryptos.ts"
-import { displayPublicKey, isPublicKeyDisplay, displaySignature, isSignatureDisplay, sign as signByCryptoName, verify as verifyByCryptoName } from "../crypto/Cryptos.ts"
+import { displayPublicKeyByCryptoName, isPublicKeyDisplayByCryptoName, displaySignatureByCryptoName, isSignatureDisplayByCryptoName, sign as signByCryptoName, verify as verifyByCryptoName } from "../crypto/Cryptos.ts"
 import {  } from "../crypto/Cryptos.ts"
 import { type Hash, messageToHash } from "../Hash.ts"
 import { isCryptoName, type CryptoName } from "../crypto/CryptoNames.ts"
@@ -34,8 +34,8 @@ export const isMessage = (value: unknown): value is Message => {
   return (
     isString(raw) && 
     isCryptoName(cryptoName) && 
-    isPublicKeyDisplay(cryptoName, publicKey) && 
-    isSignatureDisplay(cryptoName, signature) && 
+    isPublicKeyDisplayByCryptoName(cryptoName, publicKey) && 
+    isSignatureDisplayByCryptoName(cryptoName, signature) && 
     (datetime === undefined || isDatetime(datetime))
   )
 }
@@ -55,9 +55,9 @@ export const createUnsignedMessage = (operation: Operation): UnsignedMessage => 
 export const signMessage = async (message: UnsignedMessage, keyPair: KeyPair, datetime?: Datetime): Promise<Message> => {
   const { raw } = message
   const { cryptoName, publicKey, privateKey } = keyPair
-  const publicKeyDisplay = displayPublicKey(cryptoName, publicKey)
+  const publicKeyDisplay = displayPublicKeyByCryptoName(cryptoName, publicKey)
   const signature = await signByCryptoName(cryptoName, await digest(raw, datetime), privateKey)
-  const signatureDisplay = displaySignature(cryptoName, signature)
+  const signatureDisplay = displaySignatureByCryptoName(cryptoName, signature)
   return { raw, cryptoName, publicKey: publicKeyDisplay, signature: signatureDisplay, datetime }
 }
 

@@ -2,7 +2,7 @@ import { isPrimaryKey, readCryptoNameFromPrimaryKey, type PrimaryKey } from "../
 import { isName, type Name } from "../../Name.ts"
 import { isNameKey, type NameKey } from "../../NameKey.ts"
 import { isFingerprint, isFingerprintDisplay, type Fingerprint, type FingerprintDisplay } from "../../Fingerprint.ts"
-import { isPublicKeyDisplay, type PublicKeyDisplay } from "../../Crypto.ts"
+import { isPublicKeyDisplayByCryptoName, type PublicKeyDisplay } from "../../Crypto.ts"
 import type { Operations } from "./Operation.ts"
 import { areOperations, buildItemFromOperations, buildIdentityFromOperations } from "./Operations.ts"
 import isObject from "../utils/isObject.ts"
@@ -17,9 +17,9 @@ export const isIdentityKey = (value: unknown): value is IdentityKey => {
   return (
     isNameKey(value) || 
     isPrimaryKey(value) || 
-    isPublicKeyDisplay("Ed25519", value) ||
-    isPublicKeyDisplay("ECDSA", value) ||
-    isPublicKeyDisplay("Schnorr", value)
+    isPublicKeyDisplayByCryptoName("Ed25519", value) ||
+    isPublicKeyDisplayByCryptoName("ECDSA", value) ||
+    isPublicKeyDisplayByCryptoName("Schnorr", value)
   )
 }
 
@@ -88,7 +88,7 @@ export const isIdentity = (value: unknown): value is Identity => {
   if (isPrimaryKey(primaryKey) === false) return false
   const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   return (
-    isPublicKeyDisplay(cryptoName, publicKey) &&
+    isPublicKeyDisplayByCryptoName(cryptoName, publicKey) &&
     isName(name) &&
     isNameKey(id) &&
     isFingerprint(fingerprint) &&

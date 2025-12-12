@@ -1,4 +1,4 @@
-import { type PublicKey, isPrimaryKeyForCrypto, primaryKeyToPublicKeyForCrypto } from "./lib/crypto/Cryptos.ts"
+import { type PublicKey, isPrimaryKeyByCryptoName, primaryKeyToPublicKeyForCrypto } from "./lib/crypto/Cryptos.ts"
 import { type CryptoIndex, type CryptoName, cryptoNames, isCryptoIndex, parseCryptoIndex } from "./lib/crypto/CryptoNames.ts"
 import { type Fingerprint, fingerprintStartsWithFingerprint, isFingerprint, publicKeyToFingerprint } from "./Fingerprint.ts"
 import isString from "./lib/utils/isString.ts"
@@ -13,7 +13,7 @@ export const isPrimaryKey = (value: unknown): value is PrimaryKey => {
   if (isString(value) === false) return false
   try {
     const cryptoName = readCryptoNameFromPrimaryKey(value)
-    return isPrimaryKeyForCrypto(cryptoName, value)
+    return isPrimaryKeyByCryptoName(cryptoName, value)
   } catch {
     return false
   }
@@ -26,7 +26,7 @@ export const readCryptoIndexFromPrimaryKey = (primaryKey: PrimaryKey): CryptoInd
 export const readCryptoNameFromPrimaryKey = (primaryKey: PrimaryKey): CryptoName => {
   const index = readCryptoIndexFromPrimaryKey(primaryKey)
   const name = cryptoNames[index]
-  if (isPrimaryKeyForCrypto(name, primaryKey) === false) {
+  if (isPrimaryKeyByCryptoName(name, primaryKey) === false) {
     throw new Error("Invalid PrimaryKey")
   }
   return name

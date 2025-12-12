@@ -1,4 +1,4 @@
-import type { PrivateKey, PrivateKeyDisplay, PublicKey, PublicKeyDisplay, Signature, SignatureDisplay } from "./lib/crypto/Cryptos.ts"
+import type { KeyPair, PrivateKey, PrivateKeyDisplay, PublicKey, PublicKeyDisplay, Signature, SignatureDisplay } from "./lib/crypto/Cryptos.ts"
 import { 
   isPublicKey as isPublicKeyForCrypto, 
   displayPublicKey as displayPublicKeyForCrypto, 
@@ -8,9 +8,13 @@ import {
   isPrivateKeyDisplay as isPrivateKeyDisplayForCrypto,
   isSignature as isSignatureForCrypto,
   displaySignature as displaySignatureForCrypto,
-  isSignatureDisplay as isSignatureDisplayForCrypto
+  isSignatureDisplay as isSignatureDisplayForCrypto,
+  keyPairFromPrivateKey
 } from "./lib/crypto/Cryptos.ts"
 import { type CryptoName, cryptoNames, isCryptoName } from "./lib/crypto/CryptoNames.ts"
+import { publicKeyToPrimaryKey, readCryptoNameFromPrimaryKey } from "./PrimaryKey.ts"
+import { type NameKey, isNameKey, parseNameKey, toNameKey } from "./NameKey.ts"
+import { type FingerprintedName, fingerprintedNameBelongsToPrimaryKey, splitFingerprintedName } from "./Name.ts"
 
 export type * from "./lib/crypto/Cryptos.ts"
 export { 
@@ -137,6 +141,28 @@ export const isSignatureDisplay = (first: CryptoName | unknown, value?: unknown)
   return false
 }
 
-/*
-export const identify = (id: NameKey | FingerprintedName, privateKey: PrivateKey): [NameKey, KeyPair] => {}
-*/
+export const identify = async (id: NameKey | FingerprintedName, privateKey: PrivateKey): Promise<[NameKey, KeyPair]> => {
+  if (isNameKey(id)) {
+    const [primaryKey] = parseNameKey(id)
+    const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
+    const keyPair = keyPairFromPrivateKey(cryptoName, privateKey)
+    const keyPairPrimaryKey = publicKeyToPrimaryKey(cryptoName, keyPair.publicKey)
+    if (keyPairPrimaryKey !== primaryKey) {
+      throw new Error(`PrivateKey does not match NameKey: ${ id }`)
+    }
+    return [id, keyPair] as const
+  } else {
+    for (const cryptoName of cryptoNames) {
+      try {
+        const keyPair = keyPairFromPrivateKey(cryptoName, privateKey)
+        const primaryKey = publicKeyToPrimaryKey(cryptoName, keyPair.publicKey)
+        if (await fingerprintedNameBelongsToPrimaryKey(id, primaryKey)) {
+          const [name] = splitFingerprintedName(id)
+          const nameKey = toNameKey(name, primaryKey)
+          return [nameKey, keyPair] as const
+        }
+      } catch { continue }
+    }
+    throw new Error("Private key does not match supplied fingerprinted name")
+  }
+}

@@ -1,8 +1,10 @@
-import { assert } from "@std/assert"
+import { assert, assertEquals, assertRejects } from "@std/assert"
 import mockData from "./data.mock.ts"
-import { displayPrivateKey, displayPublicKey, displaySignature, isPrivateKey, isPrivateKeyDisplay, isPublicKey, isPublicKeyDisplay, isSignature, isSignatureDisplay } from "../Crypto.ts"
+import { displayPrivateKey, displayPublicKey, displaySignature, identify, isPrivateKey, isPrivateKeyDisplay, isPublicKey, isPublicKeyDisplay, isSignature, isSignatureDisplay } from "../Crypto.ts"
 import { messageToHash } from "../lib/Hash.ts"
 import { sign } from "../lib/crypto/Cryptos.ts"
+import { toNameKey } from "../NameKey.ts"
+import { primaryKeyToFingerprintedName } from "@vanice/types"
 
 const hash = await messageToHash("Hello World")
 const signature = await sign(mockData[0].cryptoName, hash, mockData[0].privateKey)
@@ -35,4 +37,26 @@ Deno.test("isSignature", () => {
 Deno.test("isSignatureDisplay, displaySignature", () => {
   assert(isSignatureDisplay(mockData[0].cryptoName, displaySignature(mockData[0].cryptoName, signature)))
   assert(isSignatureDisplay(displaySignature(signature)))
+})
+
+Deno.test("identify NameKey", async () => {
+
+  const nameKeyMockData = toNameKey(mockData[0].name, mockData[0].primaryKey)
+  const [nameKey, keyPair] = await identify(nameKeyMockData, mockData[0].privateKey)
+  assertEquals(nameKey, nameKeyMockData)
+  assertEquals(keyPair.privateKey, mockData[0].privateKey)
+  assertEquals(keyPair.publicKey, mockData[0].publicKey)
+
+  await assertRejects(async () => await identify(nameKeyMockData, mockData[1].privateKey))
+}) 
+
+Deno.test("identify FingerprintedName", async () => {
+  const nameKeyMockData = toNameKey(mockData[0].name, mockData[0].primaryKey)
+  const [fingerprintedName] = await primaryKeyToFingerprintedName(mockData[0].primaryKey, mockData[0].name)
+  const [nameKey, keyPair] = await identify(fingerprintedName, mockData[0].privateKey)
+  assertEquals(nameKey, nameKeyMockData)
+  assertEquals(keyPair.privateKey, mockData[0].privateKey)
+  assertEquals(keyPair.publicKey, mockData[0].publicKey)
+
+  await assertRejects(async () => await identify(fingerprintedName, mockData[1].privateKey))
 })

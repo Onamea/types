@@ -17,6 +17,16 @@ export const isMnemonic = (value: unknown): value is Mnemonic => {
   return isArray(value) && lengths.includes(value.length) && value.every(word => isString(word))
 }
 
+export const isMnemonicString = (value: unknown): value is MnemonicString => {
+  if (isString(value) === false) return false
+  try {
+    fromMnemonicString(value)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export const toMnemonicString = (mnemonic: Mnemonic): MnemonicString => {
   return mnemonic.join(" ")
 }

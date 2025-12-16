@@ -8,7 +8,7 @@ import isArray from "../utils/isArray.ts"
 export type MnemonicWord = string
 export type Mnemonic = MnemonicWord[]
 export type MnemonicPassphrase = string
-export type MnemonicString = string
+export type MnemonicDisplay = string
 
 const lengths = [12, 15, 18, 21, 24]
 export type MnemonicLength = typeof lengths[number]
@@ -17,23 +17,23 @@ export const isMnemonic = (value: unknown): value is Mnemonic => {
   return isArray(value) && lengths.includes(value.length) && value.every(word => isString(word))
 }
 
-export const isMnemonicString = (value: unknown): value is MnemonicString => {
+export const isMnemonicDisplay = (value: unknown): value is MnemonicDisplay => {
   if (isString(value) === false) return false
   try {
-    fromMnemonicString(value)
+    fromMnemonicDisplay(value)
     return true
   } catch {
     return false
   }
 }
 
-export const toMnemonicString = (mnemonic: Mnemonic): MnemonicString => {
+export const toMnemonicDisplay = (mnemonic: Mnemonic): MnemonicDisplay => {
   return mnemonic.join(" ")
 }
 
-export const fromMnemonicString = (mnemonicString: MnemonicString): Mnemonic => {
+export const fromMnemonicDisplay = (mnemonicString: MnemonicDisplay): Mnemonic => {
   const mnemonic = mnemonicString.split(" ")
-  if (isMnemonic(mnemonic) === false) throw new Error("Invalid MnemonicString")
+  if (isMnemonic(mnemonic) === false) throw new Error("Invalid MnemonicDisplay")
   return mnemonic
 }
 
@@ -44,7 +44,7 @@ export const generateMnemonic = (length: MnemonicLength = 12): Mnemonic => {
 }
 
 export const mnemonicToPrivateKey = (mnemonic: Mnemonic): PrivateKey => {
-  const mnemonicString = toMnemonicString(mnemonic)
+  const mnemonicString = toMnemonicDisplay(mnemonic)
   const seed = mnemonicToSeedSync(mnemonicString)
   const hdkey = HDKey.fromMasterSeed(seed)
   const privateKey = hdkey.privateKey

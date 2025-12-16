@@ -13,7 +13,7 @@ import {
   isSignatureDisplay 
 } from "../Crypto.ts"
 import { messageToHash } from "../lib/Hash.ts"
-import { type MnemonicString, fromMnemonicString, generateMnemonic } from "../lib/crypto/Mnemonic.ts"
+import { type MnemonicDisplay, fromMnemonicDisplay, generateMnemonic } from "../lib/crypto/Mnemonic.ts"
 import { sign } from "../lib/crypto/Cryptos.ts"
 import { type NameKey, toNameKey } from "../NameKey.ts"
 import { primaryKeyToFingerprintedName } from "../Name.ts"
@@ -58,7 +58,7 @@ Deno.test("identify NameKey", async () => {
 
 Deno.test("identify with Mnemonic", async () => {
   const nameKeyMockData = mockData[4].nameKey as NameKey
-  const mnemonic = fromMnemonicString(mockData[4].mnemonic as MnemonicString)
+  const mnemonic = fromMnemonicDisplay(mockData[4].mnemonic as MnemonicDisplay)
   const [nameKey, keyPair] = await identify(nameKeyMockData, mnemonic)
   assertEquals(nameKey, nameKeyMockData)
   assertEquals(displayPrivateKey(keyPair.privateKey), mockData[4].privateKeyDisplay)

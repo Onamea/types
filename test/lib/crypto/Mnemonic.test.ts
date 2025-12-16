@@ -1,5 +1,5 @@
 import { assert, assertFalse } from "@std/assert"
-import { isMnemonic, generateMnemonic, isMnemonicString } from "../../../lib/crypto/Mnemonic.ts"
+import { isMnemonic, generateMnemonic, isMnemonicDisplay } from "../../../lib/crypto/Mnemonic.ts"
 
 Deno.test("isMnemonic", () => {
   const mnemonic12 = generateMnemonic(12)
@@ -12,15 +12,15 @@ Deno.test("isMnemonic", () => {
   assertFalse(isMnemonic(["this", "is", "not", "a", "mnemonic"]))
 })
 
-Deno.test("isMnemonicString", () => {
+Deno.test("isMnemonicDisplay", () => {
   const mnemonic12 = generateMnemonic(12)
   const mnemonic24 = generateMnemonic(24)
 
   const mnemonicString12 = mnemonic12.join(" ")
   const mnemonicString24 = mnemonic24.join(" ")
 
-  assert(isMnemonicString(mnemonicString12))
-  assert(isMnemonicString(mnemonicString24))
+  assert(isMnemonicDisplay(mnemonicString12))
+  assert(isMnemonicDisplay(mnemonicString24))
 
-  assertFalse(isMnemonicString("this is not a mnemonic"))
+  assertFalse(isMnemonicDisplay("this is not a mnemonic"))
 })

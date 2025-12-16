@@ -9,7 +9,7 @@ import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
 import { type HexString, fromHex, isHexString, toHex } from "../Hex.ts"
 import type { XPub } from "./XPub.ts"
-import { type Mnemonic, type MnemonicLength, generateMnemonic, toMnemonicString } from "./Mnemonic.ts"
+import { type Mnemonic, type MnemonicLength, generateMnemonic, toMnemonicDisplay } from "./Mnemonic.ts"
 import last from "../utils/last.ts"
 import { type Hash, isHash } from "../Hash.ts"
 
@@ -122,7 +122,7 @@ export const verify = (signatureLength: number, publicKeyLength: number, verify:
 export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: (privKey: Bytes, isCompressed?: boolean) => Bytes, keygen: () => { secretKey: PrivateKey, publicKey: PublicKey }) => (mnemonicLength?: MnemonicLength): KeyPair => {
   if (mnemonicLength) {
     const mnemonic = generateMnemonic(mnemonicLength)
-    const mnemonicString = toMnemonicString(mnemonic)
+    const mnemonicString = toMnemonicDisplay(mnemonic)
     const seed = mnemonicToSeedSync(mnemonicString)
     const hdkey = HDKey.fromMasterSeed(seed)
     const privateKey = hdkey.privateKey

@@ -67,6 +67,14 @@ Deno.test("identify with Mnemonic", async () => {
   await assertRejects(async () => await identify(nameKeyMockData, generateMnemonic()))
 }) 
 
+Deno.test("identify name", async () => {
+  const nameKeyMockData = toNameKey(mockData[0].name, mockData[0].primaryKey)
+  const [nameKey, keyPair] = await identify(mockData[0].name, mockData[0].privateKey)
+  assertEquals(nameKey, nameKeyMockData)
+  assertEquals(keyPair.privateKey, mockData[0].privateKey)
+  assertEquals(keyPair.publicKey, mockData[0].publicKey)
+})
+
 Deno.test("identify FingerprintedName", async () => {
   const nameKeyMockData = toNameKey(mockData[0].name, mockData[0].primaryKey)
   const [fingerprintedName] = await primaryKeyToFingerprintedName(mockData[0].primaryKey, mockData[0].name)

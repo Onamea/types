@@ -1,4 +1,5 @@
-import type { KeyPair, PublicKeyDisplay, SignatureDisplay } from "../crypto/Cryptos.ts"
+import type { KeyPair, PublicKeyDisplay } from "../crypto/KeyPair.ts"
+import type { SignatureDisplay } from "../crypto/Cryptos.ts"
 import { displayPublicKeyByCryptoName, isPublicKeyDisplayByCryptoName, displaySignatureByCryptoName, isSignatureDisplayByCryptoName, sign as signByCryptoName, verify as verifyByCryptoName } from "../crypto/Cryptos.ts"
 import {  } from "../crypto/Cryptos.ts"
 import { type Hash, messageToHash } from "../Hash.ts"

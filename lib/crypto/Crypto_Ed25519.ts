@@ -1,7 +1,8 @@
 import { getPublicKey, hashes } from "@noble/ed25519"
 import { sha512 } from '@noble/hashes/sha512'
 import { cryptoNames } from "./CryptoNames.ts"
-import type { PublicKey, PrivateKey, KeyPair, Signature } from "./Crypto.ts"
+import type { PublicKey, PrivateKey, KeyPair } from "./KeyPair.ts"
+import type { Signature } from "./Crypto.ts"
 import * as Crypto from "./Crypto.ts"
 import { toPrimaryKeyLength } from "./toPrimaryKeyLength.ts"
 import { fromHex } from "../Hex.ts"

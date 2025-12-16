@@ -2,7 +2,7 @@ import characters from "./characters.json" with { type: "json" }
 import type { Name } from "../Name.ts"
 import type { Fingerprint } from "../Fingerprint.ts"
 import type { PrimaryChars } from "../PrimaryKey.ts"
-import type { PublicKey } from "./crypto/Cryptos.ts"
+import type { PublicKey } from "./crypto/KeyPair.ts"
 import { base32ToUint8Array, decode, encode, uint8ArrayToBase32Array } from "./Base32.ts"
 import { primaryAlphabet } from "./characters.ts"
 

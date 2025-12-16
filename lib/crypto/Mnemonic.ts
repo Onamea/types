@@ -1,7 +1,7 @@
 import { wordlist } from "@scure/bip39/wordlists/english.js"
 import { generateMnemonic as generateMnemonicBip39, mnemonicToSeedSync } from "@scure/bip39"
 import { HDKey } from "@scure/bip32"
-import type { PrivateKey } from "./Crypto.ts"
+import type { PrivateKey } from "./KeyPair.ts"
 import isString from "../utils/isString.ts"
 import isArray from "../utils/isArray.ts"
 
@@ -27,7 +27,7 @@ export const isMnemonicDisplay = (value: unknown): value is MnemonicDisplay => {
   }
 }
 
-export const toMnemonicDisplay = (mnemonic: Mnemonic): MnemonicDisplay => {
+export const displayMnemonic = (mnemonic: Mnemonic): MnemonicDisplay => {
   return mnemonic.join(" ")
 }
 
@@ -44,7 +44,7 @@ export const generateMnemonic = (length: MnemonicLength = 12): Mnemonic => {
 }
 
 export const mnemonicToPrivateKey = (mnemonic: Mnemonic): PrivateKey => {
-  const mnemonicString = toMnemonicDisplay(mnemonic)
+  const mnemonicString = displayMnemonic(mnemonic)
   const seed = mnemonicToSeedSync(mnemonicString)
   const hdkey = HDKey.fromMasterSeed(seed)
   const privateKey = hdkey.privateKey

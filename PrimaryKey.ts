@@ -1,4 +1,5 @@
-import { type PublicKey, isPrimaryKeyByCryptoName, primaryKeyToPublicKeyForCrypto } from "./lib/crypto/Cryptos.ts"
+import type { PublicKey } from "./lib/crypto/KeyPair.ts"
+import { isPrimaryKeyByCryptoName, primaryKeyToPublicKeyForCrypto } from "./lib/crypto/Cryptos.ts"
 import { type CryptoIndex, type CryptoName, cryptoNames, isCryptoIndex, parseCryptoIndex } from "./lib/crypto/CryptoNames.ts"
 import { type Fingerprint, fingerprintStartsWithFingerprint, isFingerprint, publicKeyToFingerprint } from "./Fingerprint.ts"
 import isString from "./lib/utils/isString.ts"

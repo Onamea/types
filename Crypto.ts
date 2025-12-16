@@ -1,4 +1,5 @@
-import type { KeyPair, PrivateKey, PrivateKeyDisplay, PublicKey, PublicKeyDisplay, Signature, SignatureDisplay } from "./lib/crypto/Cryptos.ts"
+import type { KeyPair, PrivateKey, PrivateKeyDisplay, PublicKey, PublicKeyDisplay } from "./lib/crypto/KeyPair.ts"
+import type { Signature, SignatureDisplay } from "./lib/crypto/Cryptos.ts"
 import { 
   isPublicKeyByCryptoName, 
   displayPublicKeyByCryptoName, 
@@ -17,6 +18,7 @@ import { type NameKey, isNameKey, parseNameKey, toNameKey } from "./NameKey.ts"
 import { type FingerprintedName, type Name, fingerprintedNameBelongsToPrimaryKey, isName, splitFingerprintedName } from "./Name.ts"
 import { type Mnemonic, isMnemonic, mnemonicToPrivateKey } from "./lib/crypto/Mnemonic.ts"
 
+export * from "./lib/crypto/KeyPair.ts"
 export * from "./lib/crypto/Cryptos.ts"
 export * from "./lib/crypto/CryptoNames.ts"
 export * from "./lib/crypto/XPub.ts"

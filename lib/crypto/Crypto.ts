@@ -9,20 +9,11 @@ import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
 import { type HexString, fromHex, isHexString, toHex } from "../Hex.ts"
 import type { XPub } from "./XPub.ts"
-import { type Mnemonic, type MnemonicLength, generateMnemonic, toMnemonicDisplay } from "./Mnemonic.ts"
+import { type MnemonicLength, generateMnemonic, displayMnemonic } from "./Mnemonic.ts"
 import last from "../utils/last.ts"
 import { type Hash, isHash } from "../Hash.ts"
+import type { PublicKey, PublicKeyDisplay, PrivateKey, PrivateKeyDisplay, KeyPair } from "./KeyPair.ts"
 
-export type PublicKey = Uint8Array
-export type PublicKeyDisplay = HexString
-export type PrivateKey = Uint8Array
-export type PrivateKeyDisplay = HexString
-export type KeyPair = {
-  cryptoName: CryptoName
-  publicKey: PublicKey
-  privateKey: PrivateKey
-  mnemonic?: Mnemonic
-}
 export type Signature = Uint8Array
 export type SignatureDisplay = HexString
 
@@ -122,7 +113,7 @@ export const verify = (signatureLength: number, publicKeyLength: number, verify:
 export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: (privKey: Bytes, isCompressed?: boolean) => Bytes, keygen: () => { secretKey: PrivateKey, publicKey: PublicKey }) => (mnemonicLength?: MnemonicLength): KeyPair => {
   if (mnemonicLength) {
     const mnemonic = generateMnemonic(mnemonicLength)
-    const mnemonicString = toMnemonicDisplay(mnemonic)
+    const mnemonicString = displayMnemonic(mnemonic)
     const seed = mnemonicToSeedSync(mnemonicString)
     const hdkey = HDKey.fromMasterSeed(seed)
     const privateKey = hdkey.privateKey

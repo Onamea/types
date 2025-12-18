@@ -1,4 +1,4 @@
-import type { KeyPair, PrivateKey, PrivateKeyDisplay, PublicKey, PublicKeyDisplay } from "./lib/crypto/KeyPair.ts"
+import type { KeyPairDisplay, PrivateKey, PrivateKeyDisplay, PublicKey, PublicKeyDisplay } from "./lib/crypto/KeyPair.ts"
 import type { Signature, SignatureDisplay } from "./lib/crypto/Cryptos.ts"
 import { 
   isPublicKeyByCryptoName, 
@@ -13,10 +13,12 @@ import {
   keyPairFromPrivateKey
 } from "./lib/crypto/Cryptos.ts"
 import { cryptoNames } from "./lib/crypto/CryptoNames.ts"
+import { displayKeyPair } from "./lib/crypto/KeyPair.ts"
 import { publicKeyToPrimaryKey, readCryptoNameFromPrimaryKey } from "./PrimaryKey.ts"
 import { type NameKey, isNameKey, parseNameKey, toNameKey } from "./NameKey.ts"
 import { type FingerprintedName, type Name, fingerprintedNameBelongsToPrimaryKey, isName, splitFingerprintedName } from "./Name.ts"
-import { type Mnemonic, isMnemonic, mnemonicToPrivateKey } from "./lib/crypto/Mnemonic.ts"
+import { type MnemonicDisplay, fromMnemonicDisplay, isMnemonicDisplay, mnemonicToPrivateKey } from "./lib/crypto/Mnemonic.ts"
+import { fromHex } from "./lib/Hex.ts"
 
 export * from "./lib/crypto/KeyPair.ts"
 export * from "./lib/crypto/Cryptos.ts"
@@ -105,8 +107,8 @@ export const isSignatureDisplay = (value: unknown): value is SignatureDisplay =>
   return false
 }
 
-export const identify = async (id: NameKey | Name | FingerprintedName, privateKeyOrMnemonic: PrivateKey | Mnemonic): Promise<[NameKey, KeyPair]> => {
-  const privateKey = isMnemonic(privateKeyOrMnemonic) ? mnemonicToPrivateKey(privateKeyOrMnemonic) : privateKeyOrMnemonic
+export const identify = async (id: NameKey | Name | FingerprintedName, privateKeyOrMnemonic: PrivateKeyDisplay | MnemonicDisplay): Promise<[NameKey, KeyPairDisplay]> => {
+  const privateKey = isMnemonicDisplay(privateKeyOrMnemonic) ? mnemonicToPrivateKey(fromMnemonicDisplay(privateKeyOrMnemonic)) : fromHex(privateKeyOrMnemonic)
   if (isNameKey(id)) {
     const [primaryKey] = parseNameKey(id)
     const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
@@ -115,7 +117,7 @@ export const identify = async (id: NameKey | Name | FingerprintedName, privateKe
     if (keyPairPrimaryKey !== primaryKey) {
       throw new Error(`PrivateKey does not match NameKey: ${ id }`)
     }
-    return [id, keyPair] as const
+    return [id, displayKeyPair(keyPair)] as const
   } else {
     for (const cryptoName of cryptoNames) {
       try {
@@ -124,7 +126,7 @@ export const identify = async (id: NameKey | Name | FingerprintedName, privateKe
         if (await fingerprintedNameBelongsToPrimaryKey(id, primaryKey)) {
           const name = isName(id) ? id : splitFingerprintedName(id)[0]
           const nameKey = toNameKey(name, primaryKey)
-          return [nameKey, keyPair] as const
+          return [nameKey, displayKeyPair(keyPair)] as const
         }
       } catch { continue }
     }

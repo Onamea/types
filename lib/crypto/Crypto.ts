@@ -9,7 +9,7 @@ import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
 import { type HexString, fromHex, isHexString, toHex } from "../Hex.ts"
 import type { XPub } from "./XPub.ts"
-import { type MnemonicLength, generateMnemonic, displayMnemonic } from "./Mnemonic.ts"
+import { type MnemonicLength, type Mnemonic, generateMnemonic, displayMnemonic, mnemonicToPrivateKey } from "./Mnemonic.ts"
 import last from "../utils/last.ts"
 import { type Hash, isHash } from "../Hash.ts"
 import type { PublicKey, PublicKeyDisplay, PrivateKey, PrivateKeyDisplay, KeyPair } from "./KeyPair.ts"
@@ -142,4 +142,10 @@ export const derivePublicKeyFromXPub = (cryptoName: CryptoName) => (xpub: XPub, 
 export const keyPairFromPrivateKey = (cryptoName: CryptoName, getPublicKey: (privKey: Bytes, isCompressed?: boolean) => Bytes) => (privateKey: PrivateKey): KeyPair => {
   const publicKey = getPublicKey(privateKey)
   return { cryptoName, publicKey, privateKey }
+}
+
+export const keyPairFromMnemonic = (keyPairFromPrivateKey: (privateKey: PrivateKey) => KeyPair) => (mnemonic: Mnemonic): KeyPair => {
+  const privateKey = mnemonicToPrivateKey(mnemonic)
+  const keyPair = keyPairFromPrivateKey(privateKey)
+  return { ...keyPair, mnemonic }
 }

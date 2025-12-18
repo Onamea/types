@@ -8,7 +8,7 @@ import type { XPub } from "./XPub.ts"
 import type { PrimaryChars } from "../characters.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
 import type { Hash } from "../Hash.ts"
-import type { MnemonicLength } from "./Mnemonic.ts"
+import type { Mnemonic, MnemonicLength } from "./Mnemonic.ts"
 
 export type { Signature, SignatureDisplay } from "./Crypto.ts"
 
@@ -73,6 +73,9 @@ export const generateKeyPair = async (name: CryptoName, length?: MnemonicLength)
 export const keyPairFromPrivateKey = (name: CryptoName, privateKey: PrivateKey): KeyPair => {
   return cryptos[name].keyPairFromPrivateKey(privateKey)
 } 
+export const keyPairFromMnemonic = (name: CryptoName, mnemonic: Mnemonic): KeyPair => {
+  return cryptos[name].keyPairFromMnemonic(mnemonic)
+}
 export const derivePublicKeyFromXPub = (name: CryptoName, xpub: XPub, index: number): PublicKey => {
   return cryptos[name].derivePublicKeyFromXPub(xpub, index)
 } 

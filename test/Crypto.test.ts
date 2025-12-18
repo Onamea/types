@@ -59,11 +59,12 @@ Deno.test("identify NameKey", async () => {
 
 Deno.test("identify with Mnemonic", async () => {
   const nameKeyMockData = mockData[4].nameKey as NameKey
-  const mnemonic = mockData[4].mnemonic as MnemonicDisplay
+  const mnemonic = mockData[4].mnemonicDisplay as MnemonicDisplay
   const [nameKey, keyPair] = await identify(nameKeyMockData, mnemonic)
   assertEquals(nameKey, nameKeyMockData)
   assertEquals(keyPair.privateKey, mockData[4].privateKeyDisplay)
   assertEquals(keyPair.publicKey, mockData[4].publicKeyDisplay)
+  assertEquals(keyPair.mnemonic, mnemonic)
 
   await assertRejects(async () => await identify(nameKeyMockData, displayMnemonic(generateMnemonic())))
 }) 

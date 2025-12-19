@@ -1,11 +1,11 @@
 import { getPublicKey, hashes } from "@noble/ed25519"
 import { sha512 } from '@noble/hashes/sha512'
 import { cryptoNames } from "./CryptoNames.ts"
-import type { PublicKey, PrivateKey, KeyPair } from "./KeyPair.ts"
+import { type PublicKey, type PrivateKey, type PrivateKeyDisplay, type KeyPairDisplay, fromKeyDisplay, displayKeyPair } from "./KeyPair.ts"
 import type { Signature } from "./Crypto.ts"
 import * as Crypto from "./Crypto.ts"
 import { toPrimaryKeyLength } from "./toPrimaryKeyLength.ts"
-import { fromHex } from "../Hex.ts"
+import { fromHex, isHexString } from "../Hex.ts"
 import { type Hash, isHash } from "../Hash.ts"
 import toBuffer from "../utils/toBuffer.ts"
 
@@ -82,7 +82,7 @@ export const verify = async (hash: Hash, signature: Signature, publicKey: Public
   return isValid
 }
 
-export const generateKeyPair = async (): Promise<KeyPair> => {
+export const generateKeyPair = async (): Promise<KeyPairDisplay> => {
 
   // Generate Ed25519 key pair using WebCrypto
   const keyPair = await crypto.subtle.generateKey(
@@ -99,12 +99,13 @@ export const generateKeyPair = async (): Promise<KeyPair> => {
   const privateKeyRaw = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey)
   const privateKey = new Uint8Array(privateKeyRaw)
 
-  return { cryptoName: NAME, publicKey, privateKey }
+  return displayKeyPair({ cryptoName: NAME, publicKey, privateKey })
 }
 
 const keyPairFromPrivateKey_ = Crypto.keyPairFromPrivateKey(NAME, getPublicKey)
-export const keyPairFromPrivateKey = (privateKey: PrivateKey): KeyPair => {
+export const keyPairFromPrivateKey = (privateKeyDisplay: PrivateKey | PrivateKeyDisplay): KeyPairDisplay => {
+  const privateKey = isHexString(privateKeyDisplay) ? fromKeyDisplay(privateKeyDisplay) : privateKeyDisplay
   const keyPair = keyPairFromPrivateKey_(privateKey.slice(-32))
-  return { ...keyPair, privateKey } // restore full private key
+  return { ...keyPair, privateKey, privateKeyDisplay: displayPrivateKey(privateKey) }
 }
 export const keyPairFromMnemonic = Crypto.keyPairFromMnemonic(keyPairFromPrivateKey)

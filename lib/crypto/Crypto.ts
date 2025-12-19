@@ -12,7 +12,7 @@ import type { XPub } from "./XPub.ts"
 import { type MnemonicLength, type Mnemonic, generateMnemonic, displayMnemonic, mnemonicToPrivateKey } from "./Mnemonic.ts"
 import last from "../utils/last.ts"
 import { type Hash, isHash } from "../Hash.ts"
-import type { PublicKey, PublicKeyDisplay, PrivateKey, PrivateKeyDisplay, KeyPair } from "./KeyPair.ts"
+import { type PublicKey, type PublicKeyDisplay, type PrivateKey, type PrivateKeyDisplay, type KeyPair, type KeyPairDisplay, displayKeyPair } from "./KeyPair.ts"
 
 export type Signature = Uint8Array
 export type SignatureDisplay = HexString
@@ -110,19 +110,21 @@ export const verify = (signatureLength: number, publicKeyLength: number, verify:
   )
 }
 
-export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: (privKey: Bytes, isCompressed?: boolean) => Bytes, keygen: () => { secretKey: PrivateKey, publicKey: PublicKey }) => (mnemonicLength?: MnemonicLength): KeyPair => {
+type GetPublicKey = (privKey: Bytes, isCompressed?: boolean) => Bytes
+type KeyGen = () => { secretKey: PrivateKey, publicKey: PublicKey }
+export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: GetPublicKey, keygen: KeyGen) => (mnemonicLength?: MnemonicLength): KeyPairDisplay => {
   if (mnemonicLength) {
     const mnemonic = generateMnemonic(mnemonicLength)
-    const mnemonicString = displayMnemonic(mnemonic)
-    const seed = mnemonicToSeedSync(mnemonicString)
+    const mnemonicDisplay = displayMnemonic(mnemonic)
+    const seed = mnemonicToSeedSync(mnemonicDisplay)
     const hdkey = HDKey.fromMasterSeed(seed)
-    const privateKey = hdkey.privateKey
+    const { privateKey } = hdkey
     if (!privateKey) throw new Error("Failed to derive private key")
     const publicKey = getPublicKey(privateKey)
-    return { cryptoName, publicKey, privateKey, mnemonic }
+    return displayKeyPair({ cryptoName, publicKey, privateKey, mnemonic })
   } else {
     const { secretKey: privateKey, publicKey } = keygen()
-    return { cryptoName, publicKey, privateKey }
+    return displayKeyPair({ cryptoName, publicKey, privateKey })
   } 
 }
 
@@ -139,13 +141,13 @@ export const derivePublicKeyFromXPub = (cryptoName: CryptoName) => (xpub: XPub, 
   return publicKey
 }
 
-export const keyPairFromPrivateKey = (cryptoName: CryptoName, getPublicKey: (privKey: Bytes, isCompressed?: boolean) => Bytes) => (privateKey: PrivateKey): KeyPair => {
+export const keyPairFromPrivateKey = (cryptoName: CryptoName, getPublicKey: GetPublicKey) => (privateKey: PrivateKey): KeyPairDisplay => {
   const publicKey = getPublicKey(privateKey)
-  return { cryptoName, publicKey, privateKey }
+  return displayKeyPair({ cryptoName, publicKey, privateKey })
 }
 
-export const keyPairFromMnemonic = (keyPairFromPrivateKey: (privateKey: PrivateKey) => KeyPair) => (mnemonic: Mnemonic): KeyPair => {
+export const keyPairFromMnemonic = (keyPairFromPrivateKey: (privateKey: PrivateKey) => KeyPair) => (mnemonic: Mnemonic): KeyPairDisplay => {
   const privateKey = mnemonicToPrivateKey(mnemonic)
   const keyPair = keyPairFromPrivateKey(privateKey)
-  return { ...keyPair, mnemonic }
+  return displayKeyPair({ ...keyPair, mnemonic })
 }

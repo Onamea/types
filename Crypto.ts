@@ -1,4 +1,3 @@
-import type { KeyPairDisplay, PrivateKey, PrivateKeyDisplay, PublicKey, PublicKeyDisplay } from "./lib/crypto/KeyPair.ts"
 import type { Signature, SignatureDisplay } from "./lib/crypto/Cryptos.ts"
 import { 
   isPublicKeyByCryptoName, 
@@ -14,6 +13,7 @@ import {
   keyPairFromMnemonic
 } from "./lib/crypto/Cryptos.ts"
 import { cryptoNames } from "./lib/crypto/CryptoNames.ts"
+import type { KeyPairDisplay, PrivateKey, PrivateKeyDisplay, PublicKey, PublicKeyDisplay } from "./lib/crypto/KeyPair.ts"
 import { displayKeyPair } from "./lib/crypto/KeyPair.ts"
 import { publicKeyToPrimaryKey, readCryptoNameFromPrimaryKey } from "./PrimaryKey.ts"
 import { type NameKey, isNameKey, parseNameKey, toNameKey } from "./NameKey.ts"
@@ -109,7 +109,6 @@ export const isSignatureDisplay = (value: unknown): value is SignatureDisplay =>
 }
 
 export const identify = async (id: NameKey | Name | FingerprintedName, privateKeyOrMnemonic: PrivateKeyDisplay | MnemonicDisplay): Promise<[NameKey, KeyPairDisplay]> => {
-
 
   if (isNameKey(id)) {
     const [primaryKey] = parseNameKey(id)

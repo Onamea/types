@@ -2,13 +2,13 @@ import type { CryptoIndex, CryptoName } from "./CryptoNames.ts"
 import * as Crypto_Ed25519 from "./Crypto_Ed25519.ts"
 import * as Crypto_ECDSA from "./Crypto_ECDSA.ts"
 import * as Crypto_Schnorr from "./Crypto_Schnorr.ts"
-import type { PublicKey, PublicKeyDisplay, PrivateKey, PrivateKeyDisplay, KeyPair } from "./KeyPair.ts"
 import type { Signature, SignatureDisplay } from "./Crypto.ts"
+import { type PublicKey, type PublicKeyDisplay, type PrivateKey, type PrivateKeyDisplay, type KeyPair, fromKeyDisplay } from "./KeyPair.ts"
+import { type Mnemonic, type MnemonicDisplay, type MnemonicLength, fromMnemonicDisplay, isMnemonicDisplay } from "./Mnemonic.ts"
 import type { XPub } from "./XPub.ts"
 import type { PrimaryChars } from "../characters.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
 import type { Hash } from "../Hash.ts"
-import type { Mnemonic, MnemonicLength } from "./Mnemonic.ts"
 
 export type { Signature, SignatureDisplay } from "./Crypto.ts"
 
@@ -70,10 +70,12 @@ export const verify = async (name: CryptoName, hash: Hash, signature: Signature,
 export const generateKeyPair = async (name: CryptoName, length?: MnemonicLength): Promise<KeyPair> => {
   return await cryptos[name].generateKeyPair(length)
 }
-export const keyPairFromPrivateKey = (name: CryptoName, privateKey: PrivateKey): KeyPair => {
+export const keyPairFromPrivateKey = (name: CryptoName, privateKeyDisplay: PrivateKey | PrivateKeyDisplay): KeyPair => {
+  const privateKey = isPrivateKeyDisplayByCryptoName(name, privateKeyDisplay) ? fromKeyDisplay(privateKeyDisplay) : privateKeyDisplay
   return cryptos[name].keyPairFromPrivateKey(privateKey)
 } 
-export const keyPairFromMnemonic = (name: CryptoName, mnemonic: Mnemonic): KeyPair => {
+export const keyPairFromMnemonic = (name: CryptoName, mnemonicDisplay: Mnemonic | MnemonicDisplay): KeyPair => {
+  const mnemonic = isMnemonicDisplay(mnemonicDisplay) ? fromMnemonicDisplay(mnemonicDisplay) : mnemonicDisplay
   return cryptos[name].keyPairFromMnemonic(mnemonic)
 }
 export const derivePublicKeyFromXPub = (name: CryptoName, xpub: XPub, index: number): PublicKey => {

@@ -4,14 +4,14 @@ import {
   isPrivateKeyByCryptoName, 
   sign, 
   verify, 
-  generateKeyPair, 
-  keyPairFromPrivateKey, 
   isSignatureByCryptoName, 
   isPrimaryKeyByCryptoName, 
   derivePublicKeyFromXPub, 
   isPublicKeyDisplayByCryptoName, 
   isPrivateKeyDisplayByCryptoName,
-  isSignatureDisplayByCryptoName
+  isSignatureDisplayByCryptoName,
+  generateKeyPair,
+  keyPairFromPrivateKey
 } from "../../../lib/crypto/Cryptos.ts"
 import { displaySignatureByCryptoName } from "../../../Crypto.ts"
 import mockData from "../../data.mock.ts"

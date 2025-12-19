@@ -48,23 +48,23 @@ Deno.test("isSignatureDisplay, displaySignature", () => {
 Deno.test("identify NameKey", async () => {
 
   const nameKeyMockData = toNameKey(mockData[0].name, mockData[0].primaryKey)
-  const privateKey = displayPrivateKey(mockData[0].privateKey)
-  const [nameKey, keyPair] = await identify(nameKeyMockData, privateKey)
+  const privateKeyDisplay = displayPrivateKey(mockData[0].privateKey)
+  const [nameKey, keyPair] = await identify(nameKeyMockData, privateKeyDisplay)
   assertEquals(nameKey, nameKeyMockData)
-  assertEquals(keyPair.privateKey, privateKey)
-  assertEquals(keyPair.publicKey, displayPublicKey(mockData[0].publicKey))
+  assertEquals(keyPair.privateKeyDisplay, privateKeyDisplay)
+  assertEquals(keyPair.publicKeyDisplay, displayPublicKey(mockData[0].publicKey))
 
   await assertRejects(async () => await identify(nameKeyMockData, displayPrivateKey(mockData[1].privateKey)))
 }) 
 
 Deno.test("identify with Mnemonic", async () => {
   const nameKeyMockData = mockData[4].nameKey as NameKey
-  const mnemonic = mockData[4].mnemonicDisplay as MnemonicDisplay
-  const [nameKey, keyPair] = await identify(nameKeyMockData, mnemonic)
+  const mnemonicDisplay = mockData[4].mnemonicDisplay as MnemonicDisplay
+  const [nameKey, keyPair] = await identify(nameKeyMockData, mnemonicDisplay)
   assertEquals(nameKey, nameKeyMockData)
-  assertEquals(keyPair.privateKey, mockData[4].privateKeyDisplay)
-  assertEquals(keyPair.publicKey, mockData[4].publicKeyDisplay)
-  assertEquals(keyPair.mnemonic, mnemonic)
+  assertEquals(keyPair.privateKeyDisplay, mockData[4].privateKeyDisplay)
+  assertEquals(keyPair.publicKeyDisplay, mockData[4].publicKeyDisplay)
+  assertEquals(keyPair.mnemonicDisplay, mnemonicDisplay)
 
   await assertRejects(async () => await identify(nameKeyMockData, displayMnemonic(generateMnemonic())))
 }) 
@@ -73,8 +73,8 @@ Deno.test("identify name", async () => {
   const nameKeyMockData = toNameKey(mockData[0].name, mockData[0].primaryKey)
   const [nameKey, keyPair] = await identify(mockData[0].name, displayPrivateKey(mockData[0].privateKey))
   assertEquals(nameKey, nameKeyMockData)
-  assertEquals(keyPair.privateKey, displayPrivateKey(mockData[0].privateKey))
-  assertEquals(keyPair.publicKey, displayPublicKey(mockData[0].publicKey))
+  assertEquals(keyPair.privateKeyDisplay, displayPrivateKey(mockData[0].privateKey))
+  assertEquals(keyPair.publicKeyDisplay, displayPublicKey(mockData[0].publicKey))
 })
 
 Deno.test("identify FingerprintedName", async () => {
@@ -82,8 +82,8 @@ Deno.test("identify FingerprintedName", async () => {
   const [fingerprintedName] = await primaryKeyToFingerprintedName(mockData[0].primaryKey, mockData[0].name)
   const [nameKey, keyPair] = await identify(fingerprintedName, displayPrivateKey(mockData[0].privateKey))
   assertEquals(nameKey, nameKeyMockData)
-  assertEquals(keyPair.privateKey, displayPrivateKey(mockData[0].privateKey))
-  assertEquals(keyPair.publicKey, displayPublicKey(mockData[0].publicKey))
+  assertEquals(keyPair.privateKeyDisplay, displayPrivateKey(mockData[0].privateKey))
+  assertEquals(keyPair.publicKeyDisplay, displayPublicKey(mockData[0].publicKey))
 
   await assertRejects(async () => await identify(fingerprintedName, displayPrivateKey(mockData[1].privateKey)))
 })

@@ -3,7 +3,7 @@ import * as Crypto_Ed25519 from "./Crypto_Ed25519.ts"
 import * as Crypto_ECDSA from "./Crypto_ECDSA.ts"
 import * as Crypto_Schnorr from "./Crypto_Schnorr.ts"
 import type { Signature, SignatureDisplay } from "./Crypto.ts"
-import { type PublicKey, type PublicKeyDisplay, type PrivateKey, type PrivateKeyDisplay, type KeyPair, fromKeyDisplay } from "./KeyPair.ts"
+import { type PublicKey, type PublicKeyDisplay, type PrivateKey, type PrivateKeyDisplay, type KeyPairDisplay, fromKeyDisplay } from "./KeyPair.ts"
 import { type Mnemonic, type MnemonicDisplay, type MnemonicLength, fromMnemonicDisplay, isMnemonicDisplay } from "./Mnemonic.ts"
 import type { XPub } from "./XPub.ts"
 import type { PrimaryChars } from "../characters.ts"
@@ -67,14 +67,14 @@ export const sign = async (name: CryptoName, hash: Hash, privateKey: PrivateKey)
 export const verify = async (name: CryptoName, hash: Hash, signature: Signature, publicKey: PublicKey): Promise<boolean> => {
   return await cryptos[name].verify(hash, signature, publicKey)
 }
-export const generateKeyPair = async (name: CryptoName, length?: MnemonicLength): Promise<KeyPair> => {
+export const generateKeyPair = async (name: CryptoName, length?: MnemonicLength): Promise<KeyPairDisplay> => {
   return await cryptos[name].generateKeyPair(length)
 }
-export const keyPairFromPrivateKey = (name: CryptoName, privateKeyDisplay: PrivateKey | PrivateKeyDisplay): KeyPair => {
+export const keyPairFromPrivateKey = (name: CryptoName, privateKeyDisplay: PrivateKey | PrivateKeyDisplay): KeyPairDisplay => {
   const privateKey = isPrivateKeyDisplayByCryptoName(name, privateKeyDisplay) ? fromKeyDisplay(privateKeyDisplay) : privateKeyDisplay
   return cryptos[name].keyPairFromPrivateKey(privateKey)
 } 
-export const keyPairFromMnemonic = (name: CryptoName, mnemonicDisplay: Mnemonic | MnemonicDisplay): KeyPair => {
+export const keyPairFromMnemonic = (name: CryptoName, mnemonicDisplay: Mnemonic | MnemonicDisplay): KeyPairDisplay => {
   const mnemonic = isMnemonicDisplay(mnemonicDisplay) ? fromMnemonicDisplay(mnemonicDisplay) : mnemonicDisplay
   return cryptos[name].keyPairFromMnemonic(mnemonic)
 }

@@ -18,13 +18,27 @@ export type KeyPairDisplay = KeyPair & {
   mnemonicDisplay?: MnemonicDisplay
 }
 
-export const displayKey = toHex
-export const fromKeyDisplay = fromHex
+export const displayPublicKey = (publicKey: PublicKey): PublicKeyDisplay => {
+  return toHex(publicKey)
+}
+
+export const displayPrivateKey = (privateKey: PrivateKey): PrivateKeyDisplay => {
+  return toHex(privateKey)
+}
+
+export const fromPublicKeyDisplay = (publicKeyDisplay: PublicKeyDisplay): PublicKey => {
+  return fromHex(publicKeyDisplay)
+}
+
+export const fromPrivateKeyDisplay = (privateKeyDisplay: PrivateKeyDisplay): PrivateKey => {
+  return fromHex(privateKeyDisplay)
+} 
 
 export const displayKeyPair = (keyPair: KeyPair): KeyPairDisplay => {
-  const mnemonicDisplay = keyPair.mnemonic !== undefined ? displayMnemonic(keyPair.mnemonic) : undefined
-  const publicKeyDisplay = displayKey(keyPair.publicKey)
-  const privateKeyDisplay = displayKey(keyPair.privateKey)
+  const { mnemonic, publicKey, privateKey } = keyPair
+  const mnemonicDisplay = mnemonic !== undefined ? displayMnemonic(mnemonic) : undefined
+  const publicKeyDisplay = displayPublicKey(publicKey)
+  const privateKeyDisplay = displayPrivateKey(privateKey)
   return {
     ...keyPair,
     publicKeyDisplay,
@@ -32,3 +46,5 @@ export const displayKeyPair = (keyPair: KeyPair): KeyPairDisplay => {
     mnemonicDisplay
   }
 }
+
+

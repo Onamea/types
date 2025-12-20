@@ -3,7 +3,7 @@ import * as Crypto_Ed25519 from "./Crypto_Ed25519.ts"
 import * as Crypto_ECDSA from "./Crypto_ECDSA.ts"
 import * as Crypto_Schnorr from "./Crypto_Schnorr.ts"
 import type { Signature, SignatureDisplay } from "./Crypto.ts"
-import { type PublicKey, type PublicKeyDisplay, type PrivateKey, type PrivateKeyDisplay, type KeyPairDisplay, fromKeyDisplay } from "./KeyPair.ts"
+import { type PublicKey, type PublicKeyDisplay, type PrivateKey, type PrivateKeyDisplay, type KeyPairDisplay, fromPrivateKeyDisplay } from "./KeyPair.ts"
 import { type Mnemonic, type MnemonicDisplay, type MnemonicLength, fromMnemonicDisplay, isMnemonicDisplay } from "./Mnemonic.ts"
 import type { XPub } from "./XPub.ts"
 import type { PrimaryChars } from "../characters.ts"
@@ -71,7 +71,7 @@ export const generateKeyPair = async (name: CryptoName, length?: MnemonicLength)
   return await cryptos[name].generateKeyPair(length)
 }
 export const keyPairFromPrivateKey = (name: CryptoName, privateKeyDisplay: PrivateKey | PrivateKeyDisplay): KeyPairDisplay => {
-  const privateKey = isPrivateKeyDisplayByCryptoName(name, privateKeyDisplay) ? fromKeyDisplay(privateKeyDisplay) : privateKeyDisplay
+  const privateKey = isPrivateKeyDisplayByCryptoName(name, privateKeyDisplay) ? fromPrivateKeyDisplay(privateKeyDisplay) : privateKeyDisplay
   return cryptos[name].keyPairFromPrivateKey(privateKey)
 } 
 export const keyPairFromMnemonic = (name: CryptoName, mnemonicDisplay: Mnemonic | MnemonicDisplay): KeyPairDisplay => {

@@ -1,7 +1,7 @@
 import { getPublicKey, hashes } from "@noble/ed25519"
 import { sha512 } from '@noble/hashes/sha512'
 import { cryptoNames } from "./CryptoNames.ts"
-import { type PublicKey, type PrivateKey, type PrivateKeyDisplay, type KeyPairDisplay, fromKeyDisplay, displayKeyPair } from "./KeyPair.ts"
+import { type PublicKey, type PrivateKey, type PrivateKeyDisplay, type KeyPairDisplay, fromPrivateKeyDisplay, displayKeyPair } from "./KeyPair.ts"
 import type { Signature } from "./Crypto.ts"
 import * as Crypto from "./Crypto.ts"
 import { toPrimaryKeyLength } from "./toPrimaryKeyLength.ts"
@@ -104,7 +104,7 @@ export const generateKeyPair = async (): Promise<KeyPairDisplay> => {
 
 const keyPairFromPrivateKey_ = Crypto.keyPairFromPrivateKey(NAME, getPublicKey)
 export const keyPairFromPrivateKey = (privateKeyDisplay: PrivateKey | PrivateKeyDisplay): KeyPairDisplay => {
-  const privateKey = isHexString(privateKeyDisplay) ? fromKeyDisplay(privateKeyDisplay) : privateKeyDisplay
+  const privateKey = isHexString(privateKeyDisplay) ? fromPrivateKeyDisplay(privateKeyDisplay) : privateKeyDisplay
   const keyPair = keyPairFromPrivateKey_(privateKey.slice(-32))
   return { ...keyPair, privateKey, privateKeyDisplay: displayPrivateKey(privateKey) }
 }

@@ -193,9 +193,9 @@ export const buildIdentityFromOperations = async (operations: Operations, id: Id
   */
 
   const [primaryKey, name] = parseNameKey(id)
-  const publicKeyBytes = primaryKeyToPublicKey(primaryKey)
-  const fingerprint = await publicKeyToFingerprint(publicKeyBytes)
-  const publicKey = displayPublicKey(publicKeyBytes)
+  const publicKey = primaryKeyToPublicKey(primaryKey)
+  const fingerprint = await publicKeyToFingerprint(publicKey)
+  const publicKeyDisplay = displayPublicKey(publicKey)
   const fingerprintDisplay = displayFingerprint(fingerprint)
 
   const subKeys = getSubKeysFromTree(tree)
@@ -204,11 +204,12 @@ export const buildIdentityFromOperations = async (operations: Operations, id: Id
   return { 
     ...item,
     id,
-    publicKey, 
     primaryKey, 
     name, 
     fingerprint, 
     fingerprintDisplay, 
+    publicKey, 
+    publicKeyDisplay,
     subKeys, 
     referents,
     operations 

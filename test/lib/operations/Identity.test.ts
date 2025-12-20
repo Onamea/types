@@ -5,7 +5,7 @@ import { toNameKey } from "../../../NameKey.ts";
 import { createCreateOperation } from "../../../lib/operations/Operation.ts"
 import { buildIdentityFromOperations } from "../../../lib/operations/Operations.ts"
 import { displayPublicKeyByCryptoName } from "../../../Crypto.ts"
-import identity from "./identity.mock.json" with { type: "json" }
+import identityMock from "./identity.mock.json" with { type: "json" }
 
 Deno.test("isItem", async () => {
   assertFalse(isItem({}))
@@ -23,7 +23,8 @@ Deno.test("isIdentity", () => {
   const id = toNameKey(mockData[0].name, mockData[0].primaryKey)
   const identity = { 
     ...mockData[0], 
-    publicKey: displayPublicKeyByCryptoName(mockData[0].cryptoName, mockData[0].publicKey), 
+    publicKey: mockData[0].publicKey, 
+    publicKeyDisplay: displayPublicKeyByCryptoName(mockData[0].cryptoName, mockData[0].publicKey), 
     id, 
     body: "Sample body", 
     tombstone: false, 
@@ -34,6 +35,10 @@ Deno.test("isIdentity", () => {
 })
 
 Deno.test("isIdentity mock data", () => {
+  const identity = {
+    ...identityMock,
+    publicKey: new Uint8Array(identityMock.publicKey)
+  }
   assert(isIdentity(identity))
 })
 

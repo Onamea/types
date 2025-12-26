@@ -1,8 +1,8 @@
-import { isPrimaryKey, readCryptoNameFromPrimaryKey, type PrimaryKey } from "../../PrimaryKey.ts"
-import { isName, type Name } from "../../Name.ts"
-import { isNameKey, type NameKey } from "../../NameKey.ts"
-import { isFingerprint, isFingerprintDisplay, type Fingerprint, type FingerprintDisplay } from "../../Fingerprint.ts"
-import { type PublicKey, type PublicKeyDisplay, isPublicKeyByCryptoName, isPublicKeyDisplayByCryptoName } from "../../Crypto.ts"
+import { type PrimaryKey, isPrimaryKey, readCryptoNameFromPrimaryKey,  } from "../../PrimaryKey.ts"
+import { type Name, isName } from "../../Name.ts"
+import { type NameKey, isNameKey } from "../../NameKey.ts"
+import { type FingerprintDisplay, isFingerprintDisplay } from "../../Fingerprint.ts"
+import { type PublicKeyDisplay, isPublicKeyDisplayByCryptoName } from "../../Crypto.ts"
 import type { Operations } from "./Operation.ts"
 import { areOperations, buildItemFromOperations, buildIdentityFromOperations } from "./Operations.ts"
 import isObject from "../utils/isObject.ts"
@@ -41,9 +41,7 @@ export type Identity = Item & {
   id: NameKey
   primaryKey: PrimaryKey
   name: Name
-  fingerprint: Fingerprint
   fingerprintDisplay: FingerprintDisplay
-  publicKey: PublicKey
   publicKeyDisplay: PublicKeyDisplay
   subKeys: IdentityKeys
   referents?: IdentityKeys
@@ -85,15 +83,13 @@ export const validateItem = (item: Item): boolean => {
 export const isIdentity = (value: unknown): value is Identity => {
   if (isObject(value) === false) return false
   if (isItem(value) === false) return false
-  const { id, primaryKey, name, fingerprint, fingerprintDisplay, publicKey, publicKeyDisplay, subKeys, referents } = value as Identity
+  const { id, primaryKey, name, fingerprintDisplay, publicKeyDisplay, subKeys, referents } = value as Identity
   if (isPrimaryKey(primaryKey) === false) return false
   const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   return (
     isNameKey(id) &&
     isName(name) &&
-    isFingerprint(fingerprint) &&
     isFingerprintDisplay(fingerprintDisplay) &&
-    isPublicKeyByCryptoName(cryptoName, publicKey) &&
     isPublicKeyDisplayByCryptoName(cryptoName, publicKeyDisplay) &&
     areIdentityKeys(subKeys) &&
     (referents === undefined || areIdentityKeys(referents))

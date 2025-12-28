@@ -10,7 +10,7 @@ import isString from "./lib/utils/isString.ts"
 export type Fingerprint = Base32Array
 export type FingerprintDisplay = string
 
-export const parseFingerprint = (str: FingerprintDisplay): Fingerprint => {
+export const fromFingerprintDisplay = (str: FingerprintDisplay): Fingerprint => {
   const characters = splitEmojiString(str)
   return characters.map(char => {
     return getFingerprintIndex(char)
@@ -61,7 +61,7 @@ export const sliceFingerprint = (fingerprint: Fingerprint, length?: number): Fin
 export const isFingerprintDisplay = (value: unknown): value is FingerprintDisplay => {
   if (isString(value) === false) return false
   try {
-    parseFingerprint(value)
+    fromFingerprintDisplay(value)
     return true
   } catch {
     return false
@@ -81,7 +81,7 @@ export const displayFingerprint = (fingerprint: Fingerprint): FingerprintDisplay
 
 export const normalizeFingerprintDisplay = (fingerprintDisplay: FingerprintDisplay): FingerprintDisplay => {
   try {
-    return displayFingerprint(parseFingerprint(fingerprintDisplay))
+    return displayFingerprint(fromFingerprintDisplay(fingerprintDisplay))
   } catch {
     throw new Error("Invalid FingerprintDisplay")
   }

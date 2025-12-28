@@ -10,7 +10,7 @@ import {
   fingerprintStartsWithFingerprint, 
   getFingerprintLength, 
   normalizeFingerprintDisplay, 
-  parseFingerprint, 
+  fromFingerprintDisplay, 
   sliceFingerprint 
 } from "./Fingerprint.ts"
 import { nameRegex, nameStartRegex } from "./lib/characters.ts"
@@ -46,35 +46,37 @@ export const toPrimaryName = (name: Name) : PrimaryName => {
   return nameToPrimaryChars(name)
 }
 
-export const splitFingerprintedName = (fingerprintedName: FingerprintedName): [Name, FingerprintDisplay, Fingerprint] => {
+export const parseFingerprintedName = (fingerprintedName: FingerprintedName): [Name, FingerprintDisplay, Fingerprint] => {
   const match = fingerprintedName.match(nameStartRegex)
   if (match === null) {
-    throw new Error("Invalid fingerprinted name")
+    throw new Error("Invalid FingerprintedName")
   }
   const name = match[0]
-  if (!isName(name)) {
-    throw new Error("Invalid fingerprinted name")
+  if (isName(name) === false) {
+    throw new Error("Invalid FingerprintedName")
   }
   const fingerprintDisplay = fingerprintedName.slice(name.length)
   if (fingerprintDisplay.length === 0) {
-    throw new Error("Invalid fingerprinted name")
+    throw new Error("Invalid FingerprintedName")
   }
-  const fingerprint = parseFingerprint(fingerprintDisplay)
+  const fingerprint = fromFingerprintDisplay(fingerprintDisplay)
   return [name, fingerprintDisplay, fingerprint]
 }
 
 export const isFingerprintedName = (value: unknown): value is FingerprintedName => {
   if (isString(value)) {
     try {
-      splitFingerprintedName(value)
+      parseFingerprintedName(value)
       return true
-    } catch { /**/ }
+    } catch { 
+      return false
+    }
   }
   return false
 }
 
 export const isAcceptedName = (n: Name | FingerprintedName, l = MIN_NAME_LENGTH): boolean => {
-  const name = isFingerprintedName(n) ? splitFingerprintedName(n)[0] : n
+  const name = isFingerprintedName(n) ? parseFingerprintedName(n)[0] : n
   return name.length >= l
 }
 
@@ -83,7 +85,7 @@ export const isNameOrFingerprintedName = (value: unknown): value is Name | Finge
 }
 
 export const analyzeFingerprintedName = (fingerprintedName: FingerprintedName): AnalyzedName => {
-  const [name, fingerprintDisplay, fingerprint] = splitFingerprintedName(fingerprintedName)
+  const [name, fingerprintDisplay, fingerprint] = parseFingerprintedName(fingerprintedName)
   const nameLength = name.length
   const fingerprintDisplayNormalized = normalizeFingerprintDisplay(fingerprintDisplay)
   const fingerprintLength = getFingerprintLength(fingerprint)
@@ -97,7 +99,7 @@ export const nameBelongsToPrimaryKey = (name: Name, primaryKey: PrimaryKey): boo
 
 export const fingerprintedNameBelongsToPrimaryKey = async (name: Name | FingerprintedName, primaryKey: PrimaryKey): Promise<boolean> => {
   if (isFingerprintedName(name)) {
-    const [n,, f] = splitFingerprintedName(name)
+    const [n,, f] = parseFingerprintedName(name)
     const fingerprint = await primaryKeyToFingerprint(primaryKey)
     return primaryKey.startsWith(nameToPrimaryChars(n)) && fingerprintStartsWithFingerprint(fingerprint, f)
   } else {

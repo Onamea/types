@@ -17,7 +17,7 @@ import type { KeyPairDisplay, PrivateKey, PrivateKeyDisplay, PublicKey, PublicKe
 import { displayKeyPair } from "./lib/crypto/KeyPair.ts"
 import { publicKeyToPrimaryKey, readCryptoNameFromPrimaryKey } from "./PrimaryKey.ts"
 import { type NameKey, isNameKey, parseNameKey, toNameKey } from "./NameKey.ts"
-import { type FingerprintedName, type Name, fingerprintedNameBelongsToPrimaryKey, isName, splitFingerprintedName } from "./Name.ts"
+import { type FingerprintedName, type Name, fingerprintedNameBelongsToPrimaryKey, isName, parseFingerprintedName } from "./Name.ts"
 import { type MnemonicDisplay, fromMnemonicDisplay, isMnemonicDisplay } from "./lib/crypto/Mnemonic.ts"
 import { fromHex } from "./lib/Hex.ts"
 
@@ -129,7 +129,7 @@ export const identify = async (id: NameKey | Name | FingerprintedName, privateKe
           keyPairFromPrivateKey(cryptoName, fromHex(privateKeyOrMnemonic))
         const primaryKey = publicKeyToPrimaryKey(cryptoName, keyPair.publicKey)
         if (await fingerprintedNameBelongsToPrimaryKey(id, primaryKey)) {
-          const name = isName(id) ? id : splitFingerprintedName(id)[0]
+          const name = isName(id) ? id : parseFingerprintedName(id)[0]
           const nameKey = toNameKey(name, primaryKey)
           return [nameKey, displayKeyPair(keyPair)] as const
         }

@@ -7,7 +7,7 @@ import {
   analyzeFingerprintedName, 
   nameBelongsToPrimaryKey, 
   toPrimaryName,
-  splitFingerprintedName,
+  parseFingerprintedName,
   primaryKeyToFingerprintedName,
   fingerprintedNameBelongsToPrimaryKey
 } from "../Name.ts"
@@ -63,14 +63,14 @@ Deno.test("isNameOrFingerprintedName", () => {
   assertFalse(isNameOrFingerprintedName("😀"))
 })
 
-Deno.test("splitFingerprintedName", () => {
-  const [name, fingerprintDisplay] = splitFingerprintedName("Mike😀")
+Deno.test("parseFingerprintedName", () => {
+  const [name, fingerprintDisplay] = parseFingerprintedName("Mike😀")
   assertEquals(name, "Mike")
   assertEquals(fingerprintDisplay, "😀")
-  assertThrows(() => splitFingerprintedName("Mike"))
-  assertThrows(() => splitFingerprintedName("$"))
-  assertThrows(() => splitFingerprintedName("$😀"))
-  assertThrows(() => splitFingerprintedName(""))
+  assertThrows(() => parseFingerprintedName("Mike"))
+  assertThrows(() => parseFingerprintedName("$"))
+  assertThrows(() => parseFingerprintedName("$😀"))
+  assertThrows(() => parseFingerprintedName(""))
 })
 
 Deno.test("analyzeFingerprintedName", () => {

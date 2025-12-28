@@ -9,13 +9,13 @@ import {
   isFingerprintDisplay, 
   isNormalizedFingerprintDisplay, 
   normalizeFingerprintDisplay, 
-  parseFingerprint, 
+  fromFingerprintDisplay, 
   sliceFingerprint 
 } from "../Fingerprint.ts"
 
-Deno.test("parseFingerprint", () => {
-  assertEquals(parseFingerprint("😀"), [0])
-  assertEquals(parseFingerprint("⏰😀☂️☔️❤"), [31, 0, 27, 27, 3])
+Deno.test("fromFingerprintDisplay", () => {
+  assertEquals(fromFingerprintDisplay("😀"), [0])
+  assertEquals(fromFingerprintDisplay("⏰😀☂️☔️❤"), [31, 0, 27, 27, 3])
 })
 
 Deno.test("isFingerprint", () => {

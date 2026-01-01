@@ -177,11 +177,11 @@ export const buildItemFromOperations = (operations: Operations, id: Id, buildRel
   return { id, body, tombstone, operations: itemOperations, relations }
 }
 
-export const buildIdentityFromOperations = async (operations: Operations, id: Identity["id"]): Promise<Identity> => {
+export const buildIdentityFromOperations = async (operations: Operations, id: Identity["id"], buildRelations = false): Promise<Identity> => {
   
   const uniqueOperations = filterDuplicateOperations(operations)
   const identityOperations = filterOperationsById(uniqueOperations, id)
-  const item = buildItemFromOperations(identityOperations, id)
+  const item = buildItemFromOperations(identityOperations, id, buildRelations)
 
   const { tree } = buildOperationTree(identityOperations)
 

@@ -109,6 +109,16 @@ const filterRevertedOperations = (operations: Operations): Operations => {
   return operations.filter(operation => revertOperationHashes.includes(operation.hash) === false)
 }
 
+export const operationsIncludeOperation = (operations: Operations, hash: Hash): boolean => {
+  try {
+    const { tree } = buildOperationTree(operations)
+    const treeOperations = flattenOperationTree(tree)
+    return treeOperations.some(operation => operation.hash === hash)
+  } catch {
+    return false
+  }
+}
+
 export const getLatestHashFromOperations = (operations: Operations, operationType: OperationName | OperationName[] = ["CREATE", "SET"]): Hash | undefined => {
   const operationTypes = toArray(operationType)
   const { tree } = buildOperationTree(operations)
@@ -118,6 +128,45 @@ export const getLatestHashFromOperations = (operations: Operations, operationTyp
     return operationTypes.includes(operation.type)
   })
   return previousOperation?.hash
+}
+
+export const getPreviousHash = (operations: Operations, operationName: Omit<OperationName, "CREATE">, operationHash?: Hash): Hash | undefined => {
+  const { tree } = buildOperationTree(operations)
+  const treeOperations = flattenOperationTree(tree)
+  const createOperation = treeOperations.find(isCreateOperation)!
+  switch (operationName) {
+    case "SET": 
+    case "DELETE": 
+      return getLatestHashFromOperations(operations, ["CREATE", "SET"])
+    case "GRANT":
+    case "VOUCH":
+    case "RELATE":
+      return createOperation.hash
+    case "REVOKE":
+    case "DENOUNCE":
+    case "UNRELATE":
+    case "REVERT": {
+      if (operationHash === undefined) {
+        throw new Error(`${operationName} operation requires operationHash parameter`)
+      }
+      const previousOperation = treeOperations.find(({ hash }) => hash === operationHash)
+      if (previousOperation === undefined) {
+        throw new Error(`Operation with hash ${ operationHash } not found`)
+      }
+      if (operationName === "REVOKE" && isGrantOperation(previousOperation) === false) {
+        throw new Error(`Operation with hash ${ operationHash } is not a GRANT operation`)
+      } 
+      if (operationName === "DENOUNCE" && isVouchOperation(previousOperation) === false) {
+        throw new Error(`Operation with hash ${ operationHash } is not a VOUCH operation`)
+      } 
+      if (operationName === "UNRELATE" && isRelateOperation(previousOperation) === false) {
+        throw new Error(`Operation with hash ${ operationHash } is not a RELATE operation`)
+      } 
+      return operationHash
+    }
+    default:
+      throw new Error(`Unknown operation name: ${operationName}`)
+  }
 }
 
 const getBodyFromTree = (tree: OperationTree): string | undefined => {

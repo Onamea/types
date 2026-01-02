@@ -1,8 +1,8 @@
-import { assertEquals, assertThrows } from "@std/assert"
+import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts"
 import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRevokeOperation, createRelateOperation, createRevertOperation, createSetOperation, createUnrelateOperation, createVouchOperation } from "../../../lib/operations/Operation.ts"
-import { buildIdentityFromOperations, buildItemFromOperations, buildOperationTree, flattenOperationTree, getLatestHashFromOperations } from "../../../lib/operations/Operations.ts"
+import { buildIdentityFromOperations, buildItemFromOperations, buildOperationTree, flattenOperationTree, getLatestHashFromOperations, getPreviousHash, operationsIncludeOperation } from "../../../lib/operations/Operations.ts"
 
 const primaryKey = mockData[0]!.primaryKey
 const name = mockData[0]!.name
@@ -32,6 +32,11 @@ Deno.test("buildOperationTree with conflicting operation", async () => {
 Deno.test("flattenTree", () => {
   const { tree } = buildOperationTree([createOperation, setOperation, deleteOperation])
   assertEquals(flattenOperationTree(tree), [createOperation, setOperation, deleteOperation])
+})
+
+Deno.test("operationsIncludeOperation", () => {
+  assert(operationsIncludeOperation([createOperation, setOperation, deleteOperation], setOperation.hash))
+  assertFalse(operationsIncludeOperation([createOperation, setOperation], deleteOperation.hash))
 })
 
 Deno.test("buildIdentityFromOperations", async () => {
@@ -103,4 +108,25 @@ Deno.test("getLatestHash", () => {
   const operations = [createOperation, setOperation, deleteOperation]
   const hash = getLatestHashFromOperations(operations)
   assertEquals(hash, setOperation.hash)
+})
+
+Deno.test("getPreviousHash SET", () => {
+  const operations = [createOperation, setOperation]
+  const hash = getPreviousHash(operations, "SET")
+  assertEquals(hash, setOperation.hash)
+})
+
+Deno.test("getPreviousHash RELATE", async () => {
+  const relationId = "id-3" 
+  const relateOperation = await createRelateOperation(nameKey, createOperation.hash, relationId)
+  const operations = [createOperation, relateOperation]
+  const hash = getPreviousHash(operations, "UNRELATE", relateOperation.hash)
+  assertEquals(hash, relateOperation.hash)
+})
+
+Deno.test("getPreviousHash REVOKE", async () => {
+  const grantOperation = await createGrantOperation(nameKey, createOperation.hash, mockData[1]!.primaryKey)
+  const operations = [createOperation, grantOperation]
+  const hash = getPreviousHash(operations, "REVOKE", grantOperation.hash)
+  assertEquals(hash, grantOperation.hash)
 })

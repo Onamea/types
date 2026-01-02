@@ -34,7 +34,7 @@ export const uint8ArrayToBase32Array = (input: Uint8Array): Base32Array => {
 
   for (let i = 0; i < input.length; i++) {
     // Add current byte to our bit buffer
-    value = (value << 8) | input[i]
+    value = (value << 8) | input[i]!
     bits += 8
 
     // Extract 5-bit chunks while we have enough bits
@@ -63,7 +63,7 @@ export const base32ToUint8Array = (input: Base32Array): Uint8Array => {
 
   for (let i = 0; i < input.length; i++) {
     // Add current 5-bit value to our bit buffer
-    value = (value << 5) | (input[i] & 0x1F)
+    value = (value << 5) | (input[i]! & 0x1F)
     bits += 5
 
     // Extract 8-bit chunks while we have enough bits

@@ -26,7 +26,7 @@ export const readCryptoIndexFromPrimaryKey = (primaryKey: PrimaryKey): CryptoInd
 
 export const readCryptoNameFromPrimaryKey = (primaryKey: PrimaryKey): CryptoName => {
   const index = readCryptoIndexFromPrimaryKey(primaryKey)
-  const name = cryptoNames[index]
+  const name = cryptoNames[index]!
   if (isPrimaryKeyByCryptoName(name, primaryKey) === false) {
     throw new Error("Invalid PrimaryKey")
   }

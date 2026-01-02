@@ -20,11 +20,11 @@ Deno.test("isItem", async () => {
 
 Deno.test("isIdentity", () => {
   assertFalse(isIdentity({}))
-  const id = toNameKey(mockData[0].name, mockData[0].primaryKey)
+  const id = toNameKey(mockData[0]!.name, mockData[0]!.primaryKey)
   const identity = { 
-    ...mockData[0], 
-    publicKey: mockData[0].publicKey, 
-    publicKeyDisplay: displayPublicKeyByCryptoName(mockData[0].cryptoName, mockData[0].publicKey), 
+    ...mockData[0]!, 
+    publicKey: mockData[0]!.publicKey, 
+    publicKeyDisplay: displayPublicKeyByCryptoName(mockData[0]!.cryptoName, mockData[0]!.publicKey), 
     id, 
     body: "Sample body", 
     tombstone: false, 
@@ -43,7 +43,7 @@ Deno.test("isIdentity mock data", () => {
 })
 
 Deno.test("validateIdentity", async () => {
-  const id = toNameKey(mockData[0].name, mockData[0].primaryKey)
+  const id = toNameKey(mockData[0]!.name, mockData[0]!.primaryKey)
   const createOperation = await createCreateOperation(id)
   const identity = await buildIdentityFromOperations(
     [createOperation],

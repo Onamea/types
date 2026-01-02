@@ -68,7 +68,7 @@ export const buildOperationTree = (operations: Operations): { tree: OperationTre
   if (createOperations.length > 1) {
     throw new Error("Multiple CREATE operations")
   }
-  const createOperation = createOperations[0]
+  const createOperation = createOperations[0]!
 
   const buildTree = (parentOperation: Operation, operations: Operations): { tree: OperationTree, leftOver: Operations } => {
 

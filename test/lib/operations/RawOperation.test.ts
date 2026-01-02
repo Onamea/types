@@ -6,8 +6,8 @@ import { toNameKey } from "../../../NameKey.ts"
 
 Deno.test("parseOperation", async () => {
 
-  const primaryKey = mockData[0].primaryKey
-  const name = mockData[0].name
+  const primaryKey = mockData[0]!.primaryKey
+  const name = mockData[0]!.name
   const id = toNameKey(name, primaryKey)
   const createOperation = await createCreateOperation(id)
   const rawCreateOperation = toRawOperation(createOperation) 

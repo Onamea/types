@@ -23,7 +23,7 @@ export const isPrimaryChars = (value: unknown): value is PrimaryChars => {
 
 export const getLastSecondaryCharIndex = (str: string): number => {
   for (let i = str.length - 1; i >= 0; i--) {
-    if (secondaryChars.includes(str[i])) {
+    if (secondaryChars.includes(str[i]!)) {
       return i
     }
   }
@@ -39,5 +39,9 @@ export const getFingerprintIndex = (char: string): Base32 => {
 }
 
 export const getFingerprintChar = (index: Base32): string => {
-  return fingerprintChars[index][0]
+  const char = fingerprintChars[index]?.[0]
+  if (char === undefined) {
+    throw new Error("Invalid fingerprint index")
+  }
+  return char
 }

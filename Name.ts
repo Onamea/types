@@ -7,7 +7,7 @@ import {
   type Fingerprint, 
   type FingerprintDisplay, 
   displayFingerprint, 
-  fingerprintStartsWithFingerprint, 
+  fingerprintStartsWith, 
   getFingerprintLength, 
   normalizeFingerprintDisplay, 
   fromFingerprintDisplay, 
@@ -101,7 +101,7 @@ export const fingerprintedNameBelongsToPrimaryKey = async (name: Name | Fingerpr
   if (isFingerprintedName(name)) {
     const [n,, f] = parseFingerprintedName(name)
     const fingerprint = await primaryKeyToFingerprint(primaryKey)
-    return primaryKey.startsWith(nameToPrimaryChars(n)) && fingerprintStartsWithFingerprint(fingerprint, f)
+    return primaryKey.startsWith(nameToPrimaryChars(n)) && fingerprintStartsWith(fingerprint, f)
   } else {
     return primaryKey.startsWith(nameToPrimaryChars(name))
   }

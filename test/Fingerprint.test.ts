@@ -2,7 +2,7 @@ import { assert, assertEquals, assertFalse } from "@std/assert"
 import { 
   compareFingerprints, 
   displayFingerprint, 
-  fingerprintStartsWithFingerprint, 
+  fingerprintStartsWith, 
   getFingerprintDisplayLength, 
   getFingerprintLength, 
   isFingerprint, 
@@ -33,9 +33,9 @@ Deno.test("compareFingerprints", () => {
   assertFalse(compareFingerprints([1, 2, 3, 4], [1, 2, 3]))
 })
 
-Deno.test("fingerprintStartsWithFingerprint", () => {
-  assert(fingerprintStartsWithFingerprint([1, 2, 3], [1]))
-  assertFalse(fingerprintStartsWithFingerprint([31, 2, 3], [22]))
+Deno.test("fingerprintStartsWith", () => {
+  assert(fingerprintStartsWith([1, 2, 3], [1]))
+  assertFalse(fingerprintStartsWith([31, 2, 3], [22]))
 })
 
 Deno.test("sliceFingerprint", () => {

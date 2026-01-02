@@ -40,6 +40,12 @@ export const compareFingerprints = (a: Fingerprint, b: Fingerprint): boolean => 
   return true
 }
 
+export const fingerprintDisplayStartsWith = (fingerprintDisplay: FingerprintDisplay, partialFingerprintDisplay: FingerprintDisplay): boolean => {
+  const fingerprint = fromFingerprintDisplay(fingerprintDisplay)
+  const partialFingerprint = fromFingerprintDisplay(partialFingerprintDisplay)
+  return fingerprintStartsWithFingerprint(fingerprint, partialFingerprint)
+}
+
 export const fingerprintStartsWithFingerprint = (fingerprint: Fingerprint, partialFingerprint: Fingerprint): boolean => {
   if (partialFingerprint.length > fingerprint.length) return false
   for (let i = 0; i < partialFingerprint.length; i++) {

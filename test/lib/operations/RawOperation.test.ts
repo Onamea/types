@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert"
-import { createCreateOperation, createSetOperation, createDeleteOperation, hashOperation } from "../../../lib/operations/Operation.ts"
+import { createCreateOperation, createSetOperation, createDeleteOperation, hashOperation, createGrantOperation } from "../../../lib/operations/Operation.ts"
 import { parseRawOperation, toRawOperation } from "../../../lib/operations/RawOperation.ts"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts"
@@ -24,6 +24,11 @@ Deno.test("parseOperation", async () => {
   const rawDeleteOperation = toRawOperation(deleteOperation)
   const parsedDeleteOperation = await parseRawOperation(rawDeleteOperation)
   assertEquals(parsedDeleteOperation, { id, hash: deleteOperation.hash, previousHash: setOperation.hash, type: "DELETE" })
+
+  const grantOperation = await createGrantOperation(id, setOperation.hash, mockData[1]!.primaryKey, "example.com")
+  const rawGrantOperation = toRawOperation(grantOperation)
+  const parsedGrantOperation = await parseRawOperation(rawGrantOperation)
+  assertEquals(parsedGrantOperation, { id, hash: grantOperation.hash, previousHash: setOperation.hash, type: "GRANT", subKey: mockData[1]!.primaryKey, domain: "example.com" })
 })
 
 Deno.test("parseOperation with OperationName as Name", async () => {

@@ -1,7 +1,7 @@
 import { isNameKey } from "../../NameKey.ts"
 import { isHash } from "../Hash.ts"
 import isString from "../utils/isString.ts"
-import { isId } from "./Identity.ts";
+import { isId, isIdentityKey, isIdentityKeyDomain } from "./Identity.ts";
 import type { OperationWithoutHash, Operation, OperationType, SetOperation, GrantOperation, VouchOperation, RelateOperation } from "./Operation.ts"
 import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRelateOperation, createRevokeOperation, createSetOperation, createUnrelateOperation, createVouchOperation } from "./Operation.ts"
 
@@ -9,12 +9,16 @@ export type RawOperation = string
 
 const delimiter = "\n"
 
-const joinWithDelimiter = (parts: string[]): string => {
-  return parts.join(delimiter)
+const joinWithDelimiter = (parts: (string | undefined)[]): string => {
+  return parts.filter(part => part !== undefined).join(delimiter)
+}
+
+const splitByDelimiter = (str: string): string[] => {
+  return str.split(delimiter)
 }
 
 export const parseRawOperation = async (rawOperation: RawOperation): Promise<Operation> => {
-  const [id, previousHash, operationTypeString, ...rest] = rawOperation.split(delimiter)
+  const [id, previousHash, operationTypeString, ...rest] = splitByDelimiter(rawOperation)
   if (isNameKey(id) === false) {
     throw new Error("Invalid Operation: Invalid NameKey")
   }
@@ -36,10 +40,14 @@ export const parseRawOperation = async (rawOperation: RawOperation): Promise<Ope
     return await createDeleteOperation(id, previousHash)
   }
   if (operationType === 3) {
-    if (body === undefined || isNameKey(body) === false) {
+    const [subKey, domain] = rest
+    if (subKey === undefined || isIdentityKey(subKey) === false) {
       throw new Error("Invalid GRANT Operation: Missing / invalid subKey")
     }
-    return await createGrantOperation(id, previousHash, body)
+    if (domain !== undefined && isIdentityKeyDomain(domain) === false) {
+      throw new Error("Invalid GRANT Operation: Invalid domain")
+    }
+    return await createGrantOperation(id, previousHash, subKey, domain)
   }
   if (operationType === 4) {
     return await createRevokeOperation(id, previousHash)
@@ -92,8 +100,9 @@ export const toRawOperation = (operation: OperationWithoutHash): RawOperation =>
     return joinWithDelimiter([id, previousHash, "2"])
   }
   if (type === "GRANT") {
-    const { subKey } = operation as GrantOperation
-    return joinWithDelimiter([id, previousHash, "3", subKey])
+    const { subKey, domain } = operation as GrantOperation
+    const lines = [id, previousHash, "3", subKey, domain]
+    return joinWithDelimiter(lines)
   }
   if (type === "REVOKE") {
     return joinWithDelimiter([id, previousHash, "4"])

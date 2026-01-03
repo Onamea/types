@@ -1,6 +1,6 @@
 import { type Hash, isHash, messageToHash } from "../Hash.ts"
 import { toRawOperation } from "./RawOperation.ts"
-import { type IdentityKey, type Id, type Body, isId, isIdentityKey } from "./Identity.ts"
+import { type IdentityKey, type IdentityKeyDomain, type Id, type Body, isId, isIdentityKey } from "./Identity.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 
@@ -29,6 +29,7 @@ export type GrantOperation = AbstractOperation & {
   previousHash: Hash
   type: "GRANT"
   subKey: IdentityKey
+  domain?: IdentityKeyDomain
 }
 export type RevokeOperation = AbstractOperation & {
   previousHash: Hash
@@ -147,8 +148,8 @@ export const createDeleteOperation = async (id: Id, previousHash: Hash): Promise
   return { hash, ...operation }
 }
 
-export const createGrantOperation = async (id: Id, previousHash: Hash, subKey: IdentityKey): Promise<GrantOperation> => {
-  const operation = { id, previousHash, type: "GRANT", subKey } as const
+export const createGrantOperation = async (id: Id, previousHash: Hash, subKey: IdentityKey, domain?: IdentityKeyDomain): Promise<GrantOperation> => {
+  const operation = { id, previousHash, type: "GRANT", subKey, domain } as const
   const hash = await hashOperation(operation)
   return { hash, ...operation }
 }

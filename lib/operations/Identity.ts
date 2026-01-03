@@ -12,6 +12,7 @@ import isBoolean from "../utils/isBoolean.ts"
 
 export type IdentityKey = NameKey | PrimaryKey | PublicKeyDisplay
 export type IdentityKeys = IdentityKey[]
+export type IdentityKeyDomain = string
 
 export const isIdentityKey = (value: unknown): value is IdentityKey => {
   return (
@@ -25,6 +26,10 @@ export const isIdentityKey = (value: unknown): value is IdentityKey => {
 
 export const areIdentityKeys = (values: unknown): values is IdentityKeys => {
   return isArray(values) && values.every(isIdentityKey)
+}
+
+export const isIdentityKeyDomain = (value: unknown): value is IdentityKeyDomain => {
+  return isString(value) && value.trim().length > 0
 }
 
 export type Id = string

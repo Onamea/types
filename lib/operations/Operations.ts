@@ -194,7 +194,7 @@ const getRelationsFromTree = (tree: OperationTree): Id[] => {
   return nonUnrelatedRelateOperations.map(({ relationId }) => relationId)
 }
 
-const getSubKeysFromTree = (tree: OperationTree): IdentityKeys => {
+const getSubKeysFromTree = (tree: OperationTree): Identity["subKeys"] => {
   const operations = flattenOperationTree(tree)
   const nonRevertedOperations = filterRevertedOperations(operations)
   const grantOperations = nonRevertedOperations.filter(isGrantOperation)
@@ -202,7 +202,7 @@ const getSubKeysFromTree = (tree: OperationTree): IdentityKeys => {
   const unrevokedGrantOperations = grantOperations.filter(operation => {
     return revokeOperations.some(({ previousHash }) => previousHash === operation.hash) === false
   })
-  return unrevokedGrantOperations.map(({ subKey }) => subKey)
+  return unrevokedGrantOperations.map(({ subKey, domain }) => ({ subKey, domain }))
 }
 
 const getReferentsFromTree = (tree: OperationTree): IdentityKeys => {

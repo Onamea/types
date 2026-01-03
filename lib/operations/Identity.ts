@@ -48,7 +48,7 @@ export type Identity = Item & {
   name: Name
   fingerprintDisplay: FingerprintDisplay
   publicKeyDisplay: PublicKeyDisplay
-  subKeys: IdentityKeys
+  subKeys: { subKey: IdentityKey, domain?: IdentityKeyDomain }[]
   referents?: IdentityKeys
 }
 

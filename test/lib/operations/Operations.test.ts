@@ -53,15 +53,15 @@ Deno.test("subKeys", async () => {
   const identityKey = mockData[1]!.primaryKey
   const identityKey2 = mockData[2]!.primaryKey
   const grantOperation = await createGrantOperation(nameKey, createOperation.hash, identityKey)
-  const grantOperation2 = await createGrantOperation(nameKey, createOperation.hash, identityKey2)
-  const operations = [createOperation, grantOperation, grantOperation2]!
+  const grantOperation2 = await createGrantOperation(nameKey, createOperation.hash, identityKey2, "example.com")
+  const operations = [createOperation, grantOperation, grantOperation2]
   const identity = await buildIdentityFromOperations(operations, nameKey)
-  assertEquals(identity.subKeys, [identityKey, identityKey2]!)
+  assertEquals(identity.subKeys, [{ subKey: identityKey, domain: undefined }, { subKey: identityKey2, domain: "example.com" }])
 
   const revokeOperation = await createRevokeOperation(nameKey, grantOperation.hash)
   const operations2 = [createOperation, grantOperation, grantOperation2, revokeOperation]
   const identity2 = await buildIdentityFromOperations(operations2, nameKey)
-  assertEquals(identity2.subKeys, [identityKey2]!)
+  assertEquals(identity2.subKeys, [{ subKey: identityKey2, domain: "example.com" }])
 })
 
 Deno.test("referents", async () => {

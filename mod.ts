@@ -12,5 +12,6 @@ export * from "./lib/operations/Operation.ts"
 export * from "./lib/operations/Operations.ts"
 export * from "./lib/operations/Identity.ts"
 export * from "./lib/operations/Message.ts"
+export * from "./lib/operations/Path.ts"
 
 export * from "./lib/utils/parseUint8ArrayObject.ts"

@@ -9,6 +9,7 @@ Deno.test("isPathString", () => {
 Deno.test("parsePathString", () => {
   assertEquals(parsePathString("Me👑🎵😀"), ["Me👑🎵😀"])
   assertEquals(parsePathString("Me👑🎵😀/id-1").length, 2)
+  assertEquals(parsePathString("/Me👑🎵😀/id-2/"), ["Me👑🎵😀", "id-2"])
 })
 
 Deno.test("isPath, toPathString", () => {

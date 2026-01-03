@@ -13,6 +13,11 @@ import isBoolean from "../utils/isBoolean.ts"
 export type IdentityKey = NameKey | PrimaryKey | PublicKeyDisplay
 export type IdentityKeys = IdentityKey[]
 export type IdentityKeyDomain = string
+export type SubKey = {
+  subKey: IdentityKey
+  domain?: IdentityKeyDomain
+}
+export type SubKeys = SubKey[]
 
 export const isIdentityKey = (value: unknown): value is IdentityKey => {
   return (
@@ -32,6 +37,19 @@ export const isIdentityKeyDomain = (value: unknown): value is IdentityKeyDomain 
   return isString(value) && value.trim().length > 0
 }
 
+export const isSubKey = (value: unknown): value is SubKey => {
+  if (isObject(value) === false) return false
+  const { subKey, domain } = value
+  return (
+    isIdentityKey(subKey) &&
+    (domain === undefined || isIdentityKeyDomain(domain))
+  )
+}
+
+export const areSubKeys = (values: unknown): values is SubKeys => {
+  return isArray(values) && values.every(isSubKey)
+}
+
 export type Id = string
 export type Body = string | undefined
 export type Item = {
@@ -48,7 +66,7 @@ export type Identity = Item & {
   name: Name
   fingerprintDisplay: FingerprintDisplay
   publicKeyDisplay: PublicKeyDisplay
-  subKeys: { subKey: IdentityKey, domain?: IdentityKeyDomain }[]
+  subKeys: SubKeys
   referents?: IdentityKeys
 }
 
@@ -96,7 +114,7 @@ export const isIdentity = (value: unknown): value is Identity => {
     isName(name) &&
     isFingerprintDisplay(fingerprintDisplay) &&
     isPublicKeyDisplayByCryptoName(cryptoName, publicKeyDisplay) &&
-    areIdentityKeys(subKeys) &&
+    areSubKeys(subKeys) &&
     (referents === undefined || areIdentityKeys(referents))
   )
 }

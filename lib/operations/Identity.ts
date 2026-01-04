@@ -5,6 +5,7 @@ import { type FingerprintDisplay, isFingerprintDisplay } from "../../Fingerprint
 import { type PublicKeyDisplay, isPublicKeyDisplayByCryptoName } from "../../Crypto.ts"
 import type { Operations } from "./Operation.ts"
 import { areOperations, buildItemFromOperations, buildIdentityFromOperations } from "./Operations.ts"
+import type { Messages } from "./Message.ts"
 import isObject from "../utils/isObject.ts"
 import isArray from "../utils/isArray.ts"
 import isString from "../utils/isString.ts"
@@ -68,6 +69,9 @@ export type Identity = Item & {
   publicKeyDisplay: PublicKeyDisplay
   subKeys: SubKeys
   referents?: IdentityKeys
+}
+export type IdentityWithMessages = Identity & {
+  messages: Messages
 }
 
 export const isId = (value: unknown): value is Id => {

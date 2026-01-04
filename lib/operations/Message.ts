@@ -1,4 +1,4 @@
-import type { KeyPair, PublicKeyDisplay } from "../crypto/KeyPair.ts"
+import { fromPublicKeyDisplay, type KeyPair, type PublicKeyDisplay } from "../crypto/KeyPair.ts"
 import type { SignatureDisplay } from "../crypto/Cryptos.ts"
 import { displayPublicKeyByCryptoName, isPublicKeyDisplayByCryptoName, displaySignatureByCryptoName, isSignatureDisplayByCryptoName, sign as signByCryptoName, verify as verifyByCryptoName } from "../crypto/Cryptos.ts"
 import {  } from "../crypto/Cryptos.ts"
@@ -7,11 +7,12 @@ import { isCryptoName, type CryptoName } from "../crypto/CryptoNames.ts"
 import { fromHex } from "../Hex.ts"
 import { parseRawOperation, toRawOperation, type RawOperation } from "./RawOperation.ts"
 import { isOwnable, type Operation } from "./Operation.ts"
-import { parseNameKey } from "../../NameKey.ts"
+import { isNameKey, parseNameKey } from "../../NameKey.ts"
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 import isNumber from "../utils/isNumber.ts"
-import { publicKeyToPrimaryKey } from "../../PrimaryKey.ts"
+import { type PrimaryKey, isPrimaryKey, publicKeyToPrimaryKey } from "../../PrimaryKey.ts"
+import { isPublicKeyDisplay } from "../../Crypto.ts";
 
 export type Datetime = string | number
 
@@ -80,8 +81,16 @@ export const isSignedByOwner = async (message: Message): Promise<boolean> => {
   try {
     const operation = await parseRawOperation(message.raw)
     if (isOwnable(operation) === false) return false
-    const [primaryKey] = parseNameKey(operation.id)
-    const primaryKeySigner = publicKeyToPrimaryKey(message.cryptoName, fromHex(message.publicKey))
+    let primaryKey: PrimaryKey | undefined = undefined
+    if (isNameKey(operation.id)) {
+      [primaryKey] = parseNameKey(operation.id)
+    } else if (isPrimaryKey(operation.id)) {
+      primaryKey = operation.id
+    } else if (isPublicKeyDisplay(operation.id)) {
+      primaryKey = publicKeyToPrimaryKey(message.cryptoName, fromPublicKeyDisplay(operation.id))
+    }
+    if (primaryKey === undefined) return false
+    const primaryKeySigner = publicKeyToPrimaryKey(message.cryptoName, fromPublicKeyDisplay(message.publicKey))
     return primaryKey === primaryKeySigner
   } catch {
     return false

@@ -10,11 +10,12 @@ import isString from "./lib/utils/isString.ts"
 export type Fingerprint = Base32Array
 export type FingerprintDisplay = string
 
-export const fromFingerprintDisplay = (str: FingerprintDisplay): Fingerprint => {
-  const characters = splitEmojiString(str)
-  return characters.map(char => {
-    return getFingerprintIndex(char)
-  })
+export const fromFingerprintDisplay = (fingerprintDisplay: FingerprintDisplay): Fingerprint => {
+  if (isFingerprintDisplay(fingerprintDisplay) === false) {
+    throw new Error("Invalid FingerprintDisplay")
+  }
+  const characters = splitEmojiString(fingerprintDisplay)
+  return characters.map(char => getFingerprintIndex(char))
 }
 
 export const isFingerprint = (value: unknown): value is Fingerprint => {
@@ -32,6 +33,13 @@ export const getFingerprintLength = (fingerprint: Fingerprint): number => {
   return fingerprint.length
 }
 
+export const getFingerprintDisplayLength = (fingerprintDisplay: FingerprintDisplay): number => {
+  if (!isFingerprintDisplay(fingerprintDisplay)) {
+    throw new Error("Invalid FingerprintDisplay")
+  }
+  return getUTF8StringLength(fingerprintDisplay)
+}
+
 export const compareFingerprints = (a: Fingerprint, b: Fingerprint): boolean => {
   if (a.length !== b.length) return false
   for (let i = 0; i < a.length; i++) {
@@ -40,18 +48,18 @@ export const compareFingerprints = (a: Fingerprint, b: Fingerprint): boolean => 
   return true
 }
 
-export const fingerprintDisplayStartsWith = (fingerprintDisplay: FingerprintDisplay, partialFingerprintDisplay: FingerprintDisplay): boolean => {
-  const fingerprint = fromFingerprintDisplay(fingerprintDisplay)
-  const partialFingerprint = fromFingerprintDisplay(partialFingerprintDisplay)
-  return fingerprintStartsWith(fingerprint, partialFingerprint)
-}
-
 export const fingerprintStartsWith = (fingerprint: Fingerprint, partialFingerprint: Fingerprint): boolean => {
   if (partialFingerprint.length > fingerprint.length) return false
   for (let i = 0; i < partialFingerprint.length; i++) {
     if (fingerprint[i] !== partialFingerprint[i]) return false
   }
   return true
+}
+
+export const fingerprintDisplayStartsWith = (fingerprintDisplay: FingerprintDisplay, partialFingerprintDisplay: FingerprintDisplay): boolean => {
+  const fingerprint = fromFingerprintDisplay(fingerprintDisplay)
+  const partialFingerprint = fromFingerprintDisplay(partialFingerprintDisplay)
+  return fingerprintStartsWith(fingerprint, partialFingerprint)
 }
 
 export const sliceFingerprint = (fingerprint: Fingerprint, length?: number): Fingerprint => {
@@ -64,21 +72,21 @@ export const sliceFingerprint = (fingerprint: Fingerprint, length?: number): Fin
   return fingerprint.slice(0, length)
 }
 
+export const sliceFingerprintDisplay = (fingerprintDisplay: FingerprintDisplay, length?: number): FingerprintDisplay => {
+  const fingerprint = fromFingerprintDisplay(fingerprintDisplay)
+  const slicedFingerprint = sliceFingerprint(fingerprint, length)
+  return displayFingerprint(slicedFingerprint)
+}
+
 export const isFingerprintDisplay = (value: unknown): value is FingerprintDisplay => {
   if (isString(value) === false) return false
   try {
-    fromFingerprintDisplay(value)
+    const characters = splitEmojiString(value)
+    characters.map(char => getFingerprintIndex(char))
     return true
   } catch {
     return false
   }
-}
-
-export const getFingerprintDisplayLength = (fingerprintDisplay: FingerprintDisplay): number => {
-  if (!isFingerprintDisplay(fingerprintDisplay)) {
-    throw new Error("Invalid FingerprintDisplay")
-  }
-  return getUTF8StringLength(fingerprintDisplay)
 }
 
 export const displayFingerprint = (fingerprint: Fingerprint): FingerprintDisplay => {

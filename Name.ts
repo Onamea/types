@@ -40,7 +40,7 @@ export const isName = (value: unknown): value is Name => {
 }
 
 export const toPrimaryName = (name: Name) : PrimaryName => {
-  if (!isName(name)) {
+  if (isName(name) === false) {
     throw new Error("Invalid Name")
   }
   return nameToPrimaryChars(name)
@@ -64,15 +64,13 @@ export const parseFingerprintedName = (fingerprintedName: FingerprintedName): [N
 }
 
 export const isFingerprintedName = (value: unknown): value is FingerprintedName => {
-  if (isString(value)) {
-    try {
-      parseFingerprintedName(value)
-      return true
-    } catch { 
-      return false
-    }
+  if (isString(value) === false) return false
+  try {
+    parseFingerprintedName(value)
+    return true
+  } catch { 
+    return false
   }
-  return false
 }
 
 export const isAcceptedName = (n: Name | FingerprintedName, l = MIN_NAME_LENGTH): boolean => {

@@ -72,6 +72,7 @@ export type Operation =
 export type OperationWithoutHash = Omit<Operation, "hash">
 export type Operations = Operation[]
 export type NonCreateOperation = Exclude<Operation, CreateOperation>
+export type IdentityOperation = GrantOperation | RevokeOperation | VouchOperation | DenounceOperation
 
 const isOperationName = (value: unknown): value is OperationName => {
   return isString(value) && operations.includes(value as OperationName)
@@ -124,6 +125,14 @@ export const isUnrelateOperation = (operation: Operation): operation is Unrelate
 
 export const isRevertOperation = (operation: Operation): operation is RevertOperation => {
   return operation.type === "REVERT"
+}
+
+export const isNonCreateOperation = (operation: Operation): operation is NonCreateOperation => {
+  return operation.type !== "CREATE"
+}
+
+export const isIdentityOperation = (operation: Operation): operation is IdentityOperation => {
+  return ["GRANT", "REVOKE", "VOUCH", "DENOUNCE"].includes(operation.type)
 }
 
 export const hashOperation = async (operation: OperationWithoutHash): Promise<Hash> => {

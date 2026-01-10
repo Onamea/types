@@ -19,7 +19,7 @@ const splitByDelimiter = (str: string): string[] => {
 
 export const parseRawOperation = async (rawOperation: RawOperation): Promise<Operation> => {
   const [id, previousHash, operationTypeString, ...rest] = splitByDelimiter(rawOperation)
-  if (isNameKey(id) === false) {
+  if (isId(id) === false) {
     throw new Error("Invalid Operation: Invalid NameKey")
   }
   const operationType: OperationType | undefined = operationTypeString !== undefined ? parseInt(operationTypeString, 10) : undefined

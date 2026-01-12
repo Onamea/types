@@ -1,5 +1,5 @@
 import { isNameKey, parseNameKey } from "../NameKey.ts"
-import { isPrivateKey, keyPairFromPrivateKey } from "../Crypto.ts"
+import { isPrivateKeyByCryptoName, keyPairFromPrivateKey } from "../Crypto.ts"
 import { readCryptoNameFromPrimaryKey } from "../PrimaryKey.ts"
 import { createCreateOperation } from "../lib/operations/Operation.ts"
 import { toRawOperation } from "../lib/operations/RawOperation.ts"
@@ -9,7 +9,7 @@ import { fromHex } from "../lib/Hex.ts"
 const nameKey = Deno.args[0] 
 const privateKey = fromHex(Deno.args[1] ?? "")
 
-if (!isNameKey(nameKey)) {
+if (isNameKey(nameKey) === false) {
   console.error("Invalid NameKey")
   Deno.exit(1)
 }
@@ -17,7 +17,7 @@ if (!isNameKey(nameKey)) {
 const [primaryKey] = parseNameKey(nameKey)
 const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
 
-if (!isPrivateKey(cryptoName, privateKey)) {
+if (isPrivateKeyByCryptoName(cryptoName, privateKey) === false) {
   console.error(`Invalid ${ cryptoName } PrivateKey`)
   Deno.exit(1)
 }

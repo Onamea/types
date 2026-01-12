@@ -46,6 +46,7 @@ export const toPrimaryName = (name: Name) : PrimaryName => {
   return nameToPrimaryChars(name)
 }
 
+
 export const parseFingerprintedName = (fingerprintedName: FingerprintedName): [Name, FingerprintDisplay, Fingerprint] => {
   const match = fingerprintedName.match(nameStartRegex)
   if (match === null) {
@@ -71,6 +72,15 @@ export const isFingerprintedName = (value: unknown): value is FingerprintedName 
   } catch { 
     return false
   }
+}
+
+export const parseName = (name: Name | FingerprintedName): [Name, FingerprintDisplay | undefined, Fingerprint | undefined] => {
+  if (isName(name)) {
+    return [name, undefined, undefined]
+  } else if (isFingerprintedName(name)) {
+    return parseFingerprintedName(name)
+  }
+  throw new Error("Invalid Name or FingerprintedName")
 }
 
 export const isAcceptedName = (n: Name | FingerprintedName, l = MIN_NAME_LENGTH): boolean => {

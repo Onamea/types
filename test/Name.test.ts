@@ -9,7 +9,8 @@ import {
   toPrimaryName,
   parseFingerprintedName,
   primaryKeyToFingerprintedName,
-  fingerprintedNameBelongsToPrimaryKey
+  fingerprintedNameBelongsToPrimaryKey,
+  parseName
 } from "../Name.ts"
 import mockData from "./data.mock.ts"
 
@@ -71,6 +72,15 @@ Deno.test("parseFingerprintedName", () => {
   assertThrows(() => parseFingerprintedName("$"))
   assertThrows(() => parseFingerprintedName("$😀"))
   assertThrows(() => parseFingerprintedName(""))
+})
+
+Deno.test("parseName", () => {
+  const [name, fingerprintDisplay] = parseName("Mike😀")
+  assertEquals(name, "Mike")
+  assertEquals(fingerprintDisplay, "😀")
+  const [name1, fingerprintDisplay1] = parseName("Mike")
+  assertEquals(name1, "Mike")
+  assertEquals(fingerprintDisplay1, undefined)
 })
 
 Deno.test("analyzeFingerprintedName", () => {

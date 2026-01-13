@@ -58,7 +58,8 @@ const splitOperations = (operations: Operations, predicate: (operation: Operatio
   return [matching, nonMatching]
 }
 
-// TODO: handle cycles 
+// TODO: It's currently assumed operations does not contain duplicates
+// TODO: Is specific handling of cycles required?
 export const buildOperationTree = (operations: Operations): { tree: OperationTree, leftOver: Operations } => {
 
   const [createOperations, nonCreateOperations] = splitOperations(operations, isCreateOperation)
@@ -266,3 +267,4 @@ export const buildIdentityFromOperations = async (operations: Operations, id: Id
 //export const operationsFromId = (operations: Operations): boolean => { return false }
 //export const isContinuous = (operations: Operations): boolean => { return false }
 //export const hasConflicts = (operations: Operations): boolean => { return false }
+//export const containsCycles = (operations: Operations): boolean => { return false}

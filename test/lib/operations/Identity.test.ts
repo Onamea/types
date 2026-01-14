@@ -6,6 +6,7 @@ import { createCreateOperation } from "../../../lib/operations/Operation.ts"
 import { buildIdentityFromOperations } from "../../../lib/operations/Operations.ts"
 import { displayPublicKeyByCryptoName } from "../../../Crypto.ts"
 import identityMock from "./identity.mock.json" with { type: "json" }
+import { isIdentifier } from "@vanice/types";
 
 Deno.test("isItem", async () => {
   assertFalse(isItem({}))
@@ -16,6 +17,11 @@ Deno.test("isItem", async () => {
     tombstone: false,
     operations: [createOperation]
   }))
+})
+
+Deno.test("isIdentifier", () => {
+  assert(isIdentifier("Alice⏰⚡️💪"))
+  assert(isIdentifier("Ab@5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02"))
 })
 
 Deno.test("isIdentity", () => {

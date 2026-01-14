@@ -1,5 +1,5 @@
 import { type PrimaryKey, isPrimaryKey, readCryptoNameFromPrimaryKey,  } from "../../PrimaryKey.ts"
-import { type Name, isName } from "../../Name.ts"
+import { type Name, type FingerprintedName, isFingerprintedName, isName } from "../../Name.ts"
 import { type NameKey, isNameKey } from "../../NameKey.ts"
 import { type FingerprintDisplay, isFingerprintDisplay } from "../../Fingerprint.ts"
 import { type PublicKeyDisplay, isPublicKeyDisplayByCryptoName } from "../../Crypto.ts"
@@ -49,6 +49,10 @@ export const isSubKey = (value: unknown): value is SubKey => {
 
 export const areSubKeys = (values: unknown): values is SubKeys => {
   return isArray(values) && values.every(isSubKey)
+}
+
+export const isIdentifier = (value: unknown): value is IdentityKey | FingerprintedName => {
+  return isIdentityKey(value) || isFingerprintedName(value)
 }
 
 export type Id = string

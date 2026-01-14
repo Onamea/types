@@ -1,44 +1,86 @@
-import { type Id, type IdentityKey, isId, isIdentityKey } from "./Identity.ts"
-import isString from "../utils/isString.ts"
-import { isFingerprintedName, type FingerprintedName } from "../../Name.ts"
+import { isIdentityKey, type Id } from "./Identity.ts"
+import { isFingerprintDisplay, type FingerprintDisplay } from "../../Fingerprint.ts"
+import { isFingerprintedName } from "../../Name.ts";
 
-type UniqueSegment = IdentityKey | FingerprintedName
-type PathSegment = UniqueSegment | Id
-export type PathString = string
-export type Path = [UniqueSegment, ...PathSegment[]]
-
-const isUniqueSegment = (value: unknown): value is UniqueSegment => {
-  return isIdentityKey(value) || isFingerprintedName(value)
+const elementTypes = {
+  IDENTITY: "@",
+  SUBKEY: "$",
+  REFERENT: ">",
+  ITEM: undefined
+} as const
+type ElementType = keyof typeof elementTypes
+type PathStringified = string
+type ElementPrefix = Exclude<typeof elementTypes[ElementType], undefined>
+type PathElement = {
+  id: Id
+  type: ElementType
+}
+type PathElements = PathElement[]
+type PathElementStringified = `${ ElementPrefix }${ Id }` | Id
+type Path = {
+  elements: PathElement[]
+  fingerprint?: FingerprintDisplay
 }
 
-const isPathSegment = (value: unknown): value is PathSegment => {
-  return isUniqueSegment(value) || isId(value)
+export const isElementPrefix = (value: unknown): value is ElementPrefix => {
+  return Object.values(elementTypes).includes(value as ElementPrefix)
 }
 
-export const parsePathString = (pathString: PathString): Path => {
-  const path = pathString.split("/").filter(segment => segment !== "")
-  if (isPath(path) === false) {
-    throw new Error(`Invalid PathString: ${ pathString }`)
+export const getElementTypeByElementPrefix = (prefix: ElementPrefix | undefined): ElementType => {
+  const elementType = Object.entries(elementTypes).find(([, value]) => value === prefix)?.[0]
+  return elementType as ElementType
+}
+
+export const stringifyPathElement = (element: PathElement): PathElementStringified => {
+  const prefix = elementTypes[element.type]
+  return prefix !== undefined ? `${ prefix }${ element.id }` : element.id
+}
+
+export const buildPathFromElements = (elements: PathElements): PathStringified => {
+  return elements.map(element => stringifyPathElement(element)).join("/")
+}
+
+export const parsePathElement = (pathElement: string): PathElement => {
+  const length = pathElement.length
+  if (length === 0) {
+    throw new Error("Invalid Path Element: empty string")
   }
-  return path as Path
-}
-
-export const isPathString = (value: unknown): value is PathString => {
-  if (isString(value) === false) return false
-  try {
-    parsePathString(value)
-    return true
-  } catch {
-    return false
+  if (length === 1) {
+    return { id: pathElement, type: "ITEM" }
+  }
+  const firstChar = pathElement[0]
+  if (isElementPrefix(firstChar)) {
+    const elementType = getElementTypeByElementPrefix(firstChar)
+    const id = pathElement.slice(1)
+    return { id, type: elementType }
+  } else {
+    const isEscaped = firstChar === "\\" && isElementPrefix(pathElement[1])
+    const id = isEscaped ? pathElement.slice(1) : pathElement
+    return { id, type: "ITEM" }
   }
 }
 
-export const toPathString = (path: Path): PathString => {
-  return path.join("/")
+export const parsePath = (path: PathStringified): Path => {
+  const hashIndex = path.lastIndexOf("#") 
+  const fingerprint = hashIndex > -1 ? path.slice(hashIndex + 1) : undefined
+  if (fingerprint !== undefined && isFingerprintDisplay(fingerprint) === false) {
+    throw new Error(`Invalid Fingerprint Display in Path: ${ path }`)
+  }
+  const leftover = hashIndex > -1 ? path.slice(0, hashIndex) : path
+  const elements = leftover.split("/").map(pathElement => parsePathElement(pathElement))
+  return { elements, fingerprint }
 }
 
-export const isPath = (value: unknown): value is Path => {
-  if (Array.isArray(value) === false || value.length === 0) return false
-  if (isUniqueSegment(value[0]) === false) return false
-  return value.every(segment => isPathSegment(segment))
+export const parseAmbiguousPath = (pathStringified: PathStringified): Path => {
+  const path = parsePath(pathStringified)
+  if (path.elements[0]?.type === "ITEM" && (isFingerprintedName(path.elements[0]?.id) || isIdentityKey(path.elements[0]?.id))) {
+    path.elements[0].type = "IDENTITY"
+    if (path.elements[1]?.type === "ITEM" && (isFingerprintedName(path.elements[1]?.id) || isIdentityKey(path.elements[1]?.id))) {
+      path.elements[1].type = "SUBKEY"
+    }
+  }
+  return path
 }
+
+// TODO: parse ambiguous path, isIdentifier (IdentityKey | FingerprintedName)
+// TODO: escape element prefixes and slashes

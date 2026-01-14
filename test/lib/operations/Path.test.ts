@@ -1,19 +1,72 @@
-import { assert, assertEquals } from "@std/assert"
-import { isPath, isPathString, parsePathString, toPathString } from "../../../lib/operations/Path.ts"
+import { assertEquals } from "@std/assert"
+import { buildPathFromElements, parseAmbiguousPath, parsePath } from "../../../lib/operations/Path.ts"
 
-Deno.test("isPathString", () => {
-  assert(isPathString("Test👑🎵😀😀"))
-  assert(isPathString("Me👑🎵😀/id-1"))
+Deno.test("buildPathFromElements", () => {
+  const elements = [
+    { id: "Mike⏰⚡️💪", type: "IDENTITY" as const },
+    { id: "key🍴🚗🏠🎄🦋", type: "SUBKEY" as const },
+    { id: "item-42", type: "ITEM" as const }
+  ]
+  const pathString = buildPathFromElements(elements)
+  assertEquals(pathString, "@Mike⏰⚡️💪/$key🍴🚗🏠🎄🦋/item-42")
 })
 
-Deno.test("parsePathString", () => {
-  assertEquals(parsePathString("Me👑🎵😀"), ["Me👑🎵😀"])
-  assertEquals(parsePathString("Me👑🎵😀/id-1").length, 2)
-  assertEquals(parsePathString("/Me👑🎵😀/id-2/"), ["Me👑🎵😀", "id-2"])
+Deno.test("parsePath", () => {
+  const path = parsePath("@Mike⏰⚡️💪/$key🍴🚗🏠🎄🦋/item-42")
+  assertEquals(path, { 
+    elements: [
+      { id: "Mike⏰⚡️💪", type: "IDENTITY" },
+      { id: "key🍴🚗🏠🎄🦋", type: "SUBKEY" },
+      { id: "item-42", type: "ITEM" }
+    ],
+    fingerprint: undefined
+  })
+
+  const path2 = parsePath("@Mike⏰⚡️💪/$key🍴🚗🏠🎄🦋/item-43#⚡️🎄🌙❤️🎁")
+  assertEquals(path2, { 
+    elements: [
+      { id: "Mike⏰⚡️💪", type: "IDENTITY" },
+      { id: "key🍴🚗🏠🎄🦋", type: "SUBKEY" },
+      { id: "item-43", type: "ITEM" }
+    ],
+    fingerprint: "⚡️🎄🌙❤️🎁"
+  })
+
+  const path3 = parsePath("@Mike⏰⚡️💪/\\$item-43")
+  assertEquals(path3, { 
+    elements: [
+      { id: "Mike⏰⚡️💪", type: "IDENTITY" },
+      { id: "$item-43", type: "ITEM" }
+    ],
+    fingerprint: undefined
+  })
 })
 
-Deno.test("isPath, toPathString", () => {
-  const path = ["Test👑", "Music🎵"]
-  assert(isPath(path))
-  assertEquals(toPathString(path), "Test👑/Music🎵")
+Deno.test("parseAmbiguousPath", () => {
+  const path = parseAmbiguousPath("Mike⏰⚡️💪/key🍴🚗🏠🎄🦋")
+  assertEquals(path, { 
+    elements: [
+      { id: "Mike⏰⚡️💪", type: "IDENTITY" },
+      { id: "key🍴🚗🏠🎄🦋", type: "SUBKEY" }
+    ],
+    fingerprint: undefined
+  })
+
+  const path2 = parseAmbiguousPath("Mike⏰⚡️💪/AB5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02")
+  assertEquals(path2, { 
+    elements: [
+      { id: "Mike⏰⚡️💪", type: "IDENTITY" },
+      { id: "AB5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02", type: "SUBKEY" }
+    ],
+    fingerprint: undefined
+  })
+
+  const path3 = parseAmbiguousPath("Mike⏰⚡️💪/Ab@5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02")
+  assertEquals(path3, { 
+    elements: [
+      { id: "Mike⏰⚡️💪", type: "IDENTITY" },
+      { id: "Ab@5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02", type: "SUBKEY" }
+    ],
+    fingerprint: undefined
+  })
 })

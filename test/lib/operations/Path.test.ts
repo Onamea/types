@@ -21,7 +21,9 @@ Deno.test("parsePath", () => {
     ],
     fingerprint: undefined
   })
+})
 
+Deno.test("parsePath fingerprint", () => {
   const path2 = parsePath("@Mike⏰⚡️💪/$key🍴🚗🏠🎄🦋/item-43#⚡️🎄🌙❤️🎁")
   assertEquals(path2, { 
     elements: [
@@ -31,12 +33,25 @@ Deno.test("parsePath", () => {
     ],
     fingerprint: "⚡️🎄🌙❤️🎁"
   })
+})
 
+Deno.test("parsePath escaped", () => {
   const path3 = parsePath("@Mike⏰⚡️💪/\\$item-43")
   assertEquals(path3, { 
     elements: [
       { id: "Mike⏰⚡️💪", type: "IDENTITY" },
       { id: "$item-43", type: "ITEM" }
+    ],
+    fingerprint: undefined
+  })
+})
+
+Deno.test("parsePath escaped fingerprint", () => {
+  const path2 = parsePath("@Mike⏰⚡️💪/item-43\\#⚡️")
+  assertEquals(path2, { 
+    elements: [
+      { id: "Mike⏰⚡️💪", type: "IDENTITY" },
+      { id: "item-43#⚡️", type: "ITEM" }
     ],
     fingerprint: undefined
   })

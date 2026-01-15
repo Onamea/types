@@ -1,6 +1,7 @@
 import { isIdentityKey, type Id } from "./Identity.ts"
 import { isFingerprintDisplay, type FingerprintDisplay } from "../../Fingerprint.ts"
-import { isFingerprintedName } from "../../Name.ts";
+import { isFingerprintedName } from "../../Name.ts"
+import findLastUnescaped from "../utils/findLastUnescaped.ts"
 
 const elementTypes = {
   IDENTITY: "@",
@@ -51,17 +52,17 @@ export const parsePathElement = (pathElement: string): PathElement => {
   const firstChar = pathElement[0]
   if (isElementPrefix(firstChar)) {
     const elementType = getElementTypeByElementPrefix(firstChar)
-    const id = pathElement.slice(1)
+    const id = pathElement.slice(1).replace("\\#", "#")
     return { id, type: elementType }
   } else {
     const isEscaped = firstChar === "\\" && isElementPrefix(pathElement[1])
-    const id = isEscaped ? pathElement.slice(1) : pathElement
+    const id = (isEscaped ? pathElement.slice(1) : pathElement).replace("\\#", "#")
     return { id, type: "ITEM" }
   }
 }
 
 export const parsePath = (path: PathStringified): Path => {
-  const hashIndex = path.lastIndexOf("#") 
+  const hashIndex = findLastUnescaped(path, "#") 
   const fingerprint = hashIndex > -1 ? path.slice(hashIndex + 1) : undefined
   if (fingerprint !== undefined && isFingerprintDisplay(fingerprint) === false) {
     throw new Error(`Invalid Fingerprint Display in Path: ${ path }`)

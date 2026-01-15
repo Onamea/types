@@ -19,6 +19,7 @@ export type SubKey = {
   domain?: IdentityKeyDomain
 }
 export type SubKeys = SubKey[]
+export type Identifier = IdentityKey | FingerprintedName
 
 export const isIdentityKey = (value: unknown): value is IdentityKey => {
   return (
@@ -51,7 +52,7 @@ export const areSubKeys = (values: unknown): values is SubKeys => {
   return isArray(values) && values.every(isSubKey)
 }
 
-export const isIdentifier = (value: unknown): value is IdentityKey | FingerprintedName => {
+export const isIdentifier = (value: unknown): value is Identifier => {
   return isIdentityKey(value) || isFingerprintedName(value)
 }
 

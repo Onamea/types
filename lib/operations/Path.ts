@@ -10,7 +10,7 @@ const elementTypes = {
   ITEM: undefined
 } as const
 type ElementType = keyof typeof elementTypes
-type PathStringified = string
+export type PathStringified = string
 type ElementPrefix = Exclude<typeof elementTypes[ElementType], undefined>
 type PathElement = {
   id: Id
@@ -18,7 +18,7 @@ type PathElement = {
 }
 type PathElements = PathElement[]
 type PathElementStringified = `${ ElementPrefix }${ Id }` | Id
-type Path = {
+export type Path = {
   elements: PathElement[]
   fingerprint?: FingerprintDisplay
 }

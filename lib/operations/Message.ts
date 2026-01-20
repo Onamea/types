@@ -68,6 +68,11 @@ export const signOperation = async (operation: Operation, keyPair: KeyPair, date
   return await signMessage(unsignedMessage, keyPair, datetime)
 }
 
+export const signOperations = async (operations: Operation[], keyPair: KeyPair, datetime?: Datetime): Promise<Messages> => {
+  const promises = operations.map(operation => signOperation(operation, keyPair, datetime))
+  return await Promise.all(promises)
+}
+
 export const verifyMessage = async (message: Message): Promise<boolean> => {
   const { raw, cryptoName, publicKey: publicKeyDisplay, signature: signatureDisplay, datetime } = message
   const messageHash = await digest(raw, datetime)

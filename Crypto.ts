@@ -108,7 +108,7 @@ export const isSignatureDisplay = (value: unknown): value is SignatureDisplay =>
   return false
 }
 
-export const identify = async (id: NameKey | Name | FingerprintedName, privateKeyOrMnemonic: PrivateKeyDisplay | MnemonicDisplay): Promise<[NameKey, KeyPairDisplay]> => {
+export const identify = async (id: NameKey | FingerprintedName | Name, privateKeyOrMnemonic: PrivateKeyDisplay | MnemonicDisplay): Promise<[NameKey, KeyPairDisplay]> => {
 
   if (isNameKey(id)) {
     const [primaryKey] = parseNameKey(id)

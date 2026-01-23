@@ -5,7 +5,7 @@ import { type FingerprintDisplay, isFingerprintDisplay } from "../../Fingerprint
 import { type PublicKeyDisplay, isPublicKeyDisplayByCryptoName } from "../../Crypto.ts"
 import type { Operations } from "./Operation.ts"
 import { areOperations, buildItemFromOperations, buildIdentityFromOperations } from "./Operations.ts"
-import type { Messages } from "./Message.ts"
+import { isMessage, type Messages } from "./Message.ts"
 import isObject from "../utils/isObject.ts"
 import isArray from "../utils/isArray.ts"
 import isString from "../utils/isString.ts"
@@ -126,6 +126,12 @@ export const isIdentity = (value: unknown): value is Identity => {
     areSubKeys(subKeys) &&
     (referents === undefined || areIdentityKeys(referents))
   )
+}
+
+export const isIdentityWithMessages = (value: unknown): value is IdentityWithMessages => {
+  if (isIdentity(value) === false) return false
+  const { messages } = value as IdentityWithMessages
+  return messages !== undefined && messages.every(isMessage)
 }
 
 export const validateIdentity = async (identity: Identity): Promise<boolean> => {

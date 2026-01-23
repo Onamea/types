@@ -1,5 +1,5 @@
 import { assert, assertFalse } from "@std/assert"
-import { isIdentity, isItem, validateIdentity } from "../../../lib/operations/Identity.ts"
+import { isIdentity, isIdentityWithMessages, isItem, validateIdentity } from "../../../lib/operations/Identity.ts"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts";
 import { createCreateOperation } from "../../../lib/operations/Operation.ts"
@@ -24,7 +24,7 @@ Deno.test("isIdentifier", () => {
   assert(isIdentifier("Ab@5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02"))
 })
 
-Deno.test("isIdentity", () => {
+Deno.test("isIdentity, isIdentityWithMessages", () => {
   assertFalse(isIdentity({}))
   const id = toNameKey(mockData[0]!.name, mockData[0]!.primaryKey)
   const identity = { 
@@ -38,6 +38,12 @@ Deno.test("isIdentity", () => {
     subKeys: [] 
   }
   assert(isIdentity(identity))
+  assertFalse(isIdentityWithMessages(identity))
+  const identityWithMessages = {
+    ...identity,
+    messages: []
+  }
+  assert(isIdentityWithMessages(identityWithMessages))
 })
 
 Deno.test("isIdentity mock data", () => {

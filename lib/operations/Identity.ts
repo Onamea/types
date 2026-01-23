@@ -10,6 +10,7 @@ import isObject from "../utils/isObject.ts"
 import isArray from "../utils/isArray.ts"
 import isString from "../utils/isString.ts"
 import isBoolean from "../utils/isBoolean.ts"
+import { toRawOperation } from "./RawOperation.ts";
 
 export type IdentityKey = NameKey | PrimaryKey | PublicKeyDisplay
 export type IdentityKeys = IdentityKey[]
@@ -58,6 +59,9 @@ export const isIdentifier = (value: unknown): value is Identifier => {
 
 export type Id = string
 export type Body = string | undefined
+type WithMessages = {
+  messages: Messages
+}
 export type Item = {
   id: Id
   body: Body
@@ -65,6 +69,8 @@ export type Item = {
   operations: Operations
   relations?: Id[]
 }
+
+export type ItemWithMessages = Item & WithMessages
 
 export type Identity = Item & {
   id: NameKey
@@ -75,9 +81,7 @@ export type Identity = Item & {
   subKeys: SubKeys
   referents?: IdentityKeys
 }
-export type IdentityWithMessages = Identity & {
-  messages: Messages
-}
+export type IdentityWithMessages = Identity & WithMessages
 
 export const isId = (value: unknown): value is Id => {
   return isString(value) && value.trim().length > 0
@@ -128,12 +132,6 @@ export const isIdentity = (value: unknown): value is Identity => {
   )
 }
 
-export const isIdentityWithMessages = (value: unknown): value is IdentityWithMessages => {
-  if (isIdentity(value) === false) return false
-  const { messages } = value as IdentityWithMessages
-  return messages !== undefined && messages.every(isMessage)
-}
-
 export const validateIdentity = async (identity: Identity): Promise<boolean> => {
   const { id, operations } = identity
   const buildIdentity = await buildIdentityFromOperations(operations, id)
@@ -145,4 +143,24 @@ export const validateIdentity = async (identity: Identity): Promise<boolean> => 
     identity.tombstone === buildIdentity.tombstone &&
     identity.subKeys.every((subKey, index) => buildIdentity.subKeys[index] === subKey)
   )
+}
+
+const isWithMessages = (value: unknown): value is WithMessages => {
+  if (isObject(value) === false) return false
+  const { messages } = value as WithMessages
+  return messages !== undefined && messages.every(isMessage)
+}
+
+export const isItemWithMessages = (value: unknown): value is ItemWithMessages => {
+  return isItem(value) && isWithMessages(value)
+}
+
+export const isIdentityWithMessages = (value: unknown): value is IdentityWithMessages => {
+  return isItem(value) && isWithMessages(value)
+}
+
+export const getUnsignedOperations = (item: ItemWithMessages | IdentityWithMessages): Operations => {  
+  const { operations, messages } = item
+  const rawOperations = messages.map(message => message.raw)
+  return operations.filter(operation => rawOperations.includes(toRawOperation(operation)) === false)
 }

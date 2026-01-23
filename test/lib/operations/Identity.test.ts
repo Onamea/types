@@ -1,12 +1,13 @@
 import { assert, assertFalse } from "@std/assert"
-import { isIdentity, isIdentityWithMessages, isItem, validateIdentity } from "../../../lib/operations/Identity.ts"
-import mockData from "../../data.mock.ts"
-import { toNameKey } from "../../../NameKey.ts";
-import { createCreateOperation } from "../../../lib/operations/Operation.ts"
-import { buildIdentityFromOperations } from "../../../lib/operations/Operations.ts"
-import { displayPublicKeyByCryptoName } from "../../../Crypto.ts"
 import identityMock from "./identity.mock.json" with { type: "json" }
-import { isIdentifier } from "@vanice/types";
+import mockData from "../../data.mock.ts"
+import { toNameKey } from "../../../NameKey.ts"
+import { createCreateOperation, createSetOperation } from "../../../lib/operations/Operation.ts"
+import { buildIdentityFromOperations } from "../../../lib/operations/Operations.ts"
+import { isIdentity, isIdentityWithMessages, isItem, isIdentifier, validateIdentity, getUnsignedOperations } from "../../../lib/operations/Identity.ts"
+import { buildItemFromOperations } from "../../../lib/operations/Operations.ts"
+import { signOperation } from "../../../lib/operations/Message.ts"
+import { displayPublicKeyByCryptoName, keyPairFromPrivateKey } from "../../../Crypto.ts"
 
 Deno.test("isItem", async () => {
   assertFalse(isItem({}))
@@ -62,4 +63,20 @@ Deno.test("validateIdentity", async () => {
     id
   )
   assert(await validateIdentity(identity))
+})
+
+Deno.test("getUnsignedOperations", async () => {
+  const id = toNameKey(mockData[0]!.name, mockData[0]!.primaryKey)
+  const keyPair = keyPairFromPrivateKey(mockData[0]!.cryptoName, mockData[0]!.privateKey)
+  const createOperation = await createCreateOperation(id)
+  const setOperation = await createSetOperation(id, createOperation.hash, "body")
+  const createOperationMessage = await signOperation(createOperation, keyPair)
+  const item = buildItemFromOperations([createOperation, setOperation], id)
+  const itemWithMessages = {
+    ...item,
+    messages: [createOperationMessage]
+  }
+  const unsignedOperations = getUnsignedOperations(itemWithMessages)
+  assert(unsignedOperations.length === 1)
+  assert(unsignedOperations[0]!.hash === setOperation.hash)
 })

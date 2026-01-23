@@ -161,6 +161,6 @@ export const isIdentityWithMessages = (value: unknown): value is IdentityWithMes
 
 export const getUnsignedOperations = (item: ItemWithMessages | IdentityWithMessages): Operations => {  
   const { operations, messages } = item
-  const rawOperations = messages.map(message => message.raw)
-  return operations.filter(operation => rawOperations.includes(toRawOperation(operation)) === false)
+  const rawOperations = new Set(messages.map(({ raw }) => raw))
+  return operations.filter(operation => rawOperations.has(toRawOperation(operation)) === false)
 }

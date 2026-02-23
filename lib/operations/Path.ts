@@ -85,3 +85,4 @@ export const parseAmbiguousPath = (pathStringified: PathStringified): Path => {
 
 // TODO: parse ambiguous path, isIdentifier (IdentityKey | FingerprintedName)
 // TODO: escape element prefixes and slashes
+// TODO: recursive fingerprint

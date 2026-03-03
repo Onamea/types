@@ -71,7 +71,7 @@ Deno.test("identify with Mnemonic", async () => {
 
 Deno.test("identify name", async () => {
   const nameKeyMockData = toNameKey(mockData[0]!.name, mockData[0]!.primaryKey)
-  const [nameKey, keyPair] = await identify(mockData[0]!.name, displayPrivateKey(mockData[0]!.privateKey))
+  const [nameKey, keyPair] = await identify(mockData[0]!.fingerprintedName, displayPrivateKey(mockData[0]!.privateKey))
   assertEquals(nameKey, nameKeyMockData)
   assertEquals(keyPair.privateKeyDisplay, displayPrivateKey(mockData[0]!.privateKey))
   assertEquals(keyPair.publicKeyDisplay, displayPublicKey(mockData[0]!.publicKey))
@@ -86,4 +86,21 @@ Deno.test("identify FingerprintedName", async () => {
   assertEquals(keyPair.publicKeyDisplay, displayPublicKey(mockData[0]!.publicKey))
 
   await assertRejects(async () => await identify(fingerprintedName, displayPrivateKey(mockData[1]!.privateKey)))
+})
+
+Deno.test("identify with PathStringified", async () => {
+  const nameKeyMockData = toNameKey(mockData[0]!.name, mockData[0]!.primaryKey)
+  const pathStringified = `${ mockData[0]!.fingerprintedName }`
+  const [nameKey, keyPair] = await identify(pathStringified, displayPrivateKey(mockData[0]!.privateKey))
+  assertEquals(nameKey, nameKeyMockData)
+  assertEquals(keyPair.privateKeyDisplay, displayPrivateKey(mockData[0]!.privateKey))
+  assertEquals(keyPair.publicKeyDisplay, displayPublicKey(mockData[0]!.publicKey))
+})
+
+Deno.test("identify with PathStringified SubKey", async () => {
+  const pathStringified = `Name😀/${ mockData[0]!.fingerprintedName }`
+  const [name, keyPair] = await identify(pathStringified, displayPrivateKey(mockData[0]!.privateKey))
+  assertEquals(name, "Name😀")
+  assertEquals(keyPair.privateKeyDisplay, displayPrivateKey(mockData[0]!.privateKey))
+  assertEquals(keyPair.publicKeyDisplay, displayPublicKey(mockData[0]!.publicKey))
 })

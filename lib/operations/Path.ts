@@ -1,6 +1,5 @@
-import { isIdentityKey, type Id } from "./Identity.ts"
+import { type Id, isIdentifier } from "./Identity.ts"
 import { isFingerprintDisplay, type FingerprintDisplay } from "../../Fingerprint.ts"
-import { isFingerprintedName } from "../../Name.ts"
 import findLastUnescaped from "../utils/findLastUnescaped.ts"
 
 const elementTypes = {
@@ -74,15 +73,24 @@ export const parsePath = (path: PathStringified): Path => {
 
 export const parseAmbiguousPath = (pathStringified: PathStringified): Path => {
   const path = parsePath(pathStringified)
-  if (path.elements[0]?.type === "ITEM" && (isFingerprintedName(path.elements[0]?.id) || isIdentityKey(path.elements[0]?.id))) {
+  if (path.elements[0]?.type === "ITEM" && isIdentifier(path.elements[0]?.id)) {
     path.elements[0].type = "IDENTITY"
-    if (path.elements[1]?.type === "ITEM" && (isFingerprintedName(path.elements[1]?.id) || isIdentityKey(path.elements[1]?.id))) {
+    if (path.elements[1]?.type === "ITEM" && isIdentifier(path.elements[1]?.id)) {
       path.elements[1].type = "SUBKEY"
     }
   }
   return path
 }
 
-// TODO: parse ambiguous path, isIdentifier (IdentityKey | FingerprintedName)
+export const isPathStringified = (value: unknown): value is PathStringified => {
+  if (typeof value !== "string") return false
+  try {
+    parsePath(value)
+    return true
+  } catch {
+    return false
+  }
+}
+
 // TODO: escape element prefixes and slashes
 // TODO: recursive fingerprint

@@ -20,6 +20,7 @@ import isString from "./lib/utils/isString.ts"
 export type Name = string
 export type PrimaryName = PrimaryChars
 export type FingerprintedName = `${ Name }${ FingerprintDisplay }`
+export type NameOrFingerprintedName = Name | FingerprintedName
 type AnalyzedName = {
   name: Name
   fingerprintedName: FingerprintedName, 

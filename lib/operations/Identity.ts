@@ -10,7 +10,7 @@ import isObject from "../utils/isObject.ts"
 import isArray from "../utils/isArray.ts"
 import isString from "../utils/isString.ts"
 import isBoolean from "../utils/isBoolean.ts"
-import { toRawOperation } from "./RawOperation.ts";
+import { toRawOperation } from "./RawOperation.ts"
 
 export type IdentityKey = NameKey | PrimaryKey | PublicKeyDisplay
 export type IdentityKeys = IdentityKey[]

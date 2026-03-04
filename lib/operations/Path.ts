@@ -1,6 +1,7 @@
 import { type Id, isIdentifier } from "./Identity.ts"
 import { isFingerprintDisplay, type FingerprintDisplay } from "../../Fingerprint.ts"
 import findLastUnescaped from "../utils/findLastUnescaped.ts"
+import splitUnescaped from "../utils/splitUnescaped.ts";
 
 const elementTypes = {
   IDENTITY: "@",
@@ -67,7 +68,7 @@ export const parsePath = (path: PathStringified): Path => {
     throw new Error(`Invalid Fingerprint Display in Path: ${ path }`)
   }
   const leftover = hashIndex > -1 ? path.slice(0, hashIndex) : path
-  const elements = leftover.split("/").map(pathElement => parsePathElement(pathElement))
+  const elements = splitUnescaped(leftover, "/").map(pathElement => parsePathElement(pathElement))
   return { elements, fingerprint }
 }
 
@@ -92,5 +93,4 @@ export const isPathStringified = (value: unknown): value is PathStringified => {
   }
 }
 
-// TODO: escape element prefixes and slashes
 // TODO: recursive fingerprint

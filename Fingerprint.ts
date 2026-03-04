@@ -4,7 +4,7 @@ import { getFingerprintChar, getFingerprintIndex } from "./lib/characters.ts"
 import { hashToFingerprint } from "./lib/codec.ts"
 import digest from "./lib/utils/digest.ts"
 import getUTF8StringLength from "./lib/utils/getUTF8StringLength.ts"
-import splitEmojiString from "./lib/utils/splitEmojiString.ts"
+import splitGraphemeString from "./lib/utils/splitGraphemeString.ts"
 import isString from "./lib/utils/isString.ts"
 
 export type Fingerprint = Base32Array
@@ -14,7 +14,7 @@ export const fromFingerprintDisplay = (fingerprintDisplay: FingerprintDisplay): 
   if (isFingerprintDisplay(fingerprintDisplay) === false) {
     throw new Error("Invalid FingerprintDisplay")
   }
-  const characters = splitEmojiString(fingerprintDisplay)
+  const characters = splitGraphemeString(fingerprintDisplay)
   return characters.map(char => getFingerprintIndex(char))
 }
 
@@ -81,7 +81,7 @@ export const sliceFingerprintDisplay = (fingerprintDisplay: FingerprintDisplay, 
 export const isFingerprintDisplay = (value: unknown): value is FingerprintDisplay => {
   if (isString(value) === false) return false
   try {
-    const characters = splitEmojiString(value)
+    const characters = splitGraphemeString(value)
     characters.map(char => getFingerprintIndex(char))
     return true
   } catch {

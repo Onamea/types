@@ -1,6 +1,7 @@
 import { type Name, isName, toPrimaryName } from "./Name.ts"
-import { type PrimaryKey, isPrimaryKey } from "./PrimaryKey.ts"
-import { getLastSecondaryCharIndex } from "./lib/characters.ts";
+import { type PrimaryKey, isPrimaryKey, primaryKeyToFingerprint } from "./PrimaryKey.ts"
+import type { Fingerprint } from "./Fingerprint.ts"
+import { getLastSecondaryCharIndex } from "./lib/characters.ts"
 import isString from "./lib/utils/isString.ts"
 
 const delimiter = "@"
@@ -49,4 +50,9 @@ export const isNameKey = (value: unknown): value is NameKey => {
   } catch {
     return false
   } 
+}
+
+export const nameKeyToFingerprint = async (nameKey: NameKey): Promise<Fingerprint> => {
+  const [primaryKey] = parseNameKey(nameKey)
+  return await primaryKeyToFingerprint(primaryKey)
 }

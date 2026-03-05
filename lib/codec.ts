@@ -10,6 +10,10 @@ export const hashToFingerprint = (hash: Uint8Array): Fingerprint => {
   return uint8ArrayToBase32Array(hash)
 }
 
+export const fingerprintToHash = (fingerprint: Fingerprint): Uint8Array => {
+  return base32ToUint8Array(fingerprint)
+}
+
 export const publicKeyToPrimaryChars = (publicKey: PublicKey): PrimaryChars => {
   return encode(uint8ArrayToBase32Array(publicKey), primaryAlphabet)
 }

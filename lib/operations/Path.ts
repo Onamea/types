@@ -1,7 +1,10 @@
-import { type Id, isIdentifier } from "./Identity.ts"
-import { isFingerprintDisplay, type FingerprintDisplay } from "../../Fingerprint.ts"
+import { type Id, type IdentityKey, isIdentifier } from "./Identity.ts"
+import { displayFingerprint, fingerprintToUint8Array, fromFingerprintDisplay, idToFingerprint, isFingerprintDisplay, publicKeyToFingerprint, uint8ArrayToFingerprint, type FingerprintDisplay } from "../../Fingerprint.ts"
 import findLastUnescaped from "../utils/findLastUnescaped.ts"
-import splitUnescaped from "../utils/splitUnescaped.ts";
+import splitUnescaped from "../utils/splitUnescaped.ts"
+import { isNameKey, nameKeyToFingerprint } from "../../NameKey.ts"
+import { isPrimaryKey, primaryKeyToFingerprint } from "../../PrimaryKey.ts"
+import { isPublicKeyDisplay } from "../crypto/Crypto.ts"
 
 const elementTypes = {
   IDENTITY: "@",
@@ -15,6 +18,7 @@ type ElementPrefix = Exclude<typeof elementTypes[ElementType], undefined>
 type PathElement = {
   id: Id
   type: ElementType
+  fingerprint?: FingerprintDisplay
 }
 type PathElements = PathElement[]
 type PathElementStringified = `${ ElementPrefix }${ Id }` | Id
@@ -61,6 +65,20 @@ export const parsePathElement = (pathElement: string): PathElement => {
   }
 }
 
+export const pathElementFromIdentityKey = async (id: IdentityKey, type: Exclude<ElementType, "ITEM" | "REFERENT"> = "IDENTITY"): Promise<PathElement> => {
+  if (isNameKey(id)) {
+    const fingerprint = displayFingerprint(await nameKeyToFingerprint(id))
+    return { id, type, fingerprint }
+  } else if (isPrimaryKey(id)) {
+    const fingerprint = displayFingerprint(await primaryKeyToFingerprint(id))
+    return { id, type, fingerprint }
+  } else if (isPublicKeyDisplay(id)) {
+    const fingerprint = displayFingerprint(await publicKeyToFingerprint(id))
+    return { id, type, fingerprint }
+  }
+  return { id, type }
+}
+
 export const parsePath = (path: PathStringified): Path => {
   const hashIndex = findLastUnescaped(path, "#") 
   const fingerprint = hashIndex > -1 ? path.slice(hashIndex + 1) : undefined
@@ -93,4 +111,20 @@ export const isPathStringified = (value: unknown): value is PathStringified => {
   }
 }
 
-// TODO: recursive fingerprint
+export const pathToFingerprintDisplay = async (path: Path): Promise<FingerprintDisplay> => {
+  const pathWithFingerprints = await Promise.all(path.elements.map(async element => {
+    if (element.type === "ITEM" && element.fingerprint === undefined) {
+      const fingerprint = displayFingerprint(await idToFingerprint(element.id))
+      return { ...element, fingerprint }
+    }
+    return element
+  }))
+  if (pathWithFingerprints.some(element => element.fingerprint === undefined)) {
+    throw new Error("Cannot get FingerprintDisplay of Path: missing fingerprint for some elements")
+  }
+  const fingerprints = pathWithFingerprints.map(element => fromFingerprintDisplay(element.fingerprint!))
+  const uint8Arrays = fingerprints.map(fingerprint => fingerprintToUint8Array(fingerprint))
+  const concatenated = new Uint8Array(await new Blob(uint8Arrays as BlobPart[]).arrayBuffer())
+  const fingerprint = await uint8ArrayToFingerprint(concatenated)
+  return displayFingerprint(fingerprint)
+}

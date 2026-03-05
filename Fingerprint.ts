@@ -1,11 +1,12 @@
 import { type Base32, type Base32Array, isBase32Array } from "./lib/Base32.ts"
 import type { PublicKey } from "./Crypto.ts"
 import { getFingerprintChar, getFingerprintIndex } from "./lib/characters.ts"
-import { hashToFingerprint } from "./lib/codec.ts"
+import { fingerprintToHash, hashToFingerprint } from "./lib/codec.ts"
 import digest from "./lib/utils/digest.ts"
 import getUTF8StringLength from "./lib/utils/getUTF8StringLength.ts"
 import splitGraphemeString from "./lib/utils/splitGraphemeString.ts"
 import isString from "./lib/utils/isString.ts"
+import stringToUint8Array from "./lib/utils/stringToUint8Array.ts"
 
 export type Fingerprint = Base32Array
 export type FingerprintDisplay = string
@@ -22,8 +23,25 @@ export const isFingerprint = (value: unknown): value is Fingerprint => {
   return isBase32Array(value) && value.length > 0
 }
 
+export const uint8ArrayToFingerprint = async (uint8Array: Uint8Array): Promise<Fingerprint> => {
+  const hash = await digest(uint8Array)
+  return hashToFingerprint(hash)
+}
+
 export const publicKeyToFingerprint = async (publicKey: PublicKey): Promise<Fingerprint> => {
-  return hashToFingerprint(await digest(publicKey))
+  return await uint8ArrayToFingerprint(publicKey)
+}
+
+export const idToFingerprint = async (id: string): Promise<Fingerprint> => {
+  const uint8Array = stringToUint8Array(id) 
+  return await uint8ArrayToFingerprint(uint8Array)
+}
+
+export const fingerprintToUint8Array = (fingerprint: Fingerprint): Uint8Array => {
+  if (isFingerprint(fingerprint) === false) {
+    throw new Error("Invalid Fingerprint")
+  }
+  return fingerprintToHash(fingerprint)
 }
 
 export const getFingerprintLength = (fingerprint: Fingerprint): number => {

@@ -4,7 +4,7 @@ import { type IdentityKey, type IdentityKeyDomain, type Id, type Body, isId, isI
 import isObject from "../utils/isObject.ts"
 import isString from "../utils/isString.ts"
 
-export const operations = ["CREATE", "SET", "DELETE", "GRANT", "REVOKE", "VOUCH", "DENOUNCE", "RELATE", "UNRELATE", "REVERT"] as const 
+export const operations = ["CREATE", "SET", "DELETE", "VALIDATE", "GRANT", "REVOKE", "VOUCH", "DENOUNCE", "RELATE", "UNRELATE", "REVERT"] as const 
 export type OperationType = keyof typeof operations
 export type OperationName = (typeof operations)[number]
 
@@ -13,48 +13,46 @@ export type AbstractOperation = {
   id: Id
   type: OperationName
 }
+export type PreviousHashOperation = AbstractOperation & {
+  previousHash: Hash
+}
 export type CreateOperation = AbstractOperation & {
   type: "CREATE"
 }
-export type SetOperation = AbstractOperation & {
-  previousHash: Hash
+export type SetOperation = PreviousHashOperation & {
   type: "SET"
   body: Exclude<Body, undefined>
 }
-export type DeleteOperation = AbstractOperation & {
-  previousHash: Hash
+export type ValidateOperation = PreviousHashOperation & {
+  type: "VALIDATE"
+  logic: string
+}
+export type DeleteOperation = PreviousHashOperation & {
   type: "DELETE"
 }
-export type GrantOperation = AbstractOperation & {
-  previousHash: Hash
+export type GrantOperation = PreviousHashOperation & {
   type: "GRANT"
   subKey: IdentityKey
   domain?: IdentityKeyDomain
 }
-export type RevokeOperation = AbstractOperation & {
-  previousHash: Hash
+export type RevokeOperation = PreviousHashOperation & {
   type: "REVOKE"
 }
-export type VouchOperation = AbstractOperation & {  
-  previousHash: Hash
+export type VouchOperation = PreviousHashOperation & {  
   type: "VOUCH"
   referent: IdentityKey
 }
-export type DenounceOperation = AbstractOperation & {  
-  previousHash: Hash
+export type DenounceOperation = PreviousHashOperation & {  
   type: "DENOUNCE"
 }
-export type RelateOperation = AbstractOperation & {  
-  previousHash: Hash
+export type RelateOperation = PreviousHashOperation & {  
   type: "RELATE"
   relationId: Id
 }
-export type UnrelateOperation = AbstractOperation & {  
-  previousHash: Hash
+export type UnrelateOperation = PreviousHashOperation & {  
   type: "UNRELATE"
 }
-export type RevertOperation = AbstractOperation & {  
-  previousHash: Hash
+export type RevertOperation = PreviousHashOperation & {  
   type: "REVERT"
 }
 
@@ -62,6 +60,7 @@ export type Operation =
   CreateOperation | 
   SetOperation | 
   DeleteOperation | 
+  ValidateOperation |
   GrantOperation | 
   RevokeOperation | 
   VouchOperation | 
@@ -97,6 +96,10 @@ export const isSetOperation = (operation: Operation): operation is SetOperation 
 
 export const isDeleteOperation = (operation: Operation): operation is DeleteOperation => {
   return operation.type === "DELETE"
+}
+
+export const isValidateOperation = (operation: Operation): operation is ValidateOperation => {
+  return operation.type === "VALIDATE"
 }
 
 export const isGrantOperation = (operation: Operation): operation is GrantOperation => {
@@ -153,6 +156,12 @@ export const createSetOperation = async (id: Id, previousHash: Hash, body: Exclu
 
 export const createDeleteOperation = async (id: Id, previousHash: Hash): Promise<DeleteOperation> => {
   const operation = { id, previousHash, type: "DELETE" } as const
+  const hash = await hashOperation(operation)
+  return { hash, ...operation }
+}
+
+export const createValidateOperation = async (id: Id, previousHash: Hash, logic: string): Promise<ValidateOperation> => {
+  const operation = { id, previousHash, type: "VALIDATE", logic } as const
   const hash = await hashOperation(operation)
   return { hash, ...operation }
 }

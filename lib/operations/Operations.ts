@@ -4,6 +4,9 @@ import type { Hash } from "../Hash.ts"
 import { 
   type Operation, 
   type OperationName, 
+  type SetOperation,
+  type ValidateOperation,
+  type NonCreateOperation,
   isOperation, 
   isCreateOperation, 
   isSetOperation, 
@@ -14,13 +17,15 @@ import {
   isDenounceOperation, 
   isRelateOperation, 
   isUnrelateOperation, 
-  isRevertOperation 
+  isRevertOperation, 
+  isValidateOperation
 } from "./Operation.ts"
 import { parseNameKey } from "../../NameKey.ts"
-import type { Id, Identity, IdentityKeys, Item } from "./Identity.ts"
+import type { Id, Identity, Item } from "./Identity.ts"
 import { displayPublicKey } from "../crypto/Crypto.ts"
 import isArray from "../utils/isArray.ts"
 import toArray from "../utils/toArray.ts"
+import { validate } from "./validate.ts"
 
 type Tree<T> = [T, Tree<T>[]]
 type Operations = Operation[]
@@ -105,6 +110,25 @@ export const flattenOperationTree = (operationTree: OperationTree): Operations =
   return result
 }
 
+const getPathToOperation = (tree: OperationTree, operation: Operation): Operations => {
+  const operations = flattenOperationTree(tree)
+  if (operations.some(({ hash }) => hash === operation.hash) === false) {
+    throw new Error("Operation not found in tree")
+  }
+  const path: Operations = [operation]
+  const getLast = (): typeof path[number] => path[path.length - 1]!
+  let last = getLast()
+  while (last.type !== "CREATE") {
+    const parentOperation = operations.find(({ hash }) => hash === (last as NonCreateOperation).previousHash)
+    if (parentOperation === undefined) {
+      throw new Error("Could not get path to operation")
+    }
+    path.push(parentOperation)
+    last = getLast()
+  }
+  return path.reverse()
+}
+
 const filterRevertedOperations = (operations: Operations): Operations => {
   const revertOperationHashes = operations.filter(isRevertOperation).map(({ previousHash }) => previousHash)
   return operations.filter(operation => revertOperationHashes.includes(operation.hash) === false)
@@ -138,7 +162,8 @@ export const getPreviousHash = (operations: Operations, operationName: Omit<Oper
   switch (operationName) {
     case "SET": 
     case "DELETE": 
-      return getLatestHashFromOperations(operations, ["CREATE", "SET"])
+    case "VALIDATE":
+      return getLatestHashFromOperations(operations, ["CREATE", "SET", "VALIDATE"])
     case "GRANT":
     case "VOUCH":
     case "RELATE":
@@ -170,21 +195,36 @@ export const getPreviousHash = (operations: Operations, operationName: Omit<Oper
   }
 }
 
-const getBodyFromTree = (tree: OperationTree): string | undefined => {
-  const operations = flattenOperationTree(tree)
-  const nonRevertedOperations = filterRevertedOperations(operations)
-  const setOperation = nonRevertedOperations.reverse().find(isSetOperation)
-  return setOperation?.body
+const getValidateOperationsForSetOperation = (tree: OperationTree, setOperation: SetOperation): ValidateOperation[] => {
+  const path = getPathToOperation(tree, setOperation)
+  const nonRevertedOperations = filterRevertedOperations(path)
+  const validateOperations = nonRevertedOperations.filter(isValidateOperation)
+  return validateOperations
 }
 
-const getTombstoneFromTree = (tree: OperationTree): boolean => {
+const getBodyFromTree = (tree: OperationTree): Identity["body"] => {
+  const operations = flattenOperationTree(tree)
+  const nonRevertedOperations = filterRevertedOperations(operations)
+  const setOperations = nonRevertedOperations.filter(isSetOperation)
+  const validSetOperations = setOperations.filter(setOperation => {
+    const validateOperations = getValidateOperationsForSetOperation(tree, setOperation)
+    return validateOperations
+      .map(validateOperation => validate(setOperation.body, validateOperation.logic))
+      .every(isValid => isValid === true)
+  })
+  const setOperation = validSetOperations[validSetOperations.length - 1]
+  if (setOperation === undefined) return undefined
+  return setOperation.body
+}
+
+const getTombstoneFromTree = (tree: OperationTree): Identity["tombstone"] => {
   const operations = flattenOperationTree(tree)
   const nonRevertedOperations = filterRevertedOperations(operations)
   const deleteOperation = nonRevertedOperations.find(isDeleteOperation)
   return deleteOperation !== undefined
 }
 
-const getRelationsFromTree = (tree: OperationTree): Id[] => {
+const getRelationsFromTree = (tree: OperationTree): Identity["relations"] => {
   const operations = flattenOperationTree(tree)
   const nonRevertedOperations = filterRevertedOperations(operations)
   const relateOperations = nonRevertedOperations.filter(isRelateOperation)
@@ -206,7 +246,7 @@ const getSubKeysFromTree = (tree: OperationTree): Identity["subKeys"] => {
   return unrevokedGrantOperations.map(({ subKey, domain }) => ({ subKey, domain }))
 }
 
-const getReferentsFromTree = (tree: OperationTree): IdentityKeys => {
+const getReferentsFromTree = (tree: OperationTree): Identity["referents"] => {
   const operations = flattenOperationTree(tree)
   const nonRevertedOperations = filterRevertedOperations(operations)
   const vouchOperations = nonRevertedOperations.filter(isVouchOperation)

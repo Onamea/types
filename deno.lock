@@ -16,7 +16,8 @@
     "jsr:@std/internal@^1.0.6": "1.0.10",
     "npm:@noble/hashes@*": "1.8.0",
     "npm:@noble/secp256k1@*": "2.3.0",
-    "npm:@noble/secp256k1@2.3.0": "2.3.0"
+    "npm:@noble/secp256k1@2.3.0": "2.3.0",
+    "npm:ses@^1.15.0": "1.15.0"
   },
   "jsr": {
     "@noble/curves@2.0.1": {
@@ -75,11 +76,28 @@
     }
   },
   "npm": {
+    "@endo/cache-map@1.1.0": {
+      "integrity": "sha512-owFGshs/97PDw9oguZqU/px8Lv1d0KjAUtDUiPwKHNXRVUE/jyettEbRoTbNJR1OaI8biMn6bHr9kVJsOh6dXw=="
+    },
+    "@endo/env-options@1.1.11": {
+      "integrity": "sha512-p9OnAPsdqoX4YJsE98e3NBVhIr2iW9gNZxHhAI2/Ul5TdRfoOViItzHzTqrgUVopw6XxA1u1uS6CykLMDUxarA=="
+    },
+    "@endo/immutable-arraybuffer@1.1.2": {
+      "integrity": "sha512-u+NaYB2aqEugQ3u7w3c5QNkPogf8q/xGgsPaqdY6pUiGWtYiTiFspKFcha6+oeZhWXWQ23rf0KrUq0kfuzqYyQ=="
+    },
     "@noble/hashes@1.8.0": {
       "integrity": "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="
     },
     "@noble/secp256k1@2.3.0": {
       "integrity": "sha512-0TQed2gcBbIrh7Ccyw+y/uZQvbJwm7Ao4scBUxqpBCcsOlZG0O4KGfjtNAy/li4W8n1xt3dxrwJ0beZ2h2G6Kw=="
+    },
+    "ses@1.15.0": {
+      "integrity": "sha512-Y7RvgVXhkwQEqVActNn44QBxB2BCUbPfexAaMiUFjbJkDXDnxPisQC5jYQeWOZ3QBOfecnmLfPn0sQKLiYGBAQ==",
+      "dependencies": [
+        "@endo/cache-map",
+        "@endo/env-options",
+        "@endo/immutable-arraybuffer"
+      ]
     }
   },
   "remote": {
@@ -123,7 +141,8 @@
       "jsr:@noble/secp256k1@3",
       "jsr:@scure/bip32@^2.0.1",
       "jsr:@scure/bip39@^2.0.1",
-      "jsr:@std/assert@1"
+      "jsr:@std/assert@1",
+      "npm:ses@^1.15.0"
     ]
   }
 }

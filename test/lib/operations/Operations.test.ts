@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts"
-import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRevokeOperation, createRelateOperation, createRevertOperation, createSetOperation, createUnrelateOperation, createVouchOperation } from "../../../lib/operations/Operation.ts"
+import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRevokeOperation, createRelateOperation, createRevertOperation, createSetOperation, createUnrelateOperation, createVouchOperation, createValidateOperation } from "../../../lib/operations/Operation.ts"
 import { buildIdentityFromOperations, buildItemFromOperations, buildOperationTree, flattenOperationTree, getLatestHashFromOperations, getPreviousHash, operationsIncludeOperation } from "../../../lib/operations/Operations.ts"
 
 const primaryKey = mockData[0]!.primaryKey
@@ -49,6 +49,15 @@ Deno.test("buildIdentityFromOperations", async () => {
   assertEquals(identity.operations, operations)
 })
 
+Deno.test("validate", async () => {
+  const validateOperation = await createValidateOperation(nameKey, createOperation.hash, "(body) => body === 'body'")
+  const setOperation = await createSetOperation(nameKey, validateOperation.hash, "body")
+  const setOperation2 = await createSetOperation(nameKey, setOperation.hash, "not body")
+  const operations = [createOperation, validateOperation, setOperation, setOperation2]
+  const identity = await buildIdentityFromOperations(operations, nameKey)
+  assertEquals(identity.body, "body")
+})
+
 Deno.test("subKeys", async () => {
   const identityKey = mockData[1]!.primaryKey
   const identityKey2 = mockData[2]!.primaryKey
@@ -56,7 +65,7 @@ Deno.test("subKeys", async () => {
   const grantOperation2 = await createGrantOperation(nameKey, createOperation.hash, identityKey2, "example.com")
   const operations = [createOperation, grantOperation, grantOperation2]
   const identity = await buildIdentityFromOperations(operations, nameKey)
-  assertEquals(identity.subKeys, [{ subKey: identityKey, domain: undefined }, { subKey: identityKey2, domain: "example.com" }])
+  assertEquals(identity.subKeys, [{ subKey: identityKey2, domain: "example.com" }, { subKey: identityKey, domain: undefined }])
 
   const revokeOperation = await createRevokeOperation(nameKey, grantOperation.hash)
   const operations2 = [createOperation, grantOperation, grantOperation2, revokeOperation]
@@ -66,7 +75,6 @@ Deno.test("subKeys", async () => {
 
 Deno.test("referents", async () => {
   const identityKey = mockData[1]!.primaryKey
-  //const identityKeyReferent = mockData[2]!.primaryKey
   const vouchOperation = await createVouchOperation(nameKey, createOperation.hash, identityKey)
   const operations = [createOperation, vouchOperation]
   const identity = await buildIdentityFromOperations(operations, nameKey)

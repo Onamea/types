@@ -22,8 +22,6 @@ const splitOperations = (operations: Operations, predicate: (operation: Operatio
   return [matching, nonMatching]
 }
 
-// TODO: It's currently assumed operations does not contain duplicates
-// TODO: Is specific handling of cycles required?
 export const buildOperationTree = (operations: Operations): { tree: OperationTree, leftOver: Operations } => {
 
   const [createOperations, nonCreateOperations] = splitOperations(operations, isCreateOperation)
@@ -35,8 +33,11 @@ export const buildOperationTree = (operations: Operations): { tree: OperationTre
   }
   const createOperation = createOperations[0]!
 
+  const seenHashes = new Set<Hash>()
   const childrenByParentHash = new Map<Hash, Operations>()
   for (const operation of nonCreateOperations as NonCreateOperation[]) {
+    if (seenHashes.has(operation.hash)) continue
+    seenHashes.add(operation.hash)
     const key = operation.previousHash
     const siblings = childrenByParentHash.get(key)
     if (siblings !== undefined) {

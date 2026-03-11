@@ -33,3 +33,10 @@ Deno.test("flattenTree", () => {
   const { tree } = buildOperationTree([createOperation, setOperation, deleteOperation])
   assertEquals(flattenOperationTree(tree), [createOperation, setOperation, deleteOperation])
 })
+
+Deno.test("buildOperationTree does not add duplicate operations to the tree", () => {
+  const { tree } = buildOperationTree([createOperation, setOperation, setOperation, deleteOperation])
+  const flat = flattenOperationTree(tree)
+  const hashes = flat.map(({ hash }) => hash)
+  assertEquals(hashes, [...new Set(hashes)])
+})

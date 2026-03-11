@@ -25,7 +25,7 @@ import type { Id, Identity, Item } from "./Identity.ts"
 import { displayPublicKey } from "../crypto/Crypto.ts"
 import isArray from "../utils/isArray.ts"
 import toArray from "../utils/toArray.ts"
-import { validate } from "./validate.ts"
+import { validate } from "./lib/validate.ts"
 
 type Tree<T> = [T, Tree<T>[]]
 type Operations = Operation[]

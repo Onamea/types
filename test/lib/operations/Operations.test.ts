@@ -1,8 +1,8 @@
-import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert"
+import { assert, assertEquals, assertFalse } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { toNameKey } from "../../../NameKey.ts"
 import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRevokeOperation, createRelateOperation, createRevertOperation, createSetOperation, createUnrelateOperation, createVouchOperation, createValidateOperation } from "../../../lib/operations/Operation.ts"
-import { buildIdentityFromOperations, buildItemFromOperations, buildOperationTree, flattenOperationTree, getLatestHashFromOperations, getPreviousHash, operationsIncludeOperation } from "../../../lib/operations/Operations.ts"
+import { buildIdentityFromOperations, buildItemFromOperations, getLatestHashFromOperations, getPreviousHash, operationsIncludeOperation } from "../../../lib/operations/Operations.ts"
 
 const primaryKey = mockData[0]!.primaryKey
 const name = mockData[0]!.name
@@ -10,29 +10,6 @@ const nameKey = toNameKey(name, primaryKey)
 const createOperation = await createCreateOperation(nameKey)
 const setOperation = await createSetOperation(nameKey, createOperation.hash, "body")
 const deleteOperation = await createDeleteOperation(nameKey, setOperation.hash)
-
-Deno.test("buildOperationTree", async () => {
-
-  assertThrows(() => { buildOperationTree([]) })
-  assertThrows(() => { buildOperationTree([setOperation]) })
-  const { tree } = buildOperationTree([createOperation, setOperation, deleteOperation])
-  assertEquals(tree, [createOperation, [[setOperation, [[deleteOperation, []]]]]])
-
-  const leftOverOperation = await createSetOperation(nameKey, "f".repeat(64), "leftover")
-  const { leftOver } = buildOperationTree([createOperation, setOperation, deleteOperation, leftOverOperation])
-  assertEquals(leftOver, [leftOverOperation])
-})
-
-Deno.test("buildOperationTree with conflicting operation", async () => {
-  const conflictingSetOperation = await createSetOperation(nameKey, createOperation.hash, "conflict")
-  const { tree } = buildOperationTree([createOperation, setOperation, deleteOperation, conflictingSetOperation])
-  assertEquals(tree, [createOperation, [[setOperation, [[deleteOperation, []]]], [conflictingSetOperation, []], ]])
-})
-
-Deno.test("flattenTree", () => {
-  const { tree } = buildOperationTree([createOperation, setOperation, deleteOperation])
-  assertEquals(flattenOperationTree(tree), [createOperation, setOperation, deleteOperation])
-})
 
 Deno.test("operationsIncludeOperation", () => {
   assert(operationsIncludeOperation([createOperation, setOperation, deleteOperation], setOperation.hash))

@@ -3,5 +3,5 @@
 Types, validation and utility functions for Vanice
 
 ### Run
-`deno lint`
-`deno task test`
+- `deno lint`
+- `deno task test`

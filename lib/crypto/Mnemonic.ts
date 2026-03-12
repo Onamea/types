@@ -2,7 +2,7 @@ import { wordlist } from "@scure/bip39/wordlists/english.js"
 import { generateMnemonic as generateMnemonicBip39, mnemonicToSeedSync } from "@scure/bip39"
 import { HDKey } from "@scure/bip32"
 import type { PrivateKey } from "./KeyPair.ts"
-import isString from "../utils/isString.ts"
+import isString, { isNonEmptyString } from "../utils/isString.ts"
 import isArray from "../utils/isArray.ts"
 
 export type MnemonicWord = string
@@ -35,6 +35,10 @@ export const fromMnemonicDisplay = (mnemonicString: MnemonicDisplay): Mnemonic =
   const mnemonic = mnemonicString.split(" ")
   if (isMnemonic(mnemonic) === false) throw new Error("Invalid MnemonicDisplay")
   return mnemonic
+}
+
+export const isMnemonicPassphrase = (value: unknown): value is MnemonicPassphrase => {
+  return isNonEmptyString(value, true)
 }
 
 export const generateMnemonic = (length: MnemonicLength = 12): Mnemonic => {

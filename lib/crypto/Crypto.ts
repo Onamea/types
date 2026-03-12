@@ -9,7 +9,7 @@ import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
 import { type HexString, fromHex, isHexString, toHex } from "../Hex.ts"
 import type { XPub } from "./XPub.ts"
-import { type MnemonicLength, type Mnemonic, generateMnemonic, displayMnemonic, mnemonicToPrivateKey } from "./Mnemonic.ts"
+import { type MnemonicLength, type Mnemonic, type MnemonicPassphrase, generateMnemonic, displayMnemonic, mnemonicToPrivateKey } from "./Mnemonic.ts"
 import last from "../utils/last.ts"
 import { type Hash, isHash } from "../Hash.ts"
 import { type PublicKey, type PublicKeyDisplay, type PrivateKey, type PrivateKeyDisplay, type KeyPair, type KeyPairDisplay, displayKeyPair } from "./KeyPair.ts"
@@ -146,8 +146,9 @@ export const keyPairFromPrivateKey = (cryptoName: CryptoName, getPublicKey: GetP
   return displayKeyPair({ cryptoName, publicKey, privateKey })
 }
 
-export const keyPairFromMnemonic = (keyPairFromPrivateKey: (privateKey: PrivateKey) => KeyPair) => (mnemonic: Mnemonic): KeyPairDisplay => {
-  const privateKey = mnemonicToPrivateKey(mnemonic)
+export const keyPairFromMnemonic = (cryptoName: CryptoName, keyPairFromPrivateKey: (privateKey: PrivateKey) => KeyPair) => (mnemonic: Mnemonic, mnemonicPassphrase?: MnemonicPassphrase): KeyPairDisplay => {
+  if (cryptoName === "Ed25519") throw new Error("keyPairFromMnemonic is not supported for Ed25519")
+  const privateKey = mnemonicToPrivateKey(mnemonic, mnemonicPassphrase)
   const keyPair = keyPairFromPrivateKey(privateKey)
   return displayKeyPair({ ...keyPair, mnemonic })
 }

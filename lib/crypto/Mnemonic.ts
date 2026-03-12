@@ -43,9 +43,9 @@ export const generateMnemonic = (length: MnemonicLength = 12): Mnemonic => {
   return mnemonicString.split(" ")
 }
 
-export const mnemonicToPrivateKey = (mnemonic: Mnemonic): PrivateKey => {
+export const mnemonicToPrivateKey = (mnemonic: Mnemonic, passphrase?: MnemonicPassphrase): PrivateKey => {
   const mnemonicString = displayMnemonic(mnemonic)
-  const seed = mnemonicToSeedSync(mnemonicString)
+  const seed = mnemonicToSeedSync(mnemonicString, passphrase)
   const hdkey = HDKey.fromMasterSeed(seed)
   const privateKey = hdkey.privateKey
   if (privateKey === null) throw new Error("Failed to derive private key")

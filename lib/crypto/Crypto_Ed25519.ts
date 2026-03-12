@@ -108,4 +108,4 @@ export const keyPairFromPrivateKey = (privateKeyDisplay: PrivateKey | PrivateKey
   const keyPair = keyPairFromPrivateKey_(privateKey.slice(-32))
   return { ...keyPair, privateKey, privateKeyDisplay: displayPrivateKey(privateKey) }
 }
-export const keyPairFromMnemonic = Crypto.keyPairFromMnemonic(keyPairFromPrivateKey)
+export const keyPairFromMnemonic = Crypto.keyPairFromMnemonic(NAME, keyPairFromPrivateKey)

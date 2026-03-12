@@ -20,7 +20,7 @@ import { type NameKey, isNameKey, parseNameKey, toNameKey } from "./NameKey.ts"
 import { type FingerprintedName, fingerprintedNameBelongsToPrimaryKey, isFingerprintedName, isName, parseFingerprintedName } from "./Name.ts"
 import type { Identifier } from "./lib/operations/Identity.ts"
 import { isPathStringified, parseAmbiguousPath, type PathStringified } from "./lib/operations/Path.ts"
-import { type MnemonicDisplay, fromMnemonicDisplay, isMnemonicDisplay } from "./lib/crypto/Mnemonic.ts"
+import { type MnemonicDisplay, type MnemonicPassphrase, fromMnemonicDisplay, isMnemonicDisplay } from "./lib/crypto/Mnemonic.ts"
 import { fromHex } from "./lib/Hex.ts"
 
 export * from "./lib/crypto/KeyPair.ts"
@@ -110,11 +110,11 @@ export const isSignatureDisplay = (value: unknown): value is SignatureDisplay =>
   return false
 }
 
-export const identify = async (id: NameKey | PathStringified | FingerprintedName, privateKeyOrMnemonic: PrivateKeyDisplay | MnemonicDisplay): Promise<[Identifier, KeyPairDisplay]> => {
+export const identify = async (id: NameKey | PathStringified | FingerprintedName, privateKeyOrMnemonic: PrivateKeyDisplay | MnemonicDisplay, mnemonicPassphrase?: MnemonicPassphrase): Promise<[Identifier, KeyPairDisplay]> => {
 
   const getKeyPair = (cryptoName: CryptoName) => {
     return isMnemonicDisplay(privateKeyOrMnemonic) ? 
-      keyPairFromMnemonic(cryptoName, fromMnemonicDisplay(privateKeyOrMnemonic)) : 
+      keyPairFromMnemonic(cryptoName, fromMnemonicDisplay(privateKeyOrMnemonic), mnemonicPassphrase) : 
       keyPairFromPrivateKey(cryptoName, fromHex(privateKeyOrMnemonic))
   }
 

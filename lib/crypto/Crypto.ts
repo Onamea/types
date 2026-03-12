@@ -112,14 +112,14 @@ export const verify = (signatureLength: number, publicKeyLength: number, verify:
 
 type GetPublicKey = (privKey: Bytes, isCompressed?: boolean) => Bytes
 type KeyGen = () => { secretKey: PrivateKey, publicKey: PublicKey }
-export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: GetPublicKey, keygen: KeyGen) => (mnemonicLength?: MnemonicLength): KeyPairDisplay => {
+export const generateKeyPair = (cryptoName: CryptoName, getPublicKey: GetPublicKey, keygen: KeyGen) => (mnemonicLength?: MnemonicLength, mnemonicPassphrase?: MnemonicPassphrase): KeyPairDisplay => {
   if (mnemonicLength) {
     const mnemonic = generateMnemonic(mnemonicLength)
     const mnemonicDisplay = displayMnemonic(mnemonic)
-    const seed = mnemonicToSeedSync(mnemonicDisplay)
+    const seed = mnemonicToSeedSync(mnemonicDisplay, mnemonicPassphrase)
     const hdkey = HDKey.fromMasterSeed(seed)
     const { privateKey } = hdkey
-    if (!privateKey) throw new Error("Failed to derive private key")
+    if (privateKey == null) throw new Error("Failed to derive private key")
     const publicKey = getPublicKey(privateKey)
     return displayKeyPair({ cryptoName, publicKey, privateKey, mnemonic })
   } else {

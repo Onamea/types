@@ -83,8 +83,8 @@ export const verify = async (name: CryptoName, hash: Hash, signature: Signature,
   return await cryptos[name].verify(hash, signature, publicKey)
 }
 
-export const generateKeyPair = async (name: CryptoName, length?: MnemonicLength): Promise<KeyPairDisplay> => {
-  return await cryptos[name].generateKeyPair(length)
+export const generateKeyPair = async (name: CryptoName, length?: MnemonicLength, mnemonicPassphrase?: MnemonicPassphrase): Promise<KeyPairDisplay> => {
+  return await cryptos[name].generateKeyPair(length, mnemonicPassphrase)
 }
 
 export const keyPairFromPrivateKey = (name: CryptoName, privateKeyDisplay: PrivateKey | PrivateKeyDisplay): KeyPairDisplay => {

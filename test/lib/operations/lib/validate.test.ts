@@ -43,6 +43,6 @@ Deno.test("JSON schema with invalid JSON body", () => {
   assertFalse(validate("not json", logic))
 })
 
-Deno.test("invalid JSON schema", () => {
-  assertThrows(() => validate("body", '```json\n{ "field": 23, "g": "S" }\n```'))
+Deno.test("schema with unknown keywords validates anything", () => {
+  assert(validate("body", '```json\n{ "field": 23, "g": "S" }\n```'))
 })

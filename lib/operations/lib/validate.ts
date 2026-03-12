@@ -1,12 +1,13 @@
-import ajv from "./Ajv.ts"
+import "ses"
+import { Validator, type Schema } from "@cfworker/json-schema"
 import type { Identity } from "../Identity.ts"
 import type { ValidateOperation } from "../Operation.ts"
 
+lockdown()
+
 type JavaScriptCode = string
 type JSONSchema = string
-type Code = string 
-
-const getCompartment = () => new Compartment()
+type Code = string
 
 const languages = [
   { canonical: "JavaScript", aliases: ["js"] },
@@ -47,7 +48,7 @@ const unwrapMarkdown = (codeBlock: Code): { code: Code, language: Language | str
 
 const evaluateJavaScript = (code: JavaScriptCode): (body: string) => boolean => {
   const wrappedCode = `(${ code })`
-  const evaluatedCode = getCompartment().evaluate(wrappedCode)
+  const evaluatedCode = new Compartment().evaluate(wrappedCode)
   if (typeof evaluatedCode !== "function") {
     throw new Error("Validated code did not evaluate to a function")
   }
@@ -55,15 +56,19 @@ const evaluateJavaScript = (code: JavaScriptCode): (body: string) => boolean => 
 }
 
 const validateJsonSchema = (schema: JSONSchema, body: string): boolean => {
-  const parsedSchema = JSON.parse(schema)
-  const validateFn = ajv.compile(parsedSchema)
+  let parsedSchema: Schema
+  try {
+    parsedSchema = JSON.parse(schema)
+  } catch {
+    throw new Error("Invalid JSON schema")
+  }
   let parsedBody: unknown
   try {
     parsedBody = JSON.parse(body)
   } catch {
     parsedBody = body
   }
-  return validateFn(parsedBody) === true
+  return new Validator(parsedSchema).validate(parsedBody).valid
 }
 
 export const validate = (body: Exclude<Identity["body"], undefined>, logic: ValidateOperation["logic"]): boolean => {

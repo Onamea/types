@@ -69,23 +69,23 @@ Deno.test("relations", async () => {
   const relateOperation1 = await createRelateOperation(nameKey, createOperation.hash, relationId1)
   const relateOperation2 = await createRelateOperation(nameKey, relateOperation1.hash, relationId2)
   const operations = [createOperation, relateOperation1, relateOperation2]!
-  const item = buildItemFromOperations(operations, nameKey, true)
+  const item = await buildItemFromOperations(operations, nameKey, true)
   assertEquals(item.relations, [relationId1, relationId2]!)
 
   const unrelateOperation = await createUnrelateOperation(nameKey, relateOperation1.hash)
   const operations1 = [createOperation, relateOperation1, relateOperation2, unrelateOperation]
-  const item1 = buildItemFromOperations(operations1, nameKey, true)
+  const item1 = await buildItemFromOperations(operations1, nameKey, true)
   assertEquals(item1.relations, [relationId2]!)
 })
 
 Deno.test("REVERT operations", async () => {
   const operations = [createOperation, setOperation]
-  const item = buildItemFromOperations(operations, nameKey)
+  const item = await buildItemFromOperations(operations, nameKey)
   assertEquals(item.body, "body")
 
   const revertOperation = await createRevertOperation(nameKey, setOperation.hash)
   const operations2 = [createOperation, setOperation, revertOperation]
-  const item2 = buildItemFromOperations(operations2, nameKey)
+  const item2 = await buildItemFromOperations(operations2, nameKey)
   assertEquals(item2.body, undefined)
 })
 

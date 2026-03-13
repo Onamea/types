@@ -71,7 +71,7 @@ Deno.test("getUnsignedOperations", async () => {
   const createOperation = await createCreateOperation(id)
   const setOperation = await createSetOperation(id, createOperation.hash, "body")
   const createOperationMessage = await signOperation(createOperation, keyPair)
-  const item = buildItemFromOperations([createOperation, setOperation], id)
+  const item = await buildItemFromOperations([createOperation, setOperation], id)
   const itemWithMessages = {
     ...item,
     messages: [createOperationMessage]

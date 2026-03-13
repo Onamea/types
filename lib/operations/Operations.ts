@@ -116,16 +116,20 @@ const getValidateOperationsForSetOperation = (tree: OperationTree, setOperation:
   return validateOperations
 }
 
-const getBodyFromTree = (tree: OperationTree): Identity["body"] => {
+const getBodyFromTree = async (tree: OperationTree): Promise<Identity["body"]> => {
   const operations = flattenOperationTree(tree)
   const nonRevertedOperations = filterRevertedOperations(operations)
   const setOperations = nonRevertedOperations.filter(isSetOperation)
-  const validSetOperations = setOperations.filter(setOperation => {
+  const validSetOperations: SetOperation[] = []
+  for (const setOperation of setOperations) {
     const validateOperations = getValidateOperationsForSetOperation(tree, setOperation)
-    return validateOperations
-      .map(validateOperation => validate(setOperation.body, validateOperation.logic))
-      .every(isValid => isValid === true)
-  })
+    const results = await Promise.all(
+      validateOperations.map(validateOperation => validate(setOperation.body, validateOperation.logic))
+    )
+    if (results.every(isValid => isValid === true)) {
+      validSetOperations.push(setOperation)
+    }
+  }
   const setOperation = validSetOperations[validSetOperations.length - 1]
   if (setOperation === undefined) return undefined
   return setOperation.body
@@ -171,11 +175,11 @@ const getReferentsFromTree = (tree: OperationTree): Identity["referents"] => {
   return nonDenouncedVouchOperations.map(({ referent }) => referent)
 }
 
-export const buildItemFromOperations = (operations: Operations, id: Id, buildRelations = false): Item => {
+export const buildItemFromOperations = async (operations: Operations, id: Id, buildRelations = false): Promise<Item> => {
   const uniqueOperations = filterDuplicateOperations(operations)
   const itemOperations = filterOperationsById(uniqueOperations, id)
   const { tree } = buildOperationTree(itemOperations)
-  const body = getBodyFromTree(tree)
+  const body = await getBodyFromTree(tree)
   const tombstone = getTombstoneFromTree(tree)
   const relations = buildRelations ? getRelationsFromTree(tree) : undefined
   return { id, body, tombstone, operations: itemOperations, relations }
@@ -185,7 +189,7 @@ export const buildIdentityFromOperations = async (operations: Operations, id: Id
   
   const uniqueOperations = filterDuplicateOperations(operations)
   const identityOperations = filterOperationsById(uniqueOperations, id)
-  const item = buildItemFromOperations(identityOperations, id, buildRelations)
+  const item = await buildItemFromOperations(identityOperations, id, buildRelations)
 
   const { tree } = buildOperationTree(identityOperations)
 

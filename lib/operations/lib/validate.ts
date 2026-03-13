@@ -1,9 +1,7 @@
-import "ses"
+import { runInSandbox } from "./sandbox.ts"
 import { Validator, type Schema } from "@cfworker/json-schema"
 import type { Identity } from "../Identity.ts"
 import type { ValidateOperation } from "../Operation.ts"
-
-lockdown()
 
 type JavaScriptCode = string
 type JSONSchema = string
@@ -46,13 +44,8 @@ const unwrapMarkdown = (codeBlock: Code): { code: Code, language: Language | str
   return { code, language }
 }
 
-const evaluateJavaScript = (code: JavaScriptCode): (body: string) => boolean => {
-  const wrappedCode = `(${ code })`
-  const evaluatedCode = new Compartment().evaluate(wrappedCode)
-  if (typeof evaluatedCode !== "function") {
-    throw new Error("Validated code did not evaluate to a function")
-  }
-  return evaluatedCode
+const evaluateJavaScript = (code: JavaScriptCode, body: string): Promise<boolean> => {
+  return runInSandbox(code, body)
 }
 
 const validateJsonSchema = (schema: JSONSchema, body: string): boolean => {
@@ -71,13 +64,13 @@ const validateJsonSchema = (schema: JSONSchema, body: string): boolean => {
   return new Validator(parsedSchema).validate(parsedBody).valid
 }
 
-export const validate = (body: Exclude<Identity["body"], undefined>, logic: ValidateOperation["logic"]): boolean => {
+export const validate = async (body: Exclude<Identity["body"], undefined>, logic: ValidateOperation["logic"]): Promise<boolean> => {
   const { code, language } = unwrapMarkdown(logic)
   switch (language) {
     case "JSON":
       return validateJsonSchema(code, body)
     case "JavaScript":
-      return evaluateJavaScript(code)(body) === true
+      return await evaluateJavaScript(code, body)
     default:
       throw new Error(`Unsupported validation language: ${ language }`)
   }

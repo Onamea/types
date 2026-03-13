@@ -107,8 +107,8 @@ export const isItem = (value: unknown): value is Item => {
   )
 }
 
-export const validateItem = (item: Item): boolean => {
-  const buildItem = buildItemFromOperations(item.operations, item.id)
+export const validateItem = async (item: Item): Promise<boolean> => {
+  const buildItem = await buildItemFromOperations(item.operations, item.id)
   return (
     item.id === buildItem.id &&
     item.body === buildItem.body &&

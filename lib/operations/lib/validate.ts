@@ -9,12 +9,11 @@ type JSONSchema = string
 type Code = string
 
 const languages = [
-  { canonical: "JavaScript", aliases: ["js"] },
   { canonical: "JSON", aliases: [] },
+  { canonical: "JavaScript", aliases: ["js"] },
   { canonical: "TypeScript", aliases: ["ts"] }
 ] as const
 type Language = (typeof languages)[number]["canonical"]
-const defaultLanguage: Language = languages[0].canonical
 
 const findLanguage = (language: string): Language | undefined => {
   const lowerCased = language.toLowerCase()
@@ -28,9 +27,9 @@ const parseLanguage = (language: string | undefined, code: Code): Language | str
   if (language === undefined) {
     try {
       JSON.parse(code)
-      return languages[1].canonical
+      return "JSON"
     } catch {
-      return defaultLanguage
+      return "JavaScript"
     }
   }
   return findLanguage(language) ?? language

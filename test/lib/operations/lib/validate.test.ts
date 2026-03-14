@@ -17,6 +17,10 @@ Deno.test("markdown wrapped", async () => {
   assert(await validate("body", "```\n(body) => body !== undefined\n```"))
 })
 
+Deno.test("markdown wrapped JSON", async () => {
+  assert(await validate("body", '```\n{ "type": "string", "minLength": 1 }\n```'))
+})
+
 Deno.test("markdown wrapped with language specifier", async () => {
   assert(await validate("body", "```Javascript\n(body) => body !== undefined\n```"))
 })

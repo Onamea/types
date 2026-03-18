@@ -1,6 +1,7 @@
 import type { Base32 } from "./Base32.ts"
 import characters from "./characters.json" with { type: "json" }
 import isString from "./utils/isString.ts"
+import type { Flavor } from "./utils/Flavor.ts"
 
 const createCharsString = (key: keyof typeof characters[0]): string => {
   return characters.map(c => c[key]).join("")
@@ -15,7 +16,7 @@ export const nameRegex = new RegExp(`^[${ primaryChars }${ secondaryChars }]+$`)
 export const nameStartRegex = new RegExp(`^[${ primaryChars }${ secondaryChars }]+`)
 export const primaryAlphabet = primaryChars
 
-export type PrimaryChars = string 
+export type PrimaryChars = Flavor<string, "PrimaryChars">
 
 export const isPrimaryChars = (value: unknown): value is PrimaryChars => {
   return isString(value) && primaryCharsRegex.test(value)

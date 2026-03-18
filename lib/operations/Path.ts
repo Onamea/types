@@ -4,7 +4,9 @@ import findLastUnescaped from "../utils/findLastUnescaped.ts"
 import splitUnescaped from "../utils/splitUnescaped.ts"
 import { isNameKey, nameKeyToFingerprint } from "../../NameKey.ts"
 import { isPrimaryKey, primaryKeyToFingerprint } from "../../PrimaryKey.ts"
-import { isPublicKeyDisplay } from "../crypto/Crypto.ts"
+import { isPublicKeyDisplay } from "../../Crypto.ts"
+import { fromPublicKeyDisplay } from "../crypto/KeyPair.ts"
+import type { Flavor } from "../utils/Flavor.ts"
 
 const elementTypes = {
   IDENTITY: "@",
@@ -13,7 +15,7 @@ const elementTypes = {
   ITEM: undefined
 } as const
 type ElementType = keyof typeof elementTypes
-export type PathStringified = string
+export type PathStringified = Flavor<string, "PathStringified">
 type ElementPrefix = Exclude<typeof elementTypes[ElementType], undefined>
 type PathElement = {
   id: Id
@@ -73,7 +75,7 @@ export const pathElementFromIdentityKey = async (id: IdentityKey, type: Exclude<
     const fingerprint = displayFingerprint(await primaryKeyToFingerprint(id))
     return { id, type, fingerprint }
   } else if (isPublicKeyDisplay(id)) {
-    const fingerprint = displayFingerprint(await publicKeyToFingerprint(id))
+    const fingerprint = displayFingerprint(await publicKeyToFingerprint(fromPublicKeyDisplay(id)))
     return { id, type, fingerprint }
   }
   return { id, type }

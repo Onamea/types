@@ -4,8 +4,9 @@ import isString from "../utils/isString.ts"
 import { isId, isIdentityKey, isIdentityKeyDomain } from "./Identity.ts"
 import type { OperationWithoutHash, PreviousHashOperation, Operation, OperationType, SetOperation, GrantOperation, VouchOperation, RelateOperation, ValidateOperation } from "./Operation.ts"
 import { createCreateOperation, createDeleteOperation, createDenounceOperation, createGrantOperation, createRelateOperation, createRevertOperation, createRevokeOperation, createSetOperation, createUnrelateOperation, createValidateOperation, createVouchOperation } from "./Operation.ts"
+import type { Flavor } from "../utils/Flavor.ts"
 
-export type RawOperation = string
+export type RawOperation = Flavor<string, "RawOperation">
 
 const delimiter = "\n"
 

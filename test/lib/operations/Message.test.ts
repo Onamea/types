@@ -2,9 +2,8 @@ import { assert, assertFalse } from "@std/assert"
 import mockData from "../../data.mock.ts"
 import { createCreateOperation } from "../../../lib/operations/Operation.ts"
 import { toRawOperation } from "../../../lib/operations/RawOperation.ts"
-import { signMessage, verifyMessage } from "../../../lib/operations/Message.ts"
+import { signMessage, verifyMessage, isSignedByOwner, signOperation } from "../../../lib/operations/Message.ts"
 import { toNameKey } from "../../../NameKey.ts"
-import { isSignedByOwner, signOperation } from "@vanice/types";
 
 Deno.test("sign, verify", async () => {
 

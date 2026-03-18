@@ -8,44 +8,43 @@ const delimiter = "@"
 type Delimiter = typeof delimiter
 export type NameKey = `${ Name }${ Delimiter }${ string }`
 
-export const parseNameKey = (str: string): [PrimaryKey, Name, NameKey] => {
+export const parseNameKey = (nameKey: NameKey): [PrimaryKey, Name, NameKey] => {
   let name: string | undefined = undefined 
   let rest: string | undefined = undefined
-  const containsDelimiter = str.includes(delimiter)
+  const containsDelimiter = nameKey.includes(delimiter)
   if (containsDelimiter) {
-    [name, rest] = str.split(delimiter)
+    [name, rest] = nameKey.split(delimiter)
   } else {
-    const index = getLastSecondaryCharIndex(str)
+    const index = getLastSecondaryCharIndex(nameKey)
     if (index > -1) {
-      [name, rest] = [str.slice(0, index + 1), str.slice(index + 1)]
+      [name, rest] = [nameKey.slice(0, index + 1), nameKey.slice(index + 1)]
     }
   }
   if (name === undefined || rest === undefined) {
-    throw new Error(`Invalid NameKey: ${ str }`)
+    throw new Error(`Invalid NameKey: ${ nameKey }`)
   }
   if (isName(name) === false) {
-    throw new Error(`Invalid Name in NameKey: ${ str }`)
+    throw new Error(`Invalid Name in NameKey: ${ nameKey }`)
   }
   const primaryName = toPrimaryName(name)
   const primaryKey = `${ primaryName }${ rest }`
   if (isPrimaryKey(primaryKey) === false) {
-    throw new Error(`${ primaryKey }: Invalid PrimaryKey in NameKey: ${ str }`)
+    throw new Error(`${ primaryKey }: Invalid PrimaryKey in NameKey: ${ nameKey }`)
   }
-  const nameKey = toNameKey(name, primaryKey)
-  return [primaryKey, name, nameKey]
+  return [primaryKey, name, toNameKey(name, primaryKey)]
 }
 
 export const toNameKey = (name: Name, primaryKey: PrimaryKey): NameKey => {
   if (toPrimaryName(name) !== primaryKey.slice(0, name.length)) {
     throw new Error(`Name: ${ name } does not belong to PrimaryKey: ${ primaryKey }`)
   }
-  return `${ name }${ delimiter }${ primaryKey.slice(name.length) }`
+  return `${ name }${ delimiter }${ primaryKey.slice(name.length) }` as NameKey
 }
 
 export const isNameKey = (value: unknown): value is NameKey => {
   if (isString(value) === false) return false
   try {
-    parseNameKey(value)
+    parseNameKey(value as NameKey)
     return true
   } catch {
     return false

@@ -4,11 +4,12 @@ import { HDKey } from "@scure/bip32"
 import type { PrivateKey } from "./KeyPair.ts"
 import isString, { isNonEmptyString } from "../utils/isString.ts"
 import isArray from "../utils/isArray.ts"
+import type { Flavor } from "../utils/Flavor.ts"
 
-export type MnemonicWord = string
-export type Mnemonic = MnemonicWord[]
-export type MnemonicPassphrase = string
-export type MnemonicDisplay = string
+export type MnemonicWord = Flavor<string, "MnemonicWord">
+export type Mnemonic = Flavor<MnemonicWord[], "Mnemonic">
+export type MnemonicPassphrase = Flavor<string, "MnemonicPassphrase">
+export type MnemonicDisplay = Flavor<string, "MnemonicDisplay">
 
 const lengths = [12, 15, 18, 21, 24]
 export type MnemonicLength = typeof lengths[number]

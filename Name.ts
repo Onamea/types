@@ -68,7 +68,7 @@ export const parseFingerprintedName = (fingerprintedName: FingerprintedName): [N
 export const isFingerprintedName = (value: unknown): value is FingerprintedName => {
   if (isString(value) === false) return false
   try {
-    parseFingerprintedName(value)
+    parseFingerprintedName(value as FingerprintedName)
     return true
   } catch { 
     return false

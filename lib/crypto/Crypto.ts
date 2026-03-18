@@ -13,16 +13,17 @@ import { type MnemonicLength, type Mnemonic, type MnemonicPassphrase, generateMn
 import last from "../utils/last.ts"
 import { type Hash, isHash } from "../Hash.ts"
 import { type PublicKey, type PublicKeyDisplay, type PrivateKey, type PrivateKeyDisplay, type KeyPair, type KeyPairDisplay, displayKeyPair } from "./KeyPair.ts"
+import type { Flavor } from "../utils/Flavor.ts"
 
-export type Signature = Uint8Array
-export type SignatureDisplay = HexString
+export type Signature = Flavor<Uint8Array, "Signature">
+export type SignatureDisplay = Flavor<HexString, "SignatureDisplay">
 
 export const isPublicKey = (length: number) => (value: unknown): value is PublicKey => {
   return isUint8ArrayOfLength(value, length)
 }
 
 export const displayPublicKey = (publicKey: PublicKey): PublicKeyDisplay => {
-  return toHex(publicKey)
+  return toHex(publicKey) as PublicKeyDisplay
 }
 
 export const isPublicKeyDisplay = (length: number) => (value: unknown): value is PublicKeyDisplay => {
@@ -33,8 +34,8 @@ export const isPrivateKey = (length: number) => (value: unknown): value is Priva
   return isUint8ArrayOfLength(value, length)
 }
 
-export const displayPrivateKey = (privateKey: PublicKey): PrivateKeyDisplay => {
-  return toHex(privateKey)
+export const displayPrivateKey = (privateKey: PrivateKey): PrivateKeyDisplay => {
+  return toHex(privateKey) as PrivateKeyDisplay
 }
 
 export const isPrivateKeyDisplay = (length: number) => (value: unknown): value is PrivateKeyDisplay => {
@@ -64,10 +65,10 @@ export const displaySignature = (length: number) => (signature: Signature): Sign
   if (isSignature(length)(signature) === false) {
     throw new Error("Invalid Signature")
   }
-  return toHex(signature)
+  return toHex(signature) as SignatureDisplay
 }
 
-export const isSignatureDisplay = (length: number) => (value: unknown): value is PublicKeyDisplay => {
+export const isSignatureDisplay = (length: number) => (value: unknown): value is SignatureDisplay => {
   return isHexString(value) && fromHex(value).length === length
 }
 
@@ -95,7 +96,7 @@ type Sign = ((message: Bytes, secretKey: Bytes, opts?: ECDSASignOpts) => Promise
 export const sign = (length: number, sign: Sign) => async (hash: Hash, privateKey: PrivateKey): Promise<Signature> => {
   if (!isHash(hash)) throw new Error("Invalid Hash")
   if (!isPrivateKey(length)(privateKey)) throw new Error("Invalid PrivateKey")
-  return await sign(fromHex(hash), privateKey)
+  return await sign(fromHex(hash as HexString), privateKey)
 }
 
 type Verify = ((signature: Bytes, message: Bytes, publicKey: Bytes, opts?: ECDSAVerifyOpts) => boolean) | ((s: Bytes, m: Bytes, p: Bytes) => boolean)
@@ -105,7 +106,7 @@ export const verify = (signatureLength: number, publicKeyLength: number, verify:
   if (isPublicKey(publicKeyLength)(publicKey) === false) throw new Error("Invalid PublicKey")
   return verify(
     signature,
-    fromHex(hash), 
+    fromHex(hash as HexString), 
     publicKey
   )
 }

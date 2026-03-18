@@ -1,11 +1,12 @@
 import type { CryptoName } from "./CryptoNames.ts"
 import { type Mnemonic, type MnemonicDisplay, displayMnemonic } from "./Mnemonic.ts"
 import { type HexString, fromHex, toHex } from "../Hex.ts"
+import type { Flavor } from "../utils/Flavor.ts"
 
-export type PublicKey = Uint8Array
-export type PublicKeyDisplay = HexString
-export type PrivateKey = Uint8Array
-export type PrivateKeyDisplay = HexString
+export type PublicKey = Flavor<Uint8Array, "PublicKey">
+export type PublicKeyDisplay = Flavor<HexString, "PublicKeyDisplay">
+export type PrivateKey = Flavor<Uint8Array, "PrivateKey">
+export type PrivateKeyDisplay = Flavor<HexString, "PrivateKeyDisplay">
 export type KeyPair = {
   cryptoName: CryptoName
   publicKey: PublicKey
@@ -19,11 +20,11 @@ export type KeyPairDisplay = KeyPair & {
 }
 
 export const displayPublicKey = (publicKey: PublicKey): PublicKeyDisplay => {
-  return toHex(publicKey)
+  return toHex(publicKey) as PublicKeyDisplay
 }
 
 export const displayPrivateKey = (privateKey: PrivateKey): PrivateKeyDisplay => {
-  return toHex(privateKey)
+  return toHex(privateKey) as PrivateKeyDisplay
 }
 
 export const fromPublicKeyDisplay = (publicKeyDisplay: PublicKeyDisplay): PublicKey => {
@@ -46,5 +47,3 @@ export const displayKeyPair = (keyPair: KeyPair): KeyPairDisplay => {
     mnemonicDisplay
   }
 }
-
-

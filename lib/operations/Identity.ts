@@ -11,10 +11,11 @@ import isArray from "../utils/isArray.ts"
 import isString from "../utils/isString.ts"
 import isBoolean from "../utils/isBoolean.ts"
 import { toRawOperation } from "./RawOperation.ts"
+import type { Flavor } from "../utils/Flavor.ts"
 
 export type IdentityKey = NameKey | PrimaryKey | PublicKeyDisplay
 export type IdentityKeys = IdentityKey[]
-export type IdentityKeyDomain = string
+export type IdentityKeyDomain = Flavor<string, "IdentityKeyDomain">
 export type SubKey = {
   subKey: IdentityKey
   domain?: IdentityKeyDomain

@@ -2,7 +2,7 @@ import { getPublicKey, signAsync, verify as secpVerify, keygen, hashes, Point } 
 import { sha256 } from "@noble/hashes/sha2"
 import type { PublicKey } from "./KeyPair.ts"
 import * as Crypto from "./Crypto.ts"
-import { type CryptoIndex, cryptoNames } from "./CryptoNames.ts"
+import { type CryptoIndex, indexOfCrypto } from "./CryptoNames.ts"
 import type { PrimaryKey } from "../../PrimaryKey.ts"
 import type { PrimaryChars } from "../characters.ts"
 import { primaryCharsToUint8Array, publicKeyToPrimaryChars } from "../codec.ts"
@@ -10,16 +10,17 @@ import { toPrimaryKeyLength } from "./toPrimaryKeyLength.ts"
 import { isUint8ArrayOfLength } from "../utils/isUint8Array.ts"
 import isNumber from "../utils/isNumber.ts"
 import last from "../utils/last.ts"
+import type { Flavor } from "../utils/Flavor.ts"
 
 export const NAME = "ECDSA" as const
-export const INDEX = cryptoNames.indexOf(NAME)
+export const INDEX = indexOfCrypto(NAME)
 export const PRIVATE_KEY_LENGTH = 32
 export const PUBLIC_KEY_X_LENGTH = 32
 export const PUBLIC_KEY_LENGTH = 1 + PUBLIC_KEY_X_LENGTH // 1 byte flag + X coordinate
 export const PRIMARY_KEY_LENGTH = toPrimaryKeyLength(PUBLIC_KEY_LENGTH)
 export const SIGNATURE_LENGTH = 64
-export type PublicKeyX = Uint8Array
-export type PublicKeyUncompressed = Uint8Array
+export type PublicKeyX = Flavor<Uint8Array, "PublicKeyX">
+export type PublicKeyUncompressed = Flavor<Uint8Array, "PublicKeyUncompressed">
 
 if (hashes.sha256 === undefined) {
   hashes.sha256 = sha256

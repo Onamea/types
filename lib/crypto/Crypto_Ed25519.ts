@@ -1,16 +1,16 @@
 import { getPublicKey, hashes } from "@noble/ed25519"
 import { sha512 } from '@noble/hashes/sha512'
-import { cryptoNames } from "./CryptoNames.ts"
-import { type PublicKey, type PrivateKey, type PrivateKeyDisplay, type KeyPairDisplay, fromPrivateKeyDisplay, displayKeyPair } from "./KeyPair.ts"
+import { indexOfCrypto } from "./CryptoNames.ts"
+import { type PublicKey, type PrivateKey, type PrivateKeyDisplay, type KeyPairDisplay, displayKeyPair } from "./KeyPair.ts"
 import type { Signature } from "./Crypto.ts"
 import * as Crypto from "./Crypto.ts"
 import { toPrimaryKeyLength } from "./toPrimaryKeyLength.ts"
-import { fromHex, isHexString } from "../Hex.ts"
+import { type HexString, fromHex, isHexString } from "../Hex.ts"
 import { type Hash, isHash } from "../Hash.ts"
 import toBuffer from "../utils/toBuffer.ts"
 
 export const NAME = "Ed25519" as const
-export const INDEX = cryptoNames.indexOf(NAME)
+export const INDEX = indexOfCrypto(NAME)
 export const PUBLIC_KEY_LENGTH = 32
 export const PRIVATE_KEY_LENGTH = 48
 export const SIGNATURE_LENGTH = 64
@@ -76,7 +76,7 @@ export const verify = async (hash: Hash, signature: Signature, publicKey: Public
     "Ed25519",
     cryptoKey,
     toBuffer(signature),
-    toBuffer(fromHex(hash))
+    toBuffer(fromHex(hash as HexString))
   )
 
   return isValid
@@ -104,7 +104,12 @@ export const generateKeyPair = async (): Promise<KeyPairDisplay> => {
 
 const keyPairFromPrivateKey_ = Crypto.keyPairFromPrivateKey(NAME, getPublicKey)
 export const keyPairFromPrivateKey = (privateKeyDisplay: PrivateKey | PrivateKeyDisplay): KeyPairDisplay => {
-  const privateKey = isHexString(privateKeyDisplay) ? fromPrivateKeyDisplay(privateKeyDisplay) : privateKeyDisplay
+  let privateKey: PrivateKey
+  if (isHexString(privateKeyDisplay)) {
+    privateKey = fromHex(privateKeyDisplay)
+  } else {
+    privateKey = privateKeyDisplay as PrivateKey
+  }
   const keyPair = keyPairFromPrivateKey_(privateKey.slice(-32))
   return { ...keyPair, privateKey, privateKeyDisplay: displayPrivateKey(privateKey) }
 }

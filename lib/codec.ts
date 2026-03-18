@@ -2,7 +2,6 @@ import characters from "./characters.json" with { type: "json" }
 import type { Name } from "../Name.ts"
 import type { Fingerprint } from "../Fingerprint.ts"
 import type { PrimaryChars } from "../PrimaryKey.ts"
-import type { PublicKey } from "./crypto/KeyPair.ts"
 import { base32ToUint8Array, decode, encode, uint8ArrayToBase32Array } from "./Base32.ts"
 import { primaryAlphabet } from "./characters.ts"
 
@@ -14,7 +13,7 @@ export const fingerprintToHash = (fingerprint: Fingerprint): Uint8Array => {
   return base32ToUint8Array(fingerprint)
 }
 
-export const publicKeyToPrimaryChars = (publicKey: PublicKey): PrimaryChars => {
+export const publicKeyToPrimaryChars = (publicKey: Uint8Array): PrimaryChars => {
   return encode(uint8ArrayToBase32Array(publicKey), primaryAlphabet)
 }
 

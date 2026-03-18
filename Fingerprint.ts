@@ -7,9 +7,10 @@ import getUTF8StringLength from "./lib/utils/getUTF8StringLength.ts"
 import splitGraphemeString from "./lib/utils/splitGraphemeString.ts"
 import isString from "./lib/utils/isString.ts"
 import stringToUint8Array from "./lib/utils/stringToUint8Array.ts"
+import type { Flavor } from "./lib/utils/Flavor.ts"
 
 export type Fingerprint = Base32Array
-export type FingerprintDisplay = string
+export type FingerprintDisplay = Flavor<string, "FingerprintDisplay">
 
 export const fromFingerprintDisplay = (fingerprintDisplay: FingerprintDisplay): Fingerprint => {
   if (isFingerprintDisplay(fingerprintDisplay) === false) {

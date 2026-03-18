@@ -5,8 +5,9 @@ import { type Fingerprint, fingerprintStartsWith, fromFingerprintDisplay, isFing
 import isString from "./lib/utils/isString.ts"
 import last from "./lib/utils/last.ts"
 import type { PrimaryChars } from "./lib/characters.ts"
+import type { Flavor } from "./lib/utils/Flavor.ts"
 
-export type PrimaryKey = string
+export type PrimaryKey = Flavor<string, "PrimaryKey">
 export type { PrimaryChars } from "./lib/characters.ts"
 export { publicKeyToPrimaryKey } from "./lib/crypto/Cryptos.ts"
 

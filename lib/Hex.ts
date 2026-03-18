@@ -1,6 +1,7 @@
 import isString from "./utils/isString.ts"
+import type { Flavor } from "./utils/Flavor.ts"
 
-export type HexString = string
+export type HexString = Flavor<string, "HexString">
 
 export const isHexString = (value: unknown): value is HexString => {
   return isString(value) && value.length % 2 === 0 && /^[0-9a-f]*$/.test(value)
@@ -13,6 +14,9 @@ export const toHex = (arr: Uint8Array) : HexString => {
 }
 
 export const fromHex = (hex: HexString) : Uint8Array => {
+  if (isHexString(hex) === false) {
+    throw new Error(`Invalid HexString: ${ hex }`)
+  }
   // padStart ensures even length
   const s = hex.length % 2 === 0 ? hex : "0" + hex
   const bytes = []

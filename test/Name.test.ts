@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert"
 import { 
+  type FingerprintedName,
   isName, 
   isAcceptedName, 
   isNameOrFingerprintedName, 
@@ -65,13 +66,13 @@ Deno.test("isNameOrFingerprintedName", () => {
 })
 
 Deno.test("parseFingerprintedName", () => {
-  const [name, fingerprintDisplay] = parseFingerprintedName("Mike😀")
+  const [name, fingerprintDisplay] = parseFingerprintedName("Mike😀" as FingerprintedName)
   assertEquals(name, "Mike")
   assertEquals(fingerprintDisplay, "😀")
-  assertThrows(() => parseFingerprintedName("Mike"))
-  assertThrows(() => parseFingerprintedName("$"))
-  assertThrows(() => parseFingerprintedName("$😀"))
-  assertThrows(() => parseFingerprintedName(""))
+  assertThrows(() => parseFingerprintedName("Mike" as FingerprintedName))
+  assertThrows(() => parseFingerprintedName("$" as FingerprintedName))
+  assertThrows(() => parseFingerprintedName("$😀" as FingerprintedName))
+  assertThrows(() => parseFingerprintedName("" as FingerprintedName))
 })
 
 Deno.test("parseName", () => {
@@ -84,14 +85,14 @@ Deno.test("parseName", () => {
 })
 
 Deno.test("analyzeFingerprintedName", () => {
-  const result = analyzeFingerprintedName("Mike😀")
+  const result = analyzeFingerprintedName("Mike😀" as FingerprintedName)
   assertEquals(result.name, "Mike")
   assertEquals(result.fingerprintDisplay, "😀")
   assertEquals(result.fingerprintedName, "Mike😀")
   assertEquals(result.nameLength, 4)
   assertEquals(result.fingerprintLength, 1)
   assertEquals(result.totalLength, 5)
-  assertEquals(analyzeFingerprintedName("Mike❤✒☀☕⚡🔥").fingerprintLength, 6)
+  assertEquals(analyzeFingerprintedName("Mike❤✒☀☕⚡🔥" as FingerprintedName).fingerprintLength, 6)
 })
 
 Deno.test("nameBelongsToPrimaryKey", () => {

@@ -155,10 +155,10 @@ export const identify = async (id: NameKey | PathStringified | FingerprintedName
     const path = parseAmbiguousPath(id)
     if (path.elements[0]?.type === "IDENTITY") {
       if (path.elements[1]?.type === "SUBKEY") {
-        const [, keyPair] = await tryFindingIdentity(path.elements[1].id)
+        const [, keyPair] = await tryFindingIdentity(path.elements[1].id as FingerprintedName)
         return [path.elements[0].id, keyPair] as const
       } else {
-        return await tryFindingIdentity(path.elements[0].id)
+        return await tryFindingIdentity(path.elements[0].id as FingerprintedName)
       }
     } else {
       throw new Error(`Invalid PathStringified: ${ id }`)

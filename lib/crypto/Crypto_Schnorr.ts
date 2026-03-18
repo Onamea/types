@@ -1,12 +1,12 @@
 import { schnorr } from '@noble/secp256k1'
-import { cryptoNames } from "./CryptoNames.ts"
+import { indexOfCrypto } from "./CryptoNames.ts"
 import * as Crypto from "./Crypto.ts"
 import { toPrimaryKeyLength } from "./toPrimaryKeyLength.ts"
 
 const { getPublicKey, signAsync, verify: secpVerify, keygen } = schnorr
 
 export const NAME = "Schnorr" as const
-export const INDEX = cryptoNames.indexOf(NAME)
+export const INDEX = indexOfCrypto(NAME)
 export const PUBLIC_KEY_LENGTH = 32
 export const PRIVATE_KEY_LENGTH = 32
 export const SIGNATURE_LENGTH = 64

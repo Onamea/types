@@ -2,10 +2,11 @@ import isNumber from "./utils/isNumber.ts"
 import isString from "./utils/isString.ts"
 import isArray from "./utils/isArray.ts"
 import getUTF8StringLength from "./utils/getUTF8StringLength.ts"
+import type { Flavor } from "./utils/Flavor.ts"
 
-export type Base32 = number
-export type Base32Array = Base32[]
-export type Base32Alphabet = string
+export type Base32 = Flavor<number, "Base32">
+export type Base32Array = Flavor<Base32[], "Base32Array">
+export type Base32Alphabet = Flavor<string, "Base32Alphabet">
 
 export const isBase32 = (value: unknown): value is Base32 => {
   return isNumber(value) && Number.isInteger(value) && value >= 0 && value < 32

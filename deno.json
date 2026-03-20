@@ -1,6 +1,6 @@
 {
   "name": "@vanice/types",
-  "version": "0.2.47",
+  "version": "0.2.48",
   "license": "MIT",
   "exports": "./mod.ts",
   "imports": {

@@ -14,14 +14,10 @@
     "jsr:@std/assert@1": "1.0.15",
     "jsr:@std/internal@^1.0.12": "1.0.12",
     "jsr:@std/internal@^1.0.6": "1.0.10",
-    "npm:@cfworker/json-schema@*": "4.1.1",
-    "npm:@cfworker/json-schema@^4.1.1": "4.1.1",
     "npm:@hyperjump/json-schema@*": "1.17.4_@hyperjump+browser@1.3.1",
     "npm:@noble/hashes@*": "1.8.0",
     "npm:@noble/secp256k1@*": "2.3.0",
-    "npm:@noble/secp256k1@2.3.0": "2.3.0",
-    "npm:ts-blank-space@*": "0.7.0",
-    "npm:ts-blank-space@0.7": "0.7.0"
+    "npm:@noble/secp256k1@2.3.0": "2.3.0"
   },
   "jsr": {
     "@noble/curves@2.0.1": {
@@ -80,9 +76,6 @@
     }
   },
   "npm": {
-    "@cfworker/json-schema@4.1.1": {
-      "integrity": "sha512-gAmrUZSGtKc3AiBL71iNWxDsyUC5uMaKKGdvzYsBoTW/xi42JQHl7eKV2OYzCUqvc+D2RCcf7EXY2iCyFIk6og=="
-    },
     "@hyperjump/browser@1.3.1": {
       "integrity": "sha512-Le5XZUjnVqVjkgLYv6yyWgALat/0HpB1XaCPuCZ+GCFki9NvXloSZITIJ0H+wRW7mb9At1SxvohKBbNQbrr/cw==",
       "dependencies": [
@@ -146,16 +139,6 @@
     "punycode@2.3.1": {
       "integrity": "sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg=="
     },
-    "ts-blank-space@0.7.0": {
-      "integrity": "sha512-1D9ytD3K9QGGWJWFslEeQFvIwiOlj8rS3s+WA45DAHxqtvnyc+vzg2C8OLjoOyQKMgLrzndEcR5TNWsVC4daLQ==",
-      "dependencies": [
-        "typescript"
-      ]
-    },
-    "typescript@5.9.2": {
-      "integrity": "sha512-CWBzXQrc/qOkhidw1OzBTQuYRbfyxDXJMVJ1XNwUHGROVmuaeiEm3OslpZ1RV96d7SKKjZKrSJu3+t/xlw3R9A==",
-      "bin": true
-    },
     "uuid@9.0.1": {
       "integrity": "sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==",
       "bin": true
@@ -202,9 +185,7 @@
       "jsr:@noble/secp256k1@3",
       "jsr:@scure/bip32@^2.0.1",
       "jsr:@scure/bip39@^2.0.1",
-      "jsr:@std/assert@1",
-      "npm:@cfworker/json-schema@^4.1.1",
-      "npm:ts-blank-space@0.7"
+      "jsr:@std/assert@1"
     ]
   }
 }

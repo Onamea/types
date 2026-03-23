@@ -1,5 +1,5 @@
 import type { CryptoName } from "./CryptoNames.ts"
-import { type Mnemonic, type MnemonicDisplay, displayMnemonic } from "./Mnemonic.ts"
+import { type Mnemonic, type MnemonicDisplay, type MnemonicPassphrase, displayMnemonic } from "./Mnemonic.ts"
 import { type HexString, fromHex, toHex } from "../Hex.ts"
 import type { Flavor } from "../utils/Flavor.ts"
 
@@ -12,6 +12,7 @@ export type KeyPair = {
   publicKey: PublicKey
   privateKey: PrivateKey
   mnemonic?: Mnemonic
+  mnemonicPassphrase?: MnemonicPassphrase
 }
 export type KeyPairDisplay = KeyPair & {
   publicKeyDisplay: PublicKeyDisplay

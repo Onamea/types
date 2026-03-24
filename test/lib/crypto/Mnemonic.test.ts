@@ -1,5 +1,6 @@
-import { assert, assertFalse } from "@std/assert"
-import { isMnemonic, generateMnemonic, isMnemonicDisplay } from "../../../lib/crypto/Mnemonic.ts"
+import { assert, assertEquals, assertFalse } from "@std/assert"
+import { isMnemonic, generateMnemonic, isMnemonicDisplay, fromMnemonicDisplayWithPassphrase } from "../../../lib/crypto/Mnemonic.ts"
+import { displayMnemonic } from "../../../Crypto.ts";
 
 Deno.test("isMnemonic", () => {
   const mnemonic12 = generateMnemonic(12)
@@ -23,4 +24,33 @@ Deno.test("isMnemonicDisplay", () => {
   assert(isMnemonicDisplay(mnemonicString24))
 
   assertFalse(isMnemonicDisplay("this is not a mnemonic"))
+})
+
+Deno.test("fromMnemonicDisplayWithPassphrase", () => {
+  const mnemonic = generateMnemonic(12)
+  const passphrase = "passphrase"
+  const mnemonicDisplayWithPassphrase = `${ displayMnemonic(mnemonic) } ${ passphrase }`
+  const [mnemonicFromDisplay, passphraseFromDisplay] = fromMnemonicDisplayWithPassphrase(mnemonicDisplayWithPassphrase)
+
+  assertEquals(mnemonicFromDisplay, mnemonic)
+  assertEquals(passphraseFromDisplay, passphrase)
+})
+
+Deno.test("fromMnemonicDisplayWithPassphrase where passphrase has spaces", () => {
+  const mnemonic = generateMnemonic(15)
+  const passphrase = "passphrase with spaces"
+  const mnemonicDisplayWithPassphrase = `${ displayMnemonic(mnemonic) } ${ passphrase }`
+  const [mnemonicFromDisplay, passphraseFromDisplay] = fromMnemonicDisplayWithPassphrase(mnemonicDisplayWithPassphrase)
+
+  assertEquals(mnemonicFromDisplay, mnemonic)
+  assertEquals(passphraseFromDisplay, passphrase)
+})
+
+Deno.test("fromMnemonicDisplayWithPassphrase where passphrase is undefined", () => {
+  const mnemonic = generateMnemonic(21)
+  const mnemonicDisplay = displayMnemonic(mnemonic)
+  const [mnemonicFromDisplay, passphraseFromDisplay] = fromMnemonicDisplayWithPassphrase(mnemonicDisplay)
+
+  assertEquals(mnemonicFromDisplay, mnemonic)
+  assertEquals(passphraseFromDisplay, undefined)
 })

@@ -1,5 +1,5 @@
 import type { CryptoName } from "./CryptoNames.ts"
-import { type Mnemonic, type MnemonicDisplay, type MnemonicPassphrase, displayMnemonic } from "./Mnemonic.ts"
+import { type Mnemonic, type MnemonicDisplay, type MnemonicDisplayWithPassphrase, type MnemonicPassphrase, displayMnemonic, displayMnemonicWithPassphrase } from "./Mnemonic.ts"
 import { type HexString, fromHex, toHex } from "../Hex.ts"
 import type { Flavor } from "../utils/Flavor.ts"
 
@@ -18,6 +18,7 @@ export type KeyPairDisplay = KeyPair & {
   publicKeyDisplay: PublicKeyDisplay
   privateKeyDisplay: PrivateKeyDisplay
   mnemonicDisplay?: MnemonicDisplay
+  mnemonicDisplayWithPassphrase?: MnemonicDisplayWithPassphrase
 }
 
 export const displayPublicKey = (publicKey: PublicKey): PublicKeyDisplay => {
@@ -37,14 +38,16 @@ export const fromPrivateKeyDisplay = (privateKeyDisplay: PrivateKeyDisplay): Pri
 } 
 
 export const displayKeyPair = (keyPair: KeyPair): KeyPairDisplay => {
-  const { mnemonic, publicKey, privateKey } = keyPair
-  const mnemonicDisplay = mnemonic !== undefined ? displayMnemonic(mnemonic) : undefined
+  const { publicKey, privateKey, mnemonic, mnemonicPassphrase } = keyPair
   const publicKeyDisplay = displayPublicKey(publicKey)
   const privateKeyDisplay = displayPrivateKey(privateKey)
+  const mnemonicDisplay = mnemonic !== undefined ? displayMnemonic(mnemonic) : undefined
+  const mnemonicDisplayWithPassphrase = mnemonic !== undefined ? displayMnemonicWithPassphrase(mnemonic, mnemonicPassphrase) : undefined
   return {
     ...keyPair,
     publicKeyDisplay,
     privateKeyDisplay,
-    mnemonicDisplay
+    mnemonicDisplay,
+    mnemonicDisplayWithPassphrase
   }
 }

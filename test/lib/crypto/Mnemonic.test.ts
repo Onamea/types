@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertFalse } from "@std/assert"
-import { isMnemonic, generateMnemonic, isMnemonicDisplay, fromMnemonicDisplayWithPassphrase } from "../../../lib/crypto/Mnemonic.ts"
+import { isMnemonic, generateMnemonic, isMnemonicDisplay, fromMnemonicDisplayWithPassphrase, isMnemonicDisplayWithPassphrase } from "../../../lib/crypto/Mnemonic.ts"
 import { displayMnemonic } from "../../../Crypto.ts";
 
 Deno.test("isMnemonic", () => {
@@ -44,6 +44,15 @@ Deno.test("fromMnemonicDisplayWithPassphrase where passphrase has spaces", () =>
 
   assertEquals(mnemonicFromDisplay, mnemonic)
   assertEquals(passphraseFromDisplay, passphrase)
+})
+
+Deno.test("isMnemonicDisplayWithPassphrase", () => {
+  const mnemonic = generateMnemonic(12)
+  const passphrase = "passphrase"
+  const mnemonicDisplayWithPassphrase = `${ displayMnemonic(mnemonic) } ${ passphrase }`
+
+  assert(isMnemonicDisplayWithPassphrase(mnemonicDisplayWithPassphrase))
+  assertFalse(isMnemonicDisplayWithPassphrase("this is not a mnemonic with passphrase"))
 })
 
 Deno.test("fromMnemonicDisplayWithPassphrase where passphrase is undefined", () => {

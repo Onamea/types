@@ -72,6 +72,16 @@ export const fromMnemonicDisplayWithPassphrase = (mnemonicDisplayWithPassphrase:
   throw new Error("Invalid MnemonicDisplayWithPassphrase")
 }
 
+export const isMnemonicDisplayWithPassphrase = (value: unknown): value is MnemonicDisplayWithPassphrase => {
+  if (isString(value) === false) return false
+  try {
+    fromMnemonicDisplayWithPassphrase(value)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export const generateMnemonic = (length: MnemonicLength = 12): Mnemonic => {
   const strength = (length / 3) * 32
   const mnemonicString = generateMnemonicBip39(wordlist, strength)

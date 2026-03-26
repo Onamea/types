@@ -4,6 +4,7 @@ import {
   displayPrivateKey, 
   displayPublicKey, 
   displaySignature, 
+  isKeyPair, 
   isPrivateKey, 
   isPrivateKeyDisplay, 
   isPublicKey, 
@@ -39,4 +40,22 @@ Deno.test("isSignature", () => {
 
 Deno.test("isSignatureDisplay, displaySignature", () => {
   assert(isSignatureDisplay(displaySignature(signature)))
+})
+
+Deno.test("isKeyPair", () => {
+  assert(isKeyPair({
+    cryptoName: mockData[0]!.cryptoName,
+    publicKey: mockData[0]!.publicKey,
+    privateKey: mockData[0]!.privateKey 
+  }))
+})
+
+Deno.test("isKeyPairDisplay", () => {
+  assert(isKeyPair({
+    cryptoName: mockData[0]!.cryptoName,
+    publicKey: mockData[0]!.publicKey,
+    privateKey: mockData[0]!.privateKey,
+    publicKeyDisplay: displayPublicKey(mockData[0]!.publicKey),
+    privateKeyDisplay: displayPrivateKey(mockData[0]!.privateKey)
+  }))
 })

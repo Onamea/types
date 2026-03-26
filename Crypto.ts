@@ -10,8 +10,10 @@ import {
   displaySignatureByCryptoName,
   isSignatureDisplayByCryptoName,
 } from "./lib/crypto/Cryptos.ts"
-import { cryptoNames } from "./lib/crypto/CryptoNames.ts"
-import type { PrivateKey, PrivateKeyDisplay, PublicKey, PublicKeyDisplay } from "./lib/crypto/KeyPair.ts"
+import { cryptoNames, isCryptoName } from "./lib/crypto/CryptoNames.ts"
+import type { KeyPair, KeyPairDisplay, PrivateKey, PrivateKeyDisplay, PublicKey, PublicKeyDisplay } from "./lib/crypto/KeyPair.ts"
+import isObject from "./lib/utils/isObject.ts";
+import { isMnemonic, isMnemonicDisplay, isMnemonicDisplayWithPassphrase, isMnemonicPassphrase } from "./lib/crypto/Mnemonic.ts";
 
 export * from "./lib/crypto/KeyPair.ts"
 export * from "./lib/crypto/Cryptos.ts"
@@ -98,4 +100,22 @@ export const isSignatureDisplay = (value: unknown): value is SignatureDisplay =>
     }
   }
   return false
+}
+
+export const isKeyPair = (value: unknown): value is KeyPair => {
+  return isObject(value) &&
+    isCryptoName(value.cryptoName) &&
+    isPublicKey(value.publicKey) &&
+    isPrivateKey(value.privateKey) &&
+    (value.mnemonic === undefined || isMnemonic(value.mnemonic)) &&
+    (value.mnemonicPassphrase === undefined || isMnemonicPassphrase(value.mnemonicPassphrase))
+}
+
+export const isKeyPairDisplay = (value: unknown): value is KeyPairDisplay => {
+  return isObject(value) && 
+    isPublicKeyDisplay(value.publicKeyDisplay) &&
+    isPrivateKeyDisplay(value.privateKeyDisplay) &&
+    (value.mnemonicDisplay === undefined || isMnemonicDisplay(value.mnemonicDisplay)) &&
+    (value.mnemonicDisplayWithPassphrase === undefined || isMnemonicDisplayWithPassphrase(value.mnemonicDisplayWithPassphrase)) &&
+    isKeyPair(value)
 }

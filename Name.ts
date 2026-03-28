@@ -16,6 +16,7 @@ import {
 import { nameRegex, nameStartRegex } from "./lib/characters.ts"
 import { nameToPrimaryChars } from "./lib/codec.ts"
 import isString from "./lib/utils/isString.ts"
+import { type NameKey, parseNameKey } from "./NameKey.ts";
 
 export type Name = string
 export type PrimaryName = PrimaryChars
@@ -114,6 +115,11 @@ export const fingerprintedNameBelongsToPrimaryKey = async (name: Name | Fingerpr
   } else {
     return primaryKey.startsWith(nameToPrimaryChars(name))
   }
+}
+
+export const fingerprintedNameBelongsToNameKey = async (name: Name | FingerprintedName, nameKey: NameKey): Promise<boolean> => {
+  const [primaryKey] = parseNameKey(nameKey)
+  return await fingerprintedNameBelongsToPrimaryKey(name, primaryKey)
 }
 
 export const primaryKeyToFingerprintedName = async (primaryKey: PrimaryKey, name: Name, fingerprintLength?: number): Promise<[FingerprintedName, Name, FingerprintDisplay]> => {

@@ -11,8 +11,10 @@ import {
   parseFingerprintedName,
   primaryKeyToFingerprintedName,
   fingerprintedNameBelongsToPrimaryKey,
-  parseName
+  parseName,
+  fingerprintedNameBelongsToNameKey
 } from "../Name.ts"
+import { toNameKey } from "../NameKey.ts"
 import mockData from "./data.mock.ts"
 
 Deno.test("isName", () => {
@@ -105,6 +107,11 @@ Deno.test("nameBelongsToPrimaryKey", () => {
 Deno.test("fingerprintedNameBelongsToPrimaryKey", async () => {
   assert(await fingerprintedNameBelongsToPrimaryKey(mockData[0]!.fingerprintedName, mockData[0]!.primaryKey))
   assert(await fingerprintedNameBelongsToPrimaryKey(mockData[1]!.fingerprintedName, mockData[1]!.primaryKey))
+})
+
+Deno.test("fingerprintedNameBelongsToNameKey", async () => {  
+  assert(await fingerprintedNameBelongsToNameKey(mockData[0]!.fingerprintedName, toNameKey(mockData[0]!.name, mockData[0]!.primaryKey)))
+  assert(await fingerprintedNameBelongsToNameKey(mockData[1]!.fingerprintedName, toNameKey(mockData[1]!.name, mockData[1]!.primaryKey)))
 })
 
 Deno.test("primaryKeyToFingerprintedName", async () => {

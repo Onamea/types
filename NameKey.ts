@@ -1,4 +1,4 @@
-import { type Name, isName, toPrimaryName } from "./Name.ts"
+import { type Name, type FingerprintedName, isName, toPrimaryName, primaryKeyToFingerprintedName } from "./Name.ts"
 import { type PrimaryKey, isPrimaryKey, primaryKeyToFingerprint } from "./PrimaryKey.ts"
 import type { Fingerprint } from "./Fingerprint.ts"
 import { getLastSecondaryCharIndex } from "./lib/characters.ts"
@@ -51,7 +51,18 @@ export const isNameKey = (value: unknown): value is NameKey => {
   } 
 }
 
+export const nameKeyToPrimaryKey = (nameKey: NameKey): PrimaryKey => {
+  const [primaryKey] = parseNameKey(nameKey)
+  return primaryKey
+}
+
 export const nameKeyToFingerprint = async (nameKey: NameKey): Promise<Fingerprint> => {
   const [primaryKey] = parseNameKey(nameKey)
   return await primaryKeyToFingerprint(primaryKey)
+}
+
+export const nameKeyToFingerprintedName = async (nameKey: NameKey): Promise<FingerprintedName> => {
+  const [primaryKey, name] = parseNameKey(nameKey)
+  const [fingerprintedName] = await primaryKeyToFingerprintedName(primaryKey, name)
+  return fingerprintedName
 }

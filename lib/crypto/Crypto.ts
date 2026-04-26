@@ -151,5 +151,5 @@ export const keyPairFromMnemonic = (cryptoName: CryptoName, keyPairFromPrivateKe
   if (cryptoName === "Ed25519") throw new Error("keyPairFromMnemonic is not supported for Ed25519")
   const privateKey = mnemonicToPrivateKey(mnemonic, mnemonicPassphrase)
   const keyPair = keyPairFromPrivateKey(privateKey)
-  return displayKeyPair({ ...keyPair, mnemonic })
+  return displayKeyPair({ ...keyPair, mnemonic, mnemonicPassphrase })
 }

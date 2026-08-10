@@ -1,7 +1,6 @@
-# Vanice
-## Vanice Types
-Types, validation and utility functions for Vanice
+# Onamea Types
+Types, validation and utility functions for Onamea
 
-### Run
+## Run
 - `deno lint`
 - `deno test`

@@ -1,6 +1,6 @@
 {
   "name": "@onamea/types",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Type definitions and utility functions for Onamea",
   "license": "MIT",
   "type": "module",

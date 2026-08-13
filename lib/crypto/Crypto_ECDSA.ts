@@ -1,5 +1,5 @@
 import { getPublicKey, signAsync, verify as secpVerify, keygen, hashes, Point } from "@noble/secp256k1"
-import { sha256 } from "@noble/hashes/sha2"
+import { sha256 } from "@noble/hashes/sha2.js"
 import type { PublicKey } from "./KeyPair.ts"
 import * as Crypto from "./Crypto.ts"
 import { type CryptoIndex, indexOfCrypto } from "./CryptoNames.ts"

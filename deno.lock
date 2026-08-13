@@ -1,58 +1,63 @@
 {
   "version": "5",
   "specifiers": {
-    "jsr:@noble/curves@2.0.1": "2.0.1",
-    "jsr:@noble/ed25519@3": "3.0.0",
-    "jsr:@noble/hashes@*": "1.8.0",
-    "jsr:@noble/hashes@2": "2.0.1",
-    "jsr:@noble/hashes@2.0.1": "2.0.1",
-    "jsr:@noble/hashes@^1.8.0": "1.8.0",
-    "jsr:@noble/secp256k1@3": "3.0.0",
-    "jsr:@scure/base@2.0.0": "2.0.0",
-    "jsr:@scure/bip32@^2.0.1": "2.0.1",
-    "jsr:@scure/bip39@^2.0.1": "2.0.1",
-    "jsr:@std/assert@1": "1.0.15",
-    "jsr:@std/internal@^1.0.12": "1.0.12",
+    "jsr:@noble/curves@2.2.0": "2.2.0",
+    "jsr:@noble/ed25519@^3.1.0": "3.1.0",
+    "jsr:@noble/hashes@2.2.0": "2.2.0",
+    "jsr:@noble/hashes@2.3.0": "2.3.0",
+    "jsr:@noble/secp256k1@3.1.0": "3.1.0",
+    "jsr:@scure/base@2.2.0": "2.2.0",
+    "jsr:@scure/bip32@^2.2.0": "2.2.0",
+    "jsr:@scure/bip39@^2.2.0": "2.2.0",
+    "jsr:@std/assert@^1.0.19": "1.0.19",
+    "jsr:@std/internal@^1.0.12": "1.0.14",
     "jsr:@std/internal@^1.0.6": "1.0.10",
     "npm:@hyperjump/json-schema@*": "1.17.4_@hyperjump+browser@1.3.1",
-    "npm:@noble/hashes@*": "1.8.0",
-    "npm:@noble/secp256k1@*": "2.3.0",
-    "npm:@noble/secp256k1@2.3.0": "2.3.0"
+    "npm:@noble/ed25519@^3.1.0": "3.1.0",
+    "npm:@noble/hashes@2.3.0": "2.3.0",
+    "npm:@noble/secp256k1@2.3.0": "2.3.0",
+    "npm:@noble/secp256k1@^3.1.0": "3.1.0",
+    "npm:@scure/bip32@^2.2.0": "2.2.0",
+    "npm:@scure/bip39@^2.2.0": "2.2.0",
+    "npm:typescript@^5.7.0": "5.9.3"
   },
   "jsr": {
-    "@noble/curves@2.0.1": {
-      "integrity": "21ef41d207a203f60ba37a4fdcbc4f4a545b10c5dab7f293889f18292f81ab23",
+    "@noble/curves@2.2.0": {
+      "integrity": "3eae7794c79c03fc92b082e988393369960cf998cbd9622d328720ca8adad6c3",
       "dependencies": [
-        "jsr:@noble/hashes@2"
+        "jsr:@noble/hashes@2.2.0"
       ]
     },
     "@noble/ed25519@3.0.0": {
       "integrity": "cf3cc8022e0ab17649af2064be922b9653af8a2bbe695bd02f88317746dc619e"
     },
-    "@noble/hashes@1.8.0": {
-      "integrity": "b52a2fcb4d02f8d8137871564a31f1ee9e2b0d15eedabbf32d2f7333f0abc939"
+    "@noble/ed25519@3.1.0": {
+      "integrity": "30a76690b05ef5e71cf9573d9617a8483cdf5368414040909b028802103fdc85"
     },
-    "@noble/hashes@2.0.1": {
-      "integrity": "e0e908292a0bf91099cf8ba0720a1647cef82ab38b588815b5e9535b4ff4d7bb"
+    "@noble/hashes@2.2.0": {
+      "integrity": "984d0f07d004ac13a6029ef2b200651b1572fcc952be4b313ef4e312ad696189"
     },
-    "@noble/secp256k1@3.0.0": {
-      "integrity": "8d1639a9c06fcffacf720d8319e8e996e9fbfbaf868324e4cec5dc56b2ade1b9"
+    "@noble/hashes@2.3.0": {
+      "integrity": "dcbcf932492f0453e5abe95bdc610d645084883c3fe0e9055802462ad7fc719b"
     },
-    "@scure/base@2.0.0": {
-      "integrity": "2828432e39fdfc6712ce2a3029c56621e293e38ac5aa02be8c5ead312836fe2f"
+    "@noble/secp256k1@3.1.0": {
+      "integrity": "cd6b02d94b96ce37f6ef332fa20ebaeefa603edda5e3488f15be06fd1a52a359"
     },
-    "@scure/bip32@2.0.1": {
-      "integrity": "c35ab32dddac27cef80cf3f818294d2dc2c9fdb42f524f1dc1fda9f0f20d149a",
+    "@scure/base@2.2.0": {
+      "integrity": "389bb811208d4319337cf5c7e75b7e39c54c3230ecb90a59c39c7cb6251b972f"
+    },
+    "@scure/bip32@2.2.0": {
+      "integrity": "3a4f5c1296ece1ab19a2bb68e4cc2ff34d9ccc893a49e29c153beeff8708333f",
       "dependencies": [
         "jsr:@noble/curves",
-        "jsr:@noble/hashes@2.0.1",
+        "jsr:@noble/hashes@2.2.0",
         "jsr:@scure/base"
       ]
     },
-    "@scure/bip39@2.0.1": {
-      "integrity": "18c276b3c6bb5ffa5cb369f1602f00a2e90a11e24ddd32afebc399c57dbd1550",
+    "@scure/bip39@2.2.0": {
+      "integrity": "d68a0493ef1c91a584658de9e2fbe7eb11d3b36a8bdaa9087210a3a2c09317b4",
       "dependencies": [
-        "jsr:@noble/hashes@2.0.1",
+        "jsr:@noble/hashes@2.2.0",
         "jsr:@scure/base"
       ]
     },
@@ -62,8 +67,8 @@
         "jsr:@std/internal@^1.0.6"
       ]
     },
-    "@std/assert@1.0.15": {
-      "integrity": "d64018e951dbdfab9777335ecdb000c0b4e3df036984083be219ce5941e4703b",
+    "@std/assert@1.0.19": {
+      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
       "dependencies": [
         "jsr:@std/internal@^1.0.12"
       ]
@@ -73,6 +78,9 @@
     },
     "@std/internal@1.0.12": {
       "integrity": "972a634fd5bc34b242024402972cd5143eac68d8dffaca5eaa4dba30ce17b027"
+    },
+    "@std/internal@1.0.14": {
+      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
     }
   },
   "npm": {
@@ -115,11 +123,44 @@
     "@hyperjump/uri@1.3.3": {
       "integrity": "sha512-rUqeUdL2aW7lzvSnCL6yUetXYzqxhsBEw9Z7Y1bEhgiRzcfO3kjY0UdD6c4H/bzxe0fXIjYuocjWQzinio8JTQ=="
     },
-    "@noble/hashes@1.8.0": {
-      "integrity": "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="
+    "@noble/curves@2.2.0": {
+      "integrity": "sha512-T/BoHgFXirb0ENSPBquzX0rcjXeM6Lo892a2jlYJkqk83LqZx0l1Of7DzlKJ6jkpvMrkHSnAcgb5JegL8SeIkQ==",
+      "dependencies": [
+        "@noble/hashes@2.2.0"
+      ]
+    },
+    "@noble/ed25519@3.1.0": {
+      "integrity": "sha512-pfcObRY3CtvwfaG9Mt5XqZdKmAQppl37tHUeuBhDUbiwJBCVY4/A4lbMvb1xKhMDx96AqAqZpMWuBX1HulhX4g=="
+    },
+    "@noble/hashes@2.2.0": {
+      "integrity": "sha512-IYqDGiTXab6FniAgnSdZwgWbomxpy9FtYvLKs7wCUs2a8RkITG+DFGO1DM9cr+E3/RgADRpFjrKVaJ1z6sjtEg=="
+    },
+    "@noble/hashes@2.3.0": {
+      "integrity": "sha512-oN+QwyX7VSHotibwubG3kpzbwKrfnyR6OOO+3Nk/53ADL7FmgHHz4TgrbaYKvvOw09u6QTx0oiH1cNCIOuN0CQ=="
     },
     "@noble/secp256k1@2.3.0": {
       "integrity": "sha512-0TQed2gcBbIrh7Ccyw+y/uZQvbJwm7Ao4scBUxqpBCcsOlZG0O4KGfjtNAy/li4W8n1xt3dxrwJ0beZ2h2G6Kw=="
+    },
+    "@noble/secp256k1@3.1.0": {
+      "integrity": "sha512-+F7iS7tUMaNGXcc9X3PjmjvuQnXEuSjCRNzVVA2xAcKXgCaP0dHYz4SFyt4FKNHef7sOP//xihowcySSS7PK9g=="
+    },
+    "@scure/base@2.2.0": {
+      "integrity": "sha512-b8XEupJibegiXV+tDUseI8oLQc8ei3d/4Jkb2RpbHh3MfE054ov3uIz2dhFkB3FI8iwYkEh0gGCApkrYggkPNg=="
+    },
+    "@scure/bip32@2.2.0": {
+      "integrity": "sha512-zFr7t2F+a9+5tB7QbarF2HQNYrgjCNaoLAupZdKkrFMYMozJf5zqH2WJCQibMzm1qQ0QogrxVGO3qXfQDYMaQg==",
+      "dependencies": [
+        "@noble/curves",
+        "@noble/hashes@2.2.0",
+        "@scure/base"
+      ]
+    },
+    "@scure/bip39@2.2.0": {
+      "integrity": "sha512-T/Bj/YvYMNkIPq6EENO6/rcs2e7qTNuyoUXf0KBFDmp0ZDu0H2X4Lq6yC3i0c8PcWkov5EbW+yQZZbdMmk154A==",
+      "dependencies": [
+        "@noble/hashes@2.2.0",
+        "@scure/base"
+      ]
     },
     "content-type@1.0.5": {
       "integrity": "sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA=="
@@ -139,8 +180,13 @@
     "punycode@2.3.1": {
       "integrity": "sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg=="
     },
+    "typescript@5.9.3": {
+      "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+      "bin": true
+    },
     "uuid@9.0.1": {
       "integrity": "sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==",
+      "deprecated": true,
       "bin": true
     }
   },
@@ -180,12 +226,22 @@
   },
   "workspace": {
     "dependencies": [
-      "jsr:@noble/ed25519@3",
-      "jsr:@noble/hashes@^1.8.0",
-      "jsr:@noble/secp256k1@3",
-      "jsr:@scure/bip32@^2.0.1",
-      "jsr:@scure/bip39@^2.0.1",
-      "jsr:@std/assert@1"
-    ]
+      "jsr:@noble/ed25519@^3.1.0",
+      "jsr:@noble/hashes@2.3.0",
+      "jsr:@noble/secp256k1@3.1.0",
+      "jsr:@scure/bip32@^2.2.0",
+      "jsr:@scure/bip39@^2.2.0",
+      "jsr:@std/assert@^1.0.19"
+    ],
+    "packageJson": {
+      "dependencies": [
+        "npm:@noble/ed25519@^3.1.0",
+        "npm:@noble/hashes@2.3.0",
+        "npm:@noble/secp256k1@^3.1.0",
+        "npm:@scure/bip32@^2.2.0",
+        "npm:@scure/bip39@^2.2.0",
+        "npm:typescript@^5.7.0"
+      ]
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { getPublicKey, hashes } from "@noble/ed25519"
-import { sha512 } from '@noble/hashes/sha512'
+import { sha512 } from "@noble/hashes/sha2.js"
 import { indexOfCrypto } from "./CryptoNames.ts"
 import { type PublicKey, type PrivateKey, type PrivateKeyDisplay, type KeyPairDisplay, displayKeyPair } from "./KeyPair.ts"
 import type { Signature } from "./Crypto.ts"

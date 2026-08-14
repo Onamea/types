@@ -1,6 +1,13 @@
 # Onamea Types
 Types, validation and utility functions for Onamea
 
-## Run
+## Repository
+- https://github.com/onamea/types
+
+## Registries
+- https://jsr.io/@onamea/types
+- https://www.npmjs.com/package/@onamea/types
+
+## Development
 - `deno lint`
 - `deno test`

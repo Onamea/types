@@ -12,6 +12,8 @@
     "@std/assert": "jsr:@std/assert@^1.0.19"
   },
   "tasks": {
+    "npm:build": "deno run --no-lock --allow-read --allow-write --allow-env --allow-net --allow-run npm/build.ts",
+    "npm:publish": "npm publish dist"
   },
   "compilerOptions": {
     "noImplicitReturns": true,

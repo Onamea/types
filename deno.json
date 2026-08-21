@@ -19,5 +19,8 @@
     "noImplicitReturns": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedParameters": true
-  }
+  },
+  "exclude": [
+    "dist"
+  ]
 }

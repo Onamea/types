@@ -11,7 +11,7 @@ import {
   getFingerprintLength, 
   normalizeFingerprintDisplay, 
   fromFingerprintDisplay, 
-  sliceFingerprint 
+  sliceFingerprintDisplay
 } from "./Fingerprint.ts"
 import { nameRegex, nameStartRegex } from "./lib/characters.ts"
 import { nameToPrimaryChars } from "./lib/codec.ts"
@@ -48,6 +48,12 @@ export const toPrimaryName = (name: Name) : PrimaryName => {
   return nameToPrimaryChars(name)
 }
 
+export const createFingerprintedName = (name: Name, fingerprintDisplay: FingerprintDisplay, fingerprintLength?: number): FingerprintedName => {
+  const l = MIN_FINGERPRINTED_NAME_LENGTH - name.length
+  const length = fingerprintLength ?? ((l >= MIN_FINGERPRINT_LENGTH) ? l : MIN_FINGERPRINT_LENGTH)
+  const fingerprintSuffix = sliceFingerprintDisplay(fingerprintDisplay, length)
+  return `${ name }${ fingerprintSuffix }`
+}
 
 export const parseFingerprintedName = (fingerprintedName: FingerprintedName): [Name, FingerprintDisplay, Fingerprint] => {
   const match = fingerprintedName.match(nameStartRegex)
@@ -126,10 +132,9 @@ export const primaryKeyToFingerprintedName = async (primaryKey: PrimaryKey, name
   if (nameBelongsToPrimaryKey(name, primaryKey) === false) {
     throw new Error("Name does not belong to PrimaryKey")
   }
-  const l = MIN_FINGERPRINTED_NAME_LENGTH - name.length
-  const length = fingerprintLength ?? ((l >= MIN_FINGERPRINT_LENGTH) ? l : MIN_FINGERPRINT_LENGTH)
   const fingerprint = await primaryKeyToFingerprint(primaryKey)
-  const fingerprintDisplay = displayFingerprint(sliceFingerprint(fingerprint, length))
-  return [`${ name }${ fingerprintDisplay }`, name, fingerprintDisplay]
+  const fingerprintDisplay = displayFingerprint(fingerprint)
+  const fingerprintedName = createFingerprintedName(name, fingerprintDisplay, fingerprintLength)
+  return [fingerprintedName, name, fingerprintDisplay]
 }
 

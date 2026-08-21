@@ -12,7 +12,8 @@ import {
   primaryKeyToFingerprintedName,
   fingerprintedNameBelongsToPrimaryKey,
   parseName,
-  fingerprintedNameBelongsToNameKey
+  fingerprintedNameBelongsToNameKey,
+  createFingerprintedName
 } from "../Name.ts"
 import { toNameKey } from "../NameKey.ts"
 import mockData from "./data.mock.ts"
@@ -30,6 +31,13 @@ Deno.test("isName", () => {
 Deno.test("toPrimaryName", () => {
   assertEquals(toPrimaryName("M1KE"), "M1KE")
   assertEquals(toPrimaryName("Mike"), "M1KE")
+})
+
+Deno.test("createFingerprintedName", () => {
+  const name = "Mike"
+  const fingerprintDisplay = "😀"
+  assertEquals(createFingerprintedName(name, fingerprintDisplay), "Mike😀")
+  assertEquals(createFingerprintedName(mockData[0]!.name, mockData[0]!.fingerprintDisplay), mockData[0]!.fingerprintedName) 
 })
 
 Deno.test("isFingerprintedName", () => {
@@ -115,8 +123,13 @@ Deno.test("fingerprintedNameBelongsToNameKey", async () => {
 })
 
 Deno.test("primaryKeyToFingerprintedName", async () => {
-  const [fingerprintedName] = await primaryKeyToFingerprintedName(mockData[0]!.primaryKey, mockData[0]!.name)
+  const [fingerprintedName, name, fingerprintDisplay] = await primaryKeyToFingerprintedName(mockData[0]!.primaryKey, mockData[0]!.name)
   assertEquals(fingerprintedName, mockData[0]!.fingerprintedName)
-  const [fingerprintedName1] = await primaryKeyToFingerprintedName(mockData[1]!.primaryKey, mockData[1]!.name)
-  assertEquals(fingerprintedName1, mockData[1]!.fingerprintedName)
+  assertEquals(name, mockData[0]!.name)
+  assertEquals(fingerprintDisplay, mockData[0]!.fingerprintDisplay)
+
+  const [fingerprintedName1, name1, fullFingerprintDisplay1] = await primaryKeyToFingerprintedName(mockData[1]!.primaryKey, mockData[1]!.name, 3)
+  assertEquals(fingerprintedName1, "Mike✈️❤️💡")
+  assertEquals(name1, mockData[1]!.name)
+  assertEquals(fullFingerprintDisplay1, mockData[1]!.fingerprintDisplay)
 })

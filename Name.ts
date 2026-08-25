@@ -1,22 +1,21 @@
-import { 
-  type PrimaryKey, 
-  type PrimaryChars, 
-  primaryKeyToFingerprint 
+import type { 
+  PrimaryKey, 
+  PrimaryChars, 
 } from "./PrimaryKey.ts"
 import { 
   type Fingerprint, 
   type FingerprintDisplay, 
-  displayFingerprint, 
   fingerprintStartsWith, 
   getFingerprintLength, 
   normalizeFingerprintDisplay, 
   fromFingerprintDisplay, 
-  sliceFingerprintDisplay
+  sliceFingerprintDisplay,
+  toFingerprintDisplay
 } from "./Fingerprint.ts"
 import { nameRegex, nameStartRegex } from "./lib/characters.ts"
 import { nameToPrimaryChars } from "./lib/codec.ts"
 import isString from "./lib/utils/isString.ts"
-import { type NameKey, parseNameKey } from "./NameKey.ts";
+import { type NameKey, nameKeyToFingerprint, parseNameKey, toNameKey } from "./NameKey.ts";
 
 export type Name = string
 export type PrimaryName = PrimaryChars
@@ -114,27 +113,24 @@ export const nameBelongsToPrimaryKey = (name: Name, primaryKey: PrimaryKey): boo
 }
 
 export const fingerprintedNameBelongsToPrimaryKey = async (name: Name | FingerprintedName, primaryKey: PrimaryKey): Promise<boolean> => {
-  if (isFingerprintedName(name)) {
-    const [n,, f] = parseFingerprintedName(name)
-    const fingerprint = await primaryKeyToFingerprint(primaryKey)
-    return primaryKey.startsWith(nameToPrimaryChars(n)) && fingerprintStartsWith(fingerprint, f)
-  } else {
-    return primaryKey.startsWith(nameToPrimaryChars(name))
-  }
+  const n = isFingerprintedName(name) ? parseFingerprintedName(name)[0] : name
+  const nameKey = toNameKey(n, primaryKey)
+  return await fingerprintedNameBelongsToNameKey(name, nameKey)
 }
 
 export const fingerprintedNameBelongsToNameKey = async (name: Name | FingerprintedName, nameKey: NameKey): Promise<boolean> => {
-  const [primaryKey] = parseNameKey(nameKey)
-  return await fingerprintedNameBelongsToPrimaryKey(name, primaryKey)
-}
-
-export const primaryKeyToFingerprintedName = async (primaryKey: PrimaryKey, name: Name, fingerprintLength?: number): Promise<[FingerprintedName, Name, FingerprintDisplay]> => {
-  if (nameBelongsToPrimaryKey(name, primaryKey) === false) {
-    throw new Error("Name does not belong to PrimaryKey")
+  const [, n] = parseNameKey(nameKey)
+  if (isFingerprintedName(name)) {
+    const [n1,, f] = parseFingerprintedName(name)
+    const fingerprint = await nameKeyToFingerprint(nameKey)
+    return n === n1 && fingerprintStartsWith(fingerprint, f)
+  } else {
+    return n === name
   }
-  const fingerprint = await primaryKeyToFingerprint(primaryKey)
-  const fingerprintDisplay = displayFingerprint(fingerprint)
-  const fingerprintedName = createFingerprintedName(name, fingerprintDisplay, fingerprintLength)
-  return [fingerprintedName, name, fingerprintDisplay]
 }
 
+export const nameKeyToFingerprintedName = async (nameKey: NameKey): Promise<FingerprintedName> => {
+  const [, name] = parseNameKey(nameKey)
+  const fingerprintDisplay = await toFingerprintDisplay(nameKey)
+  return createFingerprintedName(name, fingerprintDisplay)
+}

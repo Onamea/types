@@ -9,13 +9,13 @@ import {
   nameBelongsToPrimaryKey, 
   toPrimaryName,
   parseFingerprintedName,
-  primaryKeyToFingerprintedName,
   fingerprintedNameBelongsToPrimaryKey,
   parseName,
   fingerprintedNameBelongsToNameKey,
-  createFingerprintedName
+  createFingerprintedName,
+  nameKeyToFingerprintedName
 } from "../Name.ts"
-import { toNameKey } from "../NameKey.ts"
+import { type NameKey, toNameKey } from "../NameKey.ts"
 import mockData from "./data.mock.ts"
 
 Deno.test("isName", () => {
@@ -118,18 +118,15 @@ Deno.test("fingerprintedNameBelongsToPrimaryKey", async () => {
 })
 
 Deno.test("fingerprintedNameBelongsToNameKey", async () => {  
-  assert(await fingerprintedNameBelongsToNameKey(mockData[0]!.fingerprintedName, toNameKey(mockData[0]!.name, mockData[0]!.primaryKey)))
-  assert(await fingerprintedNameBelongsToNameKey(mockData[1]!.fingerprintedName, toNameKey(mockData[1]!.name, mockData[1]!.primaryKey)))
+  assert(await fingerprintedNameBelongsToNameKey(mockData[0]!.fingerprintedName, mockData[0]!.nameKey as NameKey))
+  assert(await fingerprintedNameBelongsToNameKey(mockData[1]!.fingerprintedName, mockData[1]!.nameKey as NameKey))
+  assert(await fingerprintedNameBelongsToNameKey(mockData[2]!.fingerprintedName, mockData[2]!.nameKey as NameKey))
+  assert(await fingerprintedNameBelongsToNameKey(mockData[3]!.fingerprintedName, mockData[3]!.nameKey as NameKey))
+  assert(await fingerprintedNameBelongsToNameKey(mockData[4]!.fingerprintedName, mockData[4]!.nameKey as NameKey))
 })
 
-Deno.test("primaryKeyToFingerprintedName", async () => {
-  const [fingerprintedName, name, fingerprintDisplay] = await primaryKeyToFingerprintedName(mockData[0]!.primaryKey, mockData[0]!.name)
+Deno.test("nameKeyToFingerprintedName", async () => {
+  const nameKey = toNameKey(mockData[0]!.name, mockData[0]!.primaryKey)
+  const fingerprintedName = await nameKeyToFingerprintedName(nameKey)
   assertEquals(fingerprintedName, mockData[0]!.fingerprintedName)
-  assertEquals(name, mockData[0]!.name)
-  assertEquals(fingerprintDisplay, mockData[0]!.fingerprintDisplay)
-
-  const [fingerprintedName1, name1, fullFingerprintDisplay1] = await primaryKeyToFingerprintedName(mockData[1]!.primaryKey, mockData[1]!.name, 3)
-  assertEquals(fingerprintedName1, "Mike✈️❤️💡")
-  assertEquals(name1, mockData[1]!.name)
-  assertEquals(fullFingerprintDisplay1, mockData[1]!.fingerprintDisplay)
 })

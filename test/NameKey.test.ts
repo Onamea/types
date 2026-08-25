@@ -1,7 +1,7 @@
 import { assert, assertThrows, assertEquals, assertFalse } from "@std/assert"
 import mockData from "./data.mock.ts"
-import { type NameKey, toNameKey, isNameKey, parseNameKey, nameKeyToPrimaryKey, nameKeyToFingerprintedName } from "../NameKey.ts"
-import splitGraphemeString from "../lib/utils/splitGraphemeString.ts";
+import { type NameKey, toNameKey, isNameKey, parseNameKey, nameKeyToPrimaryKey, nameKeyToFingerprint, nameKeyToFingerprintDisplay, fingerprintBelongsToNameKey, fingerprintDisplayBelongsToNameKey } from "../NameKey.ts"
+import { sliceFingerprintDisplay } from "../Fingerprint.ts";
 
 Deno.test("toNameKey", () => {
   assertEquals(toNameKey(mockData[0]!.name, mockData[0]!.primaryKey), "Vanic@2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031")
@@ -36,11 +36,29 @@ Deno.test("nameKeyToPrimaryKey", () => {
   assertEquals(nameKeyToPrimaryKey(nameKey), primaryKey)
 })
 
-Deno.test("nameKeyToFingerprintedName", async () => { 
-  const primaryKey = mockData[0]!.primaryKey
-  const name = mockData[0]!.name
-  const fingerprintDisplay = mockData[0]!.fingerprintDisplay
-  const nameKey = toNameKey(name, primaryKey)
-  const fingerprintedName = await nameKeyToFingerprintedName(nameKey)
-  assertEquals(fingerprintedName, `${ name }${ splitGraphemeString(fingerprintDisplay).slice(0, 5).join("") }`)
+Deno.test("nameKeyToFingerprint", async () => {
+  assertEquals(await nameKeyToFingerprint(mockData[0]!.nameKey), mockData[0]!.fingerprint)
+  assertEquals(await nameKeyToFingerprint(mockData[1]!.nameKey), mockData[1]!.fingerprint)
+  assertEquals(await nameKeyToFingerprint(mockData[2]!.nameKey), mockData[2]!.fingerprint)
+  assertEquals(await nameKeyToFingerprint(mockData[3]!.nameKey), mockData[3]!.fingerprint)
+  assertEquals(await nameKeyToFingerprint(mockData[4]!.nameKey), mockData[4]!.fingerprint)
+})
+
+Deno.test("nameKeyToFingerprintDisplay", async () => {
+  assertEquals(await nameKeyToFingerprintDisplay(mockData[0]!.nameKey), mockData[0]!.fingerprintDisplay)
+  assertEquals(await nameKeyToFingerprintDisplay(mockData[1]!.nameKey), mockData[1]!.fingerprintDisplay)
+  assertEquals(await nameKeyToFingerprintDisplay(mockData[2]!.nameKey), mockData[2]!.fingerprintDisplay)
+  assertEquals(await nameKeyToFingerprintDisplay(mockData[3]!.nameKey), mockData[3]!.fingerprintDisplay)
+  assertEquals(await nameKeyToFingerprintDisplay(mockData[4]!.nameKey), mockData[4]!.fingerprintDisplay)
+})
+
+Deno.test("fingerprintBelongsToNameKey", async () => {
+  assert(await fingerprintBelongsToNameKey(mockData[0]!.nameKey, mockData[0]!.fingerprint))
+  assert(await fingerprintBelongsToNameKey(mockData[1]!.nameKey, mockData[1]!.fingerprint))
+})
+
+Deno.test("fingerprintDisplayBelongsToNameKey", async () => {
+  assert(await fingerprintDisplayBelongsToNameKey(mockData[0]!.nameKey, mockData[0]!.fingerprintDisplay))
+  assert(await fingerprintDisplayBelongsToNameKey(mockData[1]!.nameKey, mockData[1]!.fingerprintDisplay))
+  assert(await fingerprintDisplayBelongsToNameKey(mockData[1]!.nameKey, sliceFingerprintDisplay(mockData[1]!.fingerprintDisplay, 6)))
 })

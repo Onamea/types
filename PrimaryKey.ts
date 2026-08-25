@@ -1,7 +1,6 @@
 import type { PublicKey } from "./lib/crypto/KeyPair.ts"
 import { isPrimaryKeyByCryptoName, primaryKeyToPublicKeyForCrypto } from "./lib/crypto/Cryptos.ts"
 import { type CryptoIndex, type CryptoName, cryptoNames, isCryptoIndex, parseCryptoIndex } from "./lib/crypto/CryptoNames.ts"
-import { type Fingerprint, fingerprintStartsWith, fromFingerprintDisplay, isFingerprint, publicKeyToFingerprint } from "./Fingerprint.ts"
 import isString from "./lib/utils/isString.ts"
 import last from "./lib/utils/last.ts"
 import type { PrimaryChars } from "./lib/characters.ts"
@@ -48,22 +47,4 @@ export const primaryKeyToPublicKey = (primaryKey: PrimaryKey): PublicKey => {
   }
   const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
   return primaryKeyToPublicKeyForCrypto(cryptoName, primaryKey)
-}
-
-export const primaryKeyToFingerprint = async (primaryKey: PrimaryKey): Promise<Fingerprint> => {
-  const publicKey = primaryKeyToPublicKey(primaryKey)
-  return await publicKeyToFingerprint(publicKey)
-}
-
-export const fingerprintDisplayBelongsToPrimaryKey = async (primaryKey: PrimaryKey, fingerprintDisplay: string): Promise<boolean> => {
-  const fingerprint = fromFingerprintDisplay(fingerprintDisplay)
-  return await fingerprintBelongsToPrimaryKey(primaryKey, fingerprint)
-}
-
-export const fingerprintBelongsToPrimaryKey = async (primaryKey: PrimaryKey, fingerprint: Fingerprint): Promise<boolean> => {
-  if (!isFingerprint(fingerprint)) {
-    throw new Error("Invalid Fingerprint")
-  }
-  const primaryKeyFingerprint = await primaryKeyToFingerprint(primaryKey)
-  return fingerprintStartsWith(primaryKeyFingerprint, fingerprint)
 }

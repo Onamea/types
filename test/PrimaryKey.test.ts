@@ -1,5 +1,5 @@
 import { assert, assertFalse, assertEquals } from "@std/assert"
-import { isPrimaryKey, primaryKeyToFingerprint, primaryKeyToPublicKey, publicKeyToPrimaryKey, fingerprintBelongsToPrimaryKey } from "../PrimaryKey.ts"
+import { isPrimaryKey, primaryKeyToPublicKey, publicKeyToPrimaryKey } from "../PrimaryKey.ts"
 import mockData from "./data.mock.ts"
 
 Deno.test("isPrimaryKey", () => {
@@ -48,36 +48,3 @@ Deno.test("primaryKeyToPublicKey, publicKeyToPrimaryKey", () => {
     publicKeyToPrimaryKey(mockData[3]!.cryptoName, primaryKeyToPublicKey(mockData[3]!.primaryKey))
   )
 })
-
-Deno.test("primaryKeyToFingerprint", async () => {
-
-  const primaryKey = mockData[0]!.primaryKey
-  const fingerprint = await primaryKeyToFingerprint(primaryKey)
-  assertEquals(fingerprint, mockData[0]!.fingerprint)
-
-  const primaryKey1 = mockData[1]!.primaryKey
-  const fingerprint1 = await primaryKeyToFingerprint(primaryKey1)
-  assertEquals(fingerprint1, mockData[1]!.fingerprint)
-
-  const primaryKey2 = mockData[2]!.primaryKey
-  const fingerprint2 = await primaryKeyToFingerprint(primaryKey2)
-  assertEquals(fingerprint2, mockData[2]!.fingerprint)
-
-  const primaryKey3 = mockData[3]!.primaryKey
-  const fingerprint3 = await primaryKeyToFingerprint(primaryKey3)
-  assertEquals(fingerprint3, mockData[3]!.fingerprint)
-})
-
-Deno.test("fingerprintBelongsToPrimaryKey", async () => {
-  assert(await fingerprintBelongsToPrimaryKey(mockData[0]!.primaryKey, mockData[0]!.fingerprint))
-  assert(await fingerprintBelongsToPrimaryKey(mockData[1]!.primaryKey, mockData[1]!.fingerprint))
-  assert(await fingerprintBelongsToPrimaryKey(mockData[2]!.primaryKey, mockData[2]!.fingerprint))
-  assert(await fingerprintBelongsToPrimaryKey(mockData[3]!.primaryKey, mockData[3]!.fingerprint))
-  assertFalse(await fingerprintBelongsToPrimaryKey(mockData[0]!.primaryKey, mockData[1]!.fingerprint))
-})
-
-Deno.test("primaryKeyToFingerprint, fingerprintBelongsToPrimaryKey", async () => {
-  const primaryKey = mockData[0]!.primaryKey
-  assert(await fingerprintBelongsToPrimaryKey(primaryKey, await primaryKeyToFingerprint(primaryKey)))
-})
-

@@ -1,5 +1,4 @@
 import { type Base32, type Base32Array, isBase32Array } from "./lib/Base32.ts"
-import type { PublicKey } from "./Crypto.ts"
 import { getFingerprintChar, getFingerprintIndex } from "./lib/characters.ts"
 import { fingerprintToHash, hashToFingerprint } from "./lib/codec.ts"
 import digest from "./lib/utils/digest.ts"
@@ -29,13 +28,14 @@ export const uint8ArrayToFingerprint = async (uint8Array: Uint8Array): Promise<F
   return hashToFingerprint(hash)
 }
 
-export const publicKeyToFingerprint = async (publicKey: PublicKey): Promise<Fingerprint> => {
-  return await uint8ArrayToFingerprint(publicKey)
+export const toFingerprint = async (str: string): Promise<Fingerprint> => {
+  const uint8Array = stringToUint8Array(str) 
+  return await uint8ArrayToFingerprint(uint8Array)
 }
 
-export const idToFingerprint = async (id: string): Promise<Fingerprint> => {
-  const uint8Array = stringToUint8Array(id) 
-  return await uint8ArrayToFingerprint(uint8Array)
+export const toFingerprintDisplay = async (str: string): Promise<FingerprintDisplay> => {
+  const fingerprint = await toFingerprint(str)
+  return displayFingerprint(fingerprint)
 }
 
 export const fingerprintToUint8Array = (fingerprint: Fingerprint): Uint8Array => {

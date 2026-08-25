@@ -1,3 +1,5 @@
+import type { NameKey } from "../NameKey.ts"
+
 export default [
 { 
   cryptoName: "ECDSA" as const,
@@ -15,17 +17,18 @@ export default [
     74
   ]),
   name: "Vanic",
+  nameKey: "Vanic@2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031" as NameKey,
   primaryName: "VAN1C",
   primaryKey: "VAN1C2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031",
   fingerprint: [
-    31, 14,  4,  2, 12, 17, 26, 29, 19, 17,  5,
-    28, 14, 24, 20, 25, 29, 21, 10, 10,  9,  9,
-    13,  5,  8, 10, 14, 11, 24, 30, 11, 31, 23,
-     4,  8, 14, 23,  9, 17, 28,  8, 29, 17, 18,
-    29, 21, 20, 14, 26, 13,  3, 16
+    3, 27,  1,  1, 31, 29,  2, 15, 30, 14,  8,
+    28,  3,  3, 12, 21,  9, 22,  4, 12, 30, 14,
+    10,  6, 22, 11, 25, 24,  9, 10,  5,  4, 30,
+    9, 26, 13, 15, 12, 27,  9,  7, 28,  1, 24,
+    14, 15, 31,  5, 31,  7, 31, 16
   ],
-  fingerprintDisplay: "⏰⚡️💪🍴🚗🏠🎄🦋👑🏠⭐🌸⚡️🚀🎵☀️🦋💡✈️✈️🏁🏁🌙⭐☃️✈️⚡️⚽🚀☁️⚽⏰☕️💪☃️⚡️☕️🏁🏠🌸☃️🦋🏠🔑🦋💡🎵⚡️🎄🌙❤️🎁",
-  fingerprintedName: "Vanic⏰⚡️💪🍴🚗"
+  fingerprintDisplay: "❤️☔️✒️✒️⏰🦋🍴🔥☁️⚡️☃️🌸❤️❤️🚗💡🏁🎉💪🚗☁️⚡️✈️👍🎉⚽☀️🚀🏁✈️⭐💪☁️🏁🎄🌙🔥🚗☔️🏁🙏🌸✒️🚀⚡️🔥⏰⭐⏰🙏⏰🎁",
+  fingerprintedName: "Vanic❤️☔️✒️✒️⏰"
 },
 {
   cryptoName: "ECDSA" as const,
@@ -43,17 +46,18 @@ export default [
      38
   ]),
   name: "Mike",
+  nameKey: "Mike@U95WVH7KND3TUF7HAH0AFJ2E16BB88M3MY3JS7YT84CMW4K031" as NameKey,
   primaryName: "MIKE",
   primaryKey: "M1KEU95WVH7KND3TUF7HAH0AFJ2E16BB88M3MY3JS7YT84CMW4K031",
   fingerprint: [
-    10,  3, 21,  9, 17,  4, 26, 23, 19, 11, 15,
-     7,  9, 30,  6, 22, 16, 14,  7,  3, 18,  9,
-    18,  1, 24, 16,  8, 27, 28,  4, 28,  0, 10,
-     5, 20, 14, 27,  4, 23, 10, 16,  9,  9, 21,
-    24, 28,  0,  6, 28, 24, 25,  0
+    23, 19, 31, 18,  8, 14,  2, 29,  3, 26, 19,
+    27, 31, 17,  7, 22, 28,  3, 10, 11, 29,  1,
+    31, 23, 31, 24, 21, 27, 30,  0,  7, 26, 23,
+    27, 31, 14, 25,  6,  7,  6, 31,  2,  6,  4,
+    26,  8, 24, 13, 21, 17, 13,  0
   ],
-  fingerprintDisplay: "✈️❤️💡🏁🏠💪🎄☕️👑⚽🔥🙏🏁☁️👍🎉🎁⚡️🙏❤️🔑🏁🔑✒️🚀🎁☃️☔️🌸💪🌸😀✈️⭐🎵⚡️☔️💪☕️✈️🎁🏁🏁💡🚀🌸😀👍🌸🚀☀️😀",
-  fingerprintedName: "Mike✈️❤️💡🏁🏠💪"
+  fingerprintDisplay: "☕️👑⏰🔑☃️⚡️🍴🦋❤️🎄👑☔️⏰🏠🙏🎉🌸❤️✈️⚽🦋✒️⏰☕️⏰🚀💡☔️☁️😀🙏🎄☕️☔️⏰⚡️☀️👍🙏👍⏰🍴👍💪🎄☃️🚀🌙💡🏠🌙😀",
+  fingerprintedName: "Mike☕️👑⏰🔑☃️⚡"
 },
 {
   cryptoName: "Ed25519" as const,
@@ -71,17 +75,18 @@ export default [
     183,  39,   8,  29, 206, 126, 111, 130
   ]),
   name: "Bddy",
+  nameKey: "Bddy@F3MN8UUQAH688FTD6D1BAQ6YW0FKC0DVUSWQ4V41UKKXDX100" as NameKey,
   primaryName: "BDDY",
   primaryKey: "BDDYF3MN8UUQAH688FTD6D1BAQ6YW0FKC0DVUSWQ4V41UKKXDX100",
   fingerprint: [
-    10, 21,  1, 11, 18, 10, 11, 23, 18, 18, 23,
-    13, 29,  6,  9,  8,  1, 24, 23,  6, 24, 16,
-     9,  4,  2, 13, 11,  3, 17, 17, 26,  5, 25,
-     1,  8, 13, 17,  3, 31,  4,  7,  8, 16, 17,
-    17, 27, 20,  8, 18, 23,  8, 16
+     4, 23,  1, 23, 17, 23, 19,  1, 30, 17, 25,
+     1,  0, 21, 24, 15, 12, 17, 25, 16, 30, 21,
+     8, 13, 26,  5,  4, 27, 26, 29,  9, 17,  3,
+     9, 19, 22, 26, 29, 24, 15, 29, 20, 19,  8,
+    31, 29, 22,  4, 30, 23, 25, 16
   ],
-  fingerprintDisplay: "✈️💡✒️⚽🔑✈️⚽☕️🔑🔑☕️🌙🦋👍🏁☃️✒️🚀☕️👍🚀🎁🏁💪🍴🌙⚽❤️🏠🏠🎄⭐☀️✒️☃️🌙🏠❤️⏰💪🙏☃️🎁🏠🏠☔️🎵☃️🔑☕️☃️🎁",
-  fingerprintedName: "Bddy✈️💡✒️⚽🔑✈️"
+  fingerprintDisplay: "💪☕️✒️☕️🏠☕️👑✒️☁️🏠☀️✒️😀💡🚀🔥🚗🏠☀️🎁☁️💡☃️🌙🎄⭐💪☔️🎄🦋🏁🏠❤️🏁👑🎉🎄🦋🚀🔥🦋🎵👑☃️⏰🦋🎉💪☁️☕️☀️🎁",
+  fingerprintedName: "Bddy💪☕️✒️☕️🏠☕️"
 },
 {
   cryptoName: "Schnorr" as const,
@@ -99,16 +104,17 @@ export default [
     176,  71, 183,  43, 204, 151, 237, 128
   ]),
   name: "HHQ",
+  nameKey: "HHQ@U385WE9Q4N55A8AFJW82368AE5S4JWTP10DWQXRQ89V4HK2D02" as NameKey,
   primaryKey: "HHQU385WE9Q4N55A8AFJW82368AE5S4JWTP10DWQXRQ89V4HK2D02",
   fingerprint: [
-    23,  7, 25, 28,  5, 28, 16, 23, 22,  5,  6,
-     7, 10,  1,  6, 28,  3, 25, 12, 27,  8,  3,
-     5, 19, 18,  9, 28, 28, 25,  5,  6, 24, 11,
-    14, 17, 12, 26, 26,  4, 18, 18, 29, 26, 16,
-     6, 26, 23, 22, 10, 26,  6, 16
+     2, 29, 12,  5,  6, 18, 12,  3,  5, 23,  0,
+    19,  6, 28,  3,  3, 11,  4, 20, 20, 16, 12,
+    28, 21, 27, 10,  7, 27, 14, 30, 11, 26, 15,
+    20, 29, 12,  2,  8, 17,  9, 26, 30, 12,  8,
+    30, 14, 28,  5, 28, 25, 10, 16
   ],
-  fingerprintDisplay: "☕️🙏☀️🌸⭐🌸🎁☕️🎉⭐👍🙏✈️✒️👍🌸❤️☀️🚗☔️☃️❤️⭐👑🔑🏁🌸🌸☀️⭐👍🚀⚽⚡️🏠🚗🎄🎄💪🔑🔑🦋🎄🎁👍🎄☕️🎉✈️🎄👍🎁",
-  fingerprintedName: "HHQ☕️🙏☀️🌸⭐🌸🎁"
+  fingerprintDisplay: "🍴🦋🚗⭐👍🔑🚗❤️⭐☕️😀👑👍🌸❤️❤️⚽💪🎵🎵🎁🚗🌸💡☔️✈️🙏☔️⚡️☁️⚽🎄🔥🎵🦋🚗🍴☃️🏠🏁🎄☁️🚗☃️☁️⚡️🌸⭐🌸☀️✈️🎁",
+  fingerprintedName: "HHQ🍴🦋🚗⭐👍🔑🚗"
 },
 {
   cryptoName: "Schnorr" as const,
@@ -118,10 +124,16 @@ export default [
   privateKeyDisplay: "5b8e404b5df0688b1c9d0eaa970237c30e159b25b9bf180493bb08cf9b3a9050",
   mnemonicDisplay: "own lens expand club ranch barrel gravity round bulb display forum cannon",
   name: "Ab",
-  nameKey: "Ab@5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02",
+  nameKey: "Ab@5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02" as NameKey,
   primaryKey: "AB5M46V7KKKGT8H3DPBRG7SB9Q19YRWPD6XRWWV3GGYPNUD71MK02",
-  fingerprintedName: "Ab🏁☃️☔️🎵✈️🌸🎉🏠",
-  fingerprint: [],
-  fingerprintDisplay: "🏁☃️☔️🎵✈️🌸🎉🏠☔️⚽☁️🚀⏰☀️🔑👑🎉🏠💡😀⚽🍴👍🏁🍴☀️🔑☁️✈️🏁☔️🔑✒️🌸🔑☀️🎄🍴⚽🙏🌸😀🎉🔥☁️☔️❤️✈️🙏🎁👑😀"
+  fingerprintedName: "Ab🌸💪🎵👍🎄☃️☔️🦋",
+  fingerprint: [
+    28,  4, 20,  6, 26,  8, 27, 29,  8,  4, 29,
+     9, 13, 14, 22, 19, 21,  1,  3, 27, 15, 26,
+     9, 11,  3, 31,  7, 28, 16, 18, 21, 13, 19,
+    18, 19, 11, 15, 25, 31,  8, 23, 26, 19, 19,
+    28, 26, 21,  5, 28,  5, 16, 16
+  ],
+  fingerprintDisplay: "🌸💪🎵👍🎄☃️☔️🦋☃️💪🦋🏁🌙⚡️🎉👑💡✒️❤️☔️🔥🎄🏁⚽❤️⏰🙏🌸🎁🔑💡🌙👑🔑👑⚽🔥☀️⏰☃️☕️🎄👑👑🌸🎄💡⭐🌸⭐🎁🎁"
 }
 ]

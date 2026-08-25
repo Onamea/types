@@ -1,6 +1,6 @@
-import { type Name, type FingerprintedName, isName, toPrimaryName, primaryKeyToFingerprintedName } from "./Name.ts"
-import { type PrimaryKey, isPrimaryKey, primaryKeyToFingerprint } from "./PrimaryKey.ts"
-import type { Fingerprint } from "./Fingerprint.ts"
+import { type Name, isName, toPrimaryName } from "./Name.ts"
+import { type PrimaryKey, isPrimaryKey } from "./PrimaryKey.ts"
+import { type Fingerprint, type FingerprintDisplay, fingerprintStartsWith, fromFingerprintDisplay, toFingerprint, toFingerprintDisplay } from "./Fingerprint.ts"
 import { getLastSecondaryCharIndex } from "./lib/characters.ts"
 import isString from "./lib/utils/isString.ts"
 
@@ -57,12 +57,19 @@ export const nameKeyToPrimaryKey = (nameKey: NameKey): PrimaryKey => {
 }
 
 export const nameKeyToFingerprint = async (nameKey: NameKey): Promise<Fingerprint> => {
-  const [primaryKey] = parseNameKey(nameKey)
-  return await primaryKeyToFingerprint(primaryKey)
+  return await toFingerprint(nameKey)
 }
 
-export const nameKeyToFingerprintedName = async (nameKey: NameKey): Promise<FingerprintedName> => {
-  const [primaryKey, name] = parseNameKey(nameKey)
-  const [fingerprintedName] = await primaryKeyToFingerprintedName(primaryKey, name)
-  return fingerprintedName
+export const nameKeyToFingerprintDisplay = async (nameKey: NameKey): Promise<FingerprintDisplay> => {
+  return await toFingerprintDisplay(nameKey)
+}
+
+export const fingerprintBelongsToNameKey = async (nameKey: NameKey, fingerprint: Fingerprint): Promise<boolean> => {
+  const nameKeyFingerprint = await nameKeyToFingerprint(nameKey)
+  return fingerprintStartsWith(nameKeyFingerprint, fingerprint)
+}
+
+export const fingerprintDisplayBelongsToNameKey = async (nameKey: NameKey, fingerprintDisplay: FingerprintDisplay): Promise<boolean> => {
+  const fingerprint = fromFingerprintDisplay(fingerprintDisplay)
+  return await fingerprintBelongsToNameKey(nameKey, fingerprint)
 }

@@ -3,8 +3,12 @@ import type { Flavor } from "./utils/Flavor.ts"
 
 export type HexString = Flavor<string, "HexString">
 
+const HEX_REGEX_STRING = "^[0-9a-f]*$"
+const HEX_REGEX = new RegExp(HEX_REGEX_STRING)
+const HEX_REGEX_CASE_INSENSITIVE = new RegExp(HEX_REGEX_STRING, "i")
+
 export const isHexString = (value: unknown): value is HexString => {
-  return isString(value) && value.length % 2 === 0 && /^[0-9a-f]*$/.test(value)
+  return isString(value) && value.length % 2 === 0 && HEX_REGEX.test(value)
 }
 
 export const toHex = (arr: Uint8Array) : HexString => {
@@ -24,4 +28,11 @@ export const fromHex = (hex: HexString) : Uint8Array => {
     bytes.push(parseInt(s.slice(i, i + 2), 16))
   }
   return new Uint8Array(bytes)
+}
+
+export const toLowerCaseHex = (hex: string): HexString => {
+  if (HEX_REGEX_CASE_INSENSITIVE.test(hex) === false) {
+    throw new Error(`Invalid case insensitive HexString: ${ hex }`)
+  }
+  return hex.toLowerCase() as HexString
 }

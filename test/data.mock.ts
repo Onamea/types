@@ -57,7 +57,7 @@ export default [
     26,  8, 24, 13, 21, 17, 13,  0
   ],
   fingerprintDisplay: "☕️👑⏰🔑☃️⚡️🍴🦋❤️🎄👑☔️⏰🏠🙏🎉🌸❤️✈️⚽🦋✒️⏰☕️⏰🚀💡☔️☁️😀🙏🎄☕️☔️⏰⚡️☀️👍🙏👍⏰🍴👍💪🎄☃️🚀🌙💡🏠🌙😀",
-  fingerprintedName: "Mike☕️👑⏰🔑☃️⚡"
+  fingerprintedName: "Mike☕️👑⏰🔑☃️⚡️"
 },
 {
   cryptoName: "Ed25519" as const,

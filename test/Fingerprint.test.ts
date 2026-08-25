@@ -1,4 +1,4 @@
-import { assert, assertEquals, assertFalse } from "@std/assert"
+import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert"
 import mockData from "./data.mock.ts"
 import { 
   compareFingerprints, 
@@ -20,6 +20,7 @@ import {
 Deno.test("fromFingerprintDisplay", () => {
   assertEquals(fromFingerprintDisplay("😀"), [0])
   assertEquals(fromFingerprintDisplay("⏰😀☂️☔️❤"), [31, 0, 27, 27, 3])
+  assertThrows(() => fromFingerprintDisplay(""))
 })
 
 Deno.test("isFingerprint", () => {
@@ -74,6 +75,7 @@ Deno.test("sliceFingerprintDisplay", () => {
 
 Deno.test("isFingerprintDisplay", () => {
   assert(isFingerprintDisplay("⏰😀☂️☔️❤"))
+  assertFalse(isFingerprintDisplay(""))
 })
 
 Deno.test("displayFingerprint", () => {

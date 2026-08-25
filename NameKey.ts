@@ -1,6 +1,6 @@
 import { type Name, isName, toPrimaryName } from "./Name.ts"
 import { type PrimaryKey, isPrimaryKey } from "./PrimaryKey.ts"
-import { type Fingerprint, type FingerprintDisplay, fingerprintStartsWith, fromFingerprintDisplay, toFingerprint, toFingerprintDisplay } from "./Fingerprint.ts"
+import { type Fingerprint, type FingerprintDisplay, fingerprintStartsWith, fromFingerprintDisplay, isFingerprint, isFingerprintDisplay, toFingerprint, toFingerprintDisplay } from "./Fingerprint.ts"
 import { getLastSecondaryCharIndex } from "./lib/characters.ts"
 import isString from "./lib/utils/isString.ts"
 
@@ -65,11 +65,17 @@ export const nameKeyToFingerprintDisplay = async (nameKey: NameKey): Promise<Fin
 }
 
 export const fingerprintBelongsToNameKey = async (nameKey: NameKey, fingerprint: Fingerprint): Promise<boolean> => {
+  if (isFingerprint(fingerprint) === false) {
+    throw new Error("Invalid Fingerprint")
+  }
   const nameKeyFingerprint = await nameKeyToFingerprint(nameKey)
   return fingerprintStartsWith(nameKeyFingerprint, fingerprint)
 }
 
 export const fingerprintDisplayBelongsToNameKey = async (nameKey: NameKey, fingerprintDisplay: FingerprintDisplay): Promise<boolean> => {
+  if (isFingerprintDisplay(fingerprintDisplay) === false) {
+    throw new Error("Invalid FingerprintDisplay")
+  }
   const fingerprint = fromFingerprintDisplay(fingerprintDisplay)
   return await fingerprintBelongsToNameKey(nameKey, fingerprint)
 }

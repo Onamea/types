@@ -1,6 +1,6 @@
 import { assert, assertThrows, assertEquals, assertFalse } from "@std/assert"
 import mockData from "./data.mock.ts"
-import { type NameKey, toNameKey, isNameKey, parseNameKey, nameKeyToPrimaryKey, nameKeyToFingerprint, nameKeyToFingerprintDisplay, fingerprintBelongsToNameKey, fingerprintDisplayBelongsToNameKey } from "../NameKey.ts"
+import { type NameKey, toNameKey, isNameKey, parseNameKey, nameKeyToPrimaryKey, nameKeyToFingerprint, nameKeyToFingerprintDisplay, fingerprintBelongsToNameKey, fingerprintDisplayBelongsToNameKey, nameKeyToPublicKey } from "../NameKey.ts"
 import { sliceFingerprintDisplay } from "../Fingerprint.ts";
 
 Deno.test("toNameKey", () => {
@@ -34,6 +34,12 @@ Deno.test("nameKeyToPrimaryKey", () => {
   const primaryKey = mockData[0]!.primaryKey
   const nameKey = toNameKey(mockData[0]!.name, primaryKey)
   assertEquals(nameKeyToPrimaryKey(nameKey), primaryKey)
+})
+
+Deno.test("nameKeyToPublicKey", () => {
+  const [cryptoName, publicKey] = nameKeyToPublicKey(mockData[0]!.nameKey)
+  assertEquals(cryptoName, mockData[0]!.cryptoName)
+  assertEquals(publicKey, mockData[0]!.publicKey)
 })
 
 Deno.test("nameKeyToFingerprint", async () => {

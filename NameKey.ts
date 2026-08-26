@@ -1,5 +1,6 @@
 import { type Name, isName, toPrimaryName } from "./Name.ts"
-import { type PrimaryKey, isPrimaryKey } from "./PrimaryKey.ts"
+import { type PrimaryKey, isPrimaryKey, primaryKeyToPublicKey, readCryptoNameFromPrimaryKey } from "./PrimaryKey.ts"
+import type { CryptoName, PublicKey } from "./Crypto.ts"
 import { type Fingerprint, type FingerprintDisplay, fingerprintStartsWith, fromFingerprintDisplay, isFingerprint, isFingerprintDisplay, toFingerprint, toFingerprintDisplay } from "./Fingerprint.ts"
 import { getLastSecondaryCharIndex } from "./lib/characters.ts"
 import isString from "./lib/utils/isString.ts"
@@ -54,6 +55,13 @@ export const isNameKey = (value: unknown): value is NameKey => {
 export const nameKeyToPrimaryKey = (nameKey: NameKey): PrimaryKey => {
   const [primaryKey] = parseNameKey(nameKey)
   return primaryKey
+}
+
+export const nameKeyToPublicKey = (nameKey: NameKey): [CryptoName, PublicKey] => {
+  const primaryKey = nameKeyToPrimaryKey(nameKey)
+  const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
+  const publicKey = primaryKeyToPublicKey(primaryKey)
+  return [cryptoName, publicKey]
 }
 
 export const nameKeyToFingerprint = async (nameKey: NameKey): Promise<Fingerprint> => {

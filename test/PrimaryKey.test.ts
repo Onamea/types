@@ -1,6 +1,7 @@
 import { assert, assertFalse, assertEquals } from "@std/assert"
 import { isPrimaryKey, primaryKeyToPublicKey, publicKeyToPrimaryKey } from "../PrimaryKey.ts"
 import mockData from "./data.mock.ts"
+import { displayPublicKey } from "../Crypto.ts";
 
 Deno.test("isPrimaryKey", () => {
 
@@ -20,31 +21,31 @@ Deno.test("isPrimaryKey", () => {
 })
 
 Deno.test("primaryKeyToPublicKey", () => {
-  assertEquals(primaryKeyToPublicKey(mockData[0]!.primaryKey), mockData[0]!.publicKey)
-  assertEquals(primaryKeyToPublicKey(mockData[1]!.primaryKey), mockData[1]!.publicKey)
-  assertEquals(primaryKeyToPublicKey(mockData[2]!.primaryKey), mockData[2]!.publicKey)
-  assertEquals(primaryKeyToPublicKey(mockData[3]!.primaryKey), mockData[3]!.publicKey)
+  assertEquals(primaryKeyToPublicKey(mockData[0]!.primaryKey), [mockData[0]!.cryptoName, mockData[0]!.publicKey, displayPublicKey(mockData[0]!.publicKey)])
+  assertEquals(primaryKeyToPublicKey(mockData[1]!.primaryKey), [mockData[1]!.cryptoName, mockData[1]!.publicKey, displayPublicKey(mockData[1]!.publicKey)])
+  assertEquals(primaryKeyToPublicKey(mockData[2]!.primaryKey), [mockData[2]!.cryptoName, mockData[2]!.publicKey, displayPublicKey(mockData[2]!.publicKey)])
+  assertEquals(primaryKeyToPublicKey(mockData[3]!.primaryKey), [mockData[3]!.cryptoName, mockData[3]!.publicKey, displayPublicKey(mockData[3]!.publicKey)])
 })
 
 Deno.test("primaryKeyToPublicKey, publicKeyToPrimaryKey", () => {
   
   assertEquals(
     mockData[0]!.primaryKey,
-    publicKeyToPrimaryKey(mockData[0]!.cryptoName, primaryKeyToPublicKey(mockData[0]!.primaryKey))
+    publicKeyToPrimaryKey(mockData[0]!.cryptoName, primaryKeyToPublicKey(mockData[0]!.primaryKey)[1])
   )
 
   assertEquals(
     mockData[1]!.primaryKey,
-    publicKeyToPrimaryKey(mockData[1]!.cryptoName, primaryKeyToPublicKey(mockData[1]!.primaryKey))
+    publicKeyToPrimaryKey(mockData[1]!.cryptoName, primaryKeyToPublicKey(mockData[1]!.primaryKey)[1])
   )
 
   assertEquals(
     mockData[2]!.primaryKey,
-    publicKeyToPrimaryKey(mockData[2]!.cryptoName, primaryKeyToPublicKey(mockData[2]!.primaryKey))
+    publicKeyToPrimaryKey(mockData[2]!.cryptoName, primaryKeyToPublicKey(mockData[2]!.primaryKey)[1])
   )
 
   assertEquals(
     mockData[3]!.primaryKey,
-    publicKeyToPrimaryKey(mockData[3]!.cryptoName, primaryKeyToPublicKey(mockData[3]!.primaryKey))
+    publicKeyToPrimaryKey(mockData[3]!.cryptoName, primaryKeyToPublicKey(mockData[3]!.primaryKey)[1])
   )
 })

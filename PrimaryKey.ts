@@ -1,9 +1,8 @@
-import type { PublicKey } from "./lib/crypto/KeyPair.ts"
-import { isPrimaryKeyByCryptoName, primaryKeyToPublicKeyForCrypto } from "./lib/crypto/Cryptos.ts"
-import { type CryptoIndex, type CryptoName, cryptoNames, isCryptoIndex, parseCryptoIndex } from "./lib/crypto/CryptoNames.ts"
+import type { CryptoIndex, CryptoName, PublicKey, PublicKeyDisplay } from "./Crypto.ts"
+import { cryptoNames, displayPublicKey, isCryptoIndex, parseCryptoIndex, isPrimaryKeyByCryptoName, primaryKeyToPublicKeyForCrypto } from "./Crypto.ts"
+import type { PrimaryChars } from "./lib/characters.ts"
 import isString from "./lib/utils/isString.ts"
 import last from "./lib/utils/last.ts"
-import type { PrimaryChars } from "./lib/characters.ts"
 import type { Flavor } from "./lib/utils/Flavor.ts"
 
 export type PrimaryKey = Flavor<string, "PrimaryKey">
@@ -41,10 +40,11 @@ export const removeCryptoIndexFromPrimaryKey = (primaryKey: PrimaryKey): Primary
   return primaryKey.slice(0, -1)
 }
 
-export const primaryKeyToPublicKey = (primaryKey: PrimaryKey): PublicKey => {
+export const primaryKeyToPublicKey = (primaryKey: PrimaryKey): [CryptoName, PublicKey, PublicKeyDisplay] => {
   if (isPrimaryKey(primaryKey) === false) {
     throw new Error("Invalid PrimaryKey")
   }
   const cryptoName = readCryptoNameFromPrimaryKey(primaryKey)
-  return primaryKeyToPublicKeyForCrypto(cryptoName, primaryKey)
+  const publicKey = primaryKeyToPublicKeyForCrypto(cryptoName, primaryKey)
+  return [cryptoName, publicKey, displayPublicKey(publicKey)]
 }

@@ -1,7 +1,20 @@
 import { assert, assertThrows, assertEquals, assertFalse } from "@std/assert"
 import mockData from "./data.mock.ts"
-import { type NameKey, toNameKey, isNameKey, parseNameKey, nameKeyToPrimaryKey, nameKeyToFingerprint, nameKeyToFingerprintDisplay, fingerprintBelongsToNameKey, fingerprintDisplayBelongsToNameKey, nameKeyToPublicKey } from "../NameKey.ts"
-import { sliceFingerprintDisplay } from "../Fingerprint.ts";
+import { 
+  type NameKey, 
+  toNameKey, 
+  isNameKey, 
+  parseNameKey, 
+  nameKeyToPrimaryKey, 
+  nameKeyToFingerprint, 
+  nameKeyToFingerprintDisplay, 
+  fingerprintBelongsToNameKey, 
+  fingerprintDisplayBelongsToNameKey, 
+  nameKeyToPublicKey, 
+  publicKeyToNameKey 
+} from "../NameKey.ts"
+import { sliceFingerprintDisplay } from "../Fingerprint.ts"
+import { displayPublicKey } from "../Crypto.ts"
 
 Deno.test("toNameKey", () => {
   assertEquals(toNameKey(mockData[0]!.name, mockData[0]!.primaryKey), "Vanic@2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031")
@@ -28,6 +41,13 @@ Deno.test("parseNameKey without delimiter", () => {
   assertEquals(nameKey, "Vanic@2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031")
 
   assertThrows(() => parseNameKey(mockData[0]!.primaryKey as NameKey))
+})
+
+Deno.test("publicKeyToNameKey", () => {
+  const nameKey = publicKeyToNameKey(mockData[0]!.name, mockData[0]!.cryptoName, mockData[0]!.publicKey)
+  assertEquals(nameKey, mockData[0]!.nameKey)
+  const nameKey1 = publicKeyToNameKey(mockData[0]!.name, mockData[0]!.cryptoName, displayPublicKey(mockData[0]!.publicKey))
+  assertEquals(nameKey1, mockData[0]!.nameKey)
 })
 
 Deno.test("nameKeyToPrimaryKey", () => {  

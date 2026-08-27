@@ -7,7 +7,7 @@ import type { Flavor } from "./lib/utils/Flavor.ts"
 
 export type PrimaryKey = Flavor<string, "PrimaryKey">
 export type { PrimaryChars } from "./lib/characters.ts"
-export { publicKeyToPrimaryKey } from "./lib/crypto/Cryptos.ts"
+export { publicKeyToPrimaryKey } from "./Crypto.ts"
 
 export const isPrimaryKey = (value: unknown): value is PrimaryKey => {
   if (isString(value) === false) return false

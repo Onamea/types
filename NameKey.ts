@@ -1,6 +1,6 @@
 import { type Name, isName, toPrimaryName } from "./Name.ts"
 import { type PrimaryKey, isPrimaryKey, primaryKeyToPublicKey } from "./PrimaryKey.ts"
-import type { PublicKeyDisplay, CryptoName, PublicKey } from "./Crypto.ts"
+import { type PublicKeyDisplay, type CryptoName, type PublicKey, isPublicKeyDisplay, fromPublicKeyDisplay, publicKeyToPrimaryKey } from "./Crypto.ts"
 import { type Fingerprint, type FingerprintDisplay, fingerprintStartsWith, fromFingerprintDisplay, isFingerprint, isFingerprintDisplay, toFingerprint, toFingerprintDisplay } from "./Fingerprint.ts"
 import { getLastSecondaryCharIndex } from "./lib/characters.ts"
 import isString from "./lib/utils/isString.ts"
@@ -50,6 +50,12 @@ export const isNameKey = (value: unknown): value is NameKey => {
   } catch {
     return false
   } 
+}
+
+export const publicKeyToNameKey = (name: Name, cryptoName: CryptoName, publicKeyDisplay: PublicKey | PublicKeyDisplay): NameKey => {
+  const publicKey = isPublicKeyDisplay(publicKeyDisplay) ? fromPublicKeyDisplay(publicKeyDisplay) : publicKeyDisplay 
+  const primaryKey = publicKeyToPrimaryKey(cryptoName, publicKey)
+  return toNameKey(name, primaryKey)
 }
 
 export const nameKeyToPrimaryKey = (nameKey: NameKey): PrimaryKey => {

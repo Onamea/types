@@ -14,3 +14,10 @@ export const messageToHash = async (message: string): Promise<Hash> => {
   return toHex(await digest(stringToUint8Array(message))) as Hash
 }
 
+export const bytesToHash = async (bytes: Uint8Array | ArrayBuffer): Promise<Hash> => {
+  return toHex(await digest(new Uint8Array(bytes))) as Hash
+}
+
+export const stringToHash = async (str: string): Promise<Hash> => {
+  return await bytesToHash(stringToUint8Array(str))
+}

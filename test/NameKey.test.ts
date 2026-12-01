@@ -5,6 +5,7 @@ import {
   toNameKey, 
   isNameKey, 
   parseNameKey, 
+  toCanonical,
   nameKeyToPrimaryKey, 
   nameKeyToFingerprint, 
   nameKeyToFingerprintDisplay, 
@@ -24,7 +25,11 @@ Deno.test("toNameKey", () => {
 
 Deno.test("isNameKey", () => {
   assert(isNameKey("Vanic@2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031"))
+  assertFalse(isNameKey("Vanic@2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031@extra"))
+  assertFalse(isNameKey("Vanic@2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031@"))
+  assertFalse(isNameKey("Vanic2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031"))
   assertFalse(isNameKey(mockData[0]!.primaryKey))
+  assertFalse(isNameKey(undefined))
 })
 
 Deno.test("parseNameKey", () => {
@@ -32,6 +37,11 @@ Deno.test("parseNameKey", () => {
   assertEquals(primaryKey, mockData[0]!.primaryKey)
   assertEquals(name, "Vanic")
   assertEquals(nameKey, "Vanic@2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031")
+  assertThrows(() => parseNameKey(`${ nameKey }@extra`))
+  assertThrows(() => parseNameKey(`${ nameKey }@`))
+
+  const emptySuffix = `${ mockData[0]!.primaryKey }@`
+  assertEquals(parseNameKey(emptySuffix)[2], emptySuffix)
 })
 
 Deno.test("parseNameKey without delimiter", () => {
@@ -41,6 +51,18 @@ Deno.test("parseNameKey without delimiter", () => {
   assertEquals(nameKey, "Vanic@2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031")
 
   assertThrows(() => parseNameKey(mockData[0]!.primaryKey as NameKey))
+})
+
+Deno.test("toCanonical", () => {
+  const canonical = "Vanic@2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031"
+  const withoutDelimiter = "Vanic2B5E9HJQPKJADKCK0SD3G7XEHNFYSXKVPQ9CVS6EW8G1N5031" as NameKey
+
+  assertEquals(toCanonical(canonical), canonical)
+  assertEquals(toCanonical(withoutDelimiter), canonical)
+  assertThrows(() => toCanonical("Vanic@invalid"))
+  assertThrows(() => toCanonical(mockData[0]!.primaryKey as NameKey))
+  assertThrows(() => toCanonical(`${ canonical }@extra`))
+  assertThrows(() => toCanonical(`${ canonical }@`))
 })
 
 Deno.test("publicKeyToNameKey", () => {

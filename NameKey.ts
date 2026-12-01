@@ -8,13 +8,18 @@ import isString from "./lib/utils/isString.ts"
 const delimiter = "@"
 type Delimiter = typeof delimiter
 export type NameKey = `${ Name }${ Delimiter }${ string }`
+type DelimiterFreeNameKey = `${ Name }${ string }`
 
-export const parseNameKey = (nameKey: NameKey): [PrimaryKey, Name, NameKey] => {
+export const parseNameKey = (nameKey: DelimiterFreeNameKey | NameKey): [PrimaryKey, Name, NameKey] => {
   let name: string | undefined = undefined 
   let rest: string | undefined = undefined
   const containsDelimiter = nameKey.includes(delimiter)
   if (containsDelimiter) {
-    [name, rest] = nameKey.split(delimiter)
+    const parts = nameKey.split(delimiter)
+    if (parts.length !== 2) {
+      throw new Error(`Invalid NameKey: ${ nameKey }`)
+    }
+    [name, rest] = parts
   } else {
     const index = getLastSecondaryCharIndex(nameKey)
     if (index > -1) {
@@ -45,11 +50,15 @@ export const toNameKey = (name: Name, primaryKey: PrimaryKey): NameKey => {
 export const isNameKey = (value: unknown): value is NameKey => {
   if (isString(value) === false) return false
   try {
-    parseNameKey(value as NameKey)
-    return true
+    return parseNameKey(value as NameKey)[2] === value
   } catch {
     return false
   } 
+}
+
+export const toCanonical = (nameKey: DelimiterFreeNameKey | NameKey): NameKey => {
+  const [primaryKey, name] = parseNameKey(nameKey)
+  return toNameKey(name, primaryKey)
 }
 
 export const publicKeyToNameKey = (name: Name, cryptoName: CryptoName, publicKeyDisplay: PublicKey | PublicKeyDisplay): NameKey => {
